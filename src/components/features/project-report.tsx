@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -35,6 +35,8 @@ import { Loader } from '../ui/loader';
 import { GenerateProjectReportOutput } from '@/ai/flows/generate-project-report';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Badge } from '../ui/badge';
+import { useWorkflow } from '@/context/workflow-context';
+
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_FILE_TYPES = ['application/pdf'];
@@ -69,6 +71,7 @@ export default function ProjectReport() {
   const [result, setResult] = useState<GenerateProjectReportOutput | null>(null);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const { toast } = useToast();
+  const { stagedData, consumeStagedData } = useWorkflow();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -76,6 +79,14 @@ export default function ProjectReport() {
       projectDetails: '',
     },
   });
+
+  useEffect(() => {
+    if (stagedData) {
+      form.setValue('projectDetails', stagedData);
+      consumeStagedData();
+    }
+  }, [stagedData, form, consumeStagedData]);
+
 
   const fileRef = form.register('template');
 

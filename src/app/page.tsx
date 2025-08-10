@@ -51,9 +51,10 @@ import JobAssistant from '@/components/features/job-assistant';
 import SymptomChecker from '@/components/features/symptom-checker';
 import Translator from '@/components/features/translator';
 import ProjectReport from '@/components/features/project-report';
+import { WorkflowProvider, useWorkflow } from '@/context/workflow-context';
 
 
-type Tool =
+export type Tool =
   | 'welcome'
   | 'medical-summary'
   | 'medical-education'
@@ -70,8 +71,8 @@ type Tool =
   | 'translator'
   | 'project-report';
 
-export default function Dashboard() {
-  const [activeTool, setActiveTool] = useState<Tool>('welcome');
+function AppContent() {
+  const { activeTool, setActiveTool } = useWorkflow();
 
   const renderTool = () => {
     switch (activeTool) {
@@ -302,5 +303,13 @@ export default function Dashboard() {
         <main className="flex-1 p-4 sm:p-6 lg:p-8">{renderTool()}</main>
       </SidebarInset>
     </SidebarProvider>
-  );
+  )
+}
+
+export default function Dashboard() {
+  return (
+    <WorkflowProvider>
+      <AppContent />
+    </WorkflowProvider>
+  )
 }
