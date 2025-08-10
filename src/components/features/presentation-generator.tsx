@@ -1,13 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Presentation, FileDown, Lightbulb } from 'lucide-react';
+import { Presentation, FileDown, Lightbulb, Image as ImageIcon, Download } from 'lucide-react';
 import jsPDF from 'jspdf';
-import { Document, Packer, Paragraph, HeadingLevel, TextRun, Bullet } from 'docx';
+import { Document, Packer, Paragraph, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
+import PptxGenJS from 'pptxgenjs';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -29,12 +30,22 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { handlePresentationOutline } from '@/lib/actions';
+import { handlePresentationOutline, handleImageGeneration } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GeneratePresentationOutlineOutput } from '@/ai/flows/generate-presentation-outline';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Badge } from '../ui/badge';
 import { Switch } from '../ui/switch';
+import { Skeleton } from '../ui/skeleton';
+
+type SlideWithImage = GeneratePresentationOutlineOutput['slides'][0] & {
+  imageUrl?: string;
+  imageLoading: boolean;
+};
+
+type ResultWithImages = GeneratePresentationOutlineOutput & {
+  slides: SlideWithImage[];
+};
 
 const formSchema = z.object({
   topic: z.string().min(5, 'Please provide a more detailed topic.'),
@@ -45,7 +56,7 @@ const formSchema = z.object({
 
 export default function PresentationGenerator() {
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<GeneratePresentationOutlineOutput | null>(null);
+  const [result, setResult] = useState<ResultWithImages | null>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -60,6 +71,41 @@ export default function PresentationGenerator() {
 
   const watchGenerateSlides = form.watch('generateSlides');
 
+  useEffect(() => {
+    if (result) {
+      result.slides.forEach((slide, index) => {
+        if (!slide.imageUrl && !slide.imageLoading) {
+          setResult(prev => {
+            if (!prev) return null;
+            const newSlides = [...prev.slides];
+            newSlides[index].imageLoading = true;
+            return { ...prev, slides: newSlides };
+          });
+
+          handleImageGeneration({ prompt: slide.slideImagePrompt })
+            .then(imageResponse => {
+              if (imageResponse.success && imageResponse.data) {
+                setResult(prev => {
+                  if (!prev) return null;
+                  const newSlides = [...prev.slides];
+                  newSlides[index].imageUrl = imageResponse.data.imageDataUri;
+                  newSlides[index].imageLoading = false;
+                  return { ...prev, slides: newSlides };
+                });
+              } else {
+                 setResult(prev => {
+                  if (!prev) return null;
+                  const newSlides = [...prev.slides];
+                  newSlides[index].imageLoading = false;
+                  return { ...prev, slides: newSlides };
+                });
+              }
+            });
+        }
+      });
+    }
+  }, [result]);
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     setResult(null);
@@ -67,7 +113,13 @@ export default function PresentationGenerator() {
     const response = await handlePresentationOutline(values);
 
     if (response.success && response.data) {
-      setResult(response.data);
+      setResult({
+        ...response.data,
+        slides: response.data.slides.map(slide => ({
+          ...slide,
+          imageLoading: false,
+        })),
+      });
     } else {
       toast({
         variant: 'destructive',
@@ -77,6 +129,36 @@ export default function PresentationGenerator() {
     }
     setLoading(false);
   }
+
+  const exportToPptx = () => {
+    if (!result) return;
+    const pptx = new PptxGenJS();
+
+    // Title Slide
+    pptx.addSlide().addText(result.presentationTitle, {
+      x: 0.5, y: 2.5, w: '90%', h: 1, align: 'center', fontSize: 36, bold: true
+    });
+
+    result.slides.forEach(slide => {
+      const pptxSlide = pptx.addSlide();
+      pptxSlide.addText(slide.title, { x: 0.5, y: 0.25, w: '90%', h: 0.75, fontSize: 24, bold: true });
+      
+      // Add image if it has been loaded
+      if (slide.imageUrl) {
+        pptxSlide.addImage({
+          data: slide.imageUrl,
+          x: 5.5, y: 1.25, w: 4.0, h: 4.5
+        });
+        // Add text next to the image
+        pptxSlide.addText(slide.content, { x: 0.5, y: 1.25, w: 4.5, h: 4.5, fontSize: 14 });
+      } else {
+        // Add text taking full width
+        pptxSlide.addText(slide.content, { x: 0.5, y: 1.25, w: '90%', h: 4.5, fontSize: 14 });
+      }
+    });
+
+    pptx.writeFile({ fileName: `${result.presentationTitle}.pptx` });
+  };
 
   const exportToPdf = () => {
     if (!result) return;
@@ -133,9 +215,9 @@ export default function PresentationGenerator() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Presentation Generator</CardTitle>
+          <CardTitle>AI Presentation Generator</CardTitle>
           <CardDescription>
-            Generate a slide-by-slide outline or full content for your presentation.
+            Generate a slide-by-slide outline or full content, complete with AI images.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -243,9 +325,24 @@ export default function PresentationGenerator() {
                             <span>{slide.title}</span>
                         </div>
                       </AccordionTrigger>
-                      <AccordionContent className="space-y-2 pl-4">
+                      <AccordionContent className="space-y-4 pl-4">
                         <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
                             {slide.content}
+                        </div>
+                        <div className="mt-4">
+                           {slide.imageLoading ? (
+                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                               <Loader className="h-4 w-4" />
+                               <span>Generating image...</span>
+                             </div>
+                           ) : slide.imageUrl ? (
+                             <img src={slide.imageUrl} alt={`Slide ${index+1} image`} className="rounded-lg shadow-md max-w-xs h-auto"/>
+                           ) : (
+                            <div className="flex items-center gap-2 text-sm text-destructive">
+                                <ImageIcon className="h-4 w-4" />
+                                <span>Image failed to load.</span>
+                             </div>
+                           )}
                         </div>
                       </AccordionContent>
                     </AccordionItem>
@@ -256,6 +353,7 @@ export default function PresentationGenerator() {
           </CardContent>
            {result && (
             <CardFooter className="flex justify-end gap-2">
+              <Button variant="outline" onClick={exportToPptx} disabled={result.slides.some(s => s.imageLoading)}><Download /> Export as PPTX</Button>
               <Button variant="outline" onClick={exportToPdf}><FileDown /> Export as PDF</Button>
               <Button variant="outline" onClick={exportToDocx}><FileDown /> Export as DOCX</Button>
             </CardFooter>
