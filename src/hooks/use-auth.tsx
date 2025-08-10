@@ -25,16 +25,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
+    // Only subscribe to auth state changes if the API key is provided
+    if (process.env.NEXT_PUBLIC_FIREBASE_API_KEY) {
+      const unsubscribe = onAuthStateChanged(auth, (user) => {
+        setUser(user);
+        setLoading(false);
+      });
+      return () => unsubscribe();
+    } else {
+      // If no API key, treat as logged out and stop loading.
+      setUser(null);
       setLoading(false);
-    });
-
-    return () => unsubscribe();
+    }
   }, []);
   
   const logout = async () => {
-    await signOut(auth);
+    if (process.env.NEXT_PUBLIC_FIREBASE_API_KEY) {
+      await signOut(auth);
+    }
     router.push('/login');
   };
 

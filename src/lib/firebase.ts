@@ -18,24 +18,14 @@ const firebaseConfig = {
 let app: FirebaseApp;
 let auth: Auth;
 
-// Initialize Firebase only if the API key is provided
+// Initialize Firebase only if the API key is provided, to prevent crashes
 if (firebaseConfig.apiKey) {
     app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     auth = getAuth(app);
 } else {
-    // Provide a mock or no-op implementation if Firebase is not configured
-    // This prevents the app from crashing during build or on the server
-    if (typeof window === 'undefined') {
-        // Mock for server-side
-        app = {} as FirebaseApp;
-        auth = {} as Auth;
-    } else {
-        // Mock for client-side
-        app = getApps().length ? getApp() : ({
-            options: firebaseConfig
-        } as FirebaseApp)
-        auth = {} as Auth
-    }
+    // Provide a mock for server-side rendering or when no config is provided
+    app = {} as FirebaseApp;
+    auth = {} as Auth;
 }
 
 
