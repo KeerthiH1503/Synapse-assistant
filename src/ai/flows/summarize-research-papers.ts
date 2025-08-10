@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview A flow that summarizes a batch of research papers and provides a report highlighting key findings and conclusions.
+ * @fileOverview A flow that summarizes a batch of documents and provides a report highlighting key findings and conclusions.
  *
  * - summarizeResearchPapers - A function that handles the summarization process.
  * - SummarizeResearchPapersInput - The input type for the summarizeResearchPapers function.
@@ -35,15 +35,15 @@ const prompt = ai.definePrompt({
   name: 'summarizeResearchPapersPrompt',
   input: {schema: SummarizeResearchPapersInputSchema},
   output: {schema: SummarizeResearchPapersOutputSchema},
-  prompt: `You are a medical expert tasked with summarizing research papers.
+  prompt: `You are an expert researcher capable of distilling complex documents into concise summaries.
 
-You will receive a list of research papers. For each paper, identify the key findings and conclusions.
+You will receive a list of documents. For each one, identify the key findings and conclusions.
 
-Compile a summary report that highlights the most important information from all the papers.
+Compile a summary report that highlights the most important information from all the provided documents.
 
-Research Papers:
+Documents:
 {{#each papers}}
-Paper {{@index}}:
+Document {{@index}}:
 {{media url=this}}
 {{/each}}`,
 });
