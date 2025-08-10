@@ -1,6 +1,6 @@
 'use client';
 
-import { Home } from 'lucide-react';
+import { BrainCircuit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
 import { useWorkflow } from '@/context/workflow-context';
@@ -10,12 +10,17 @@ export function OmniHeader({ showHomeButton = false }: { showHomeButton?: boolea
 
   return (
     <header className="sticky top-0 z-10 flex items-center h-14 gap-4 border-b bg-background/95 backdrop-blur-sm px-4">
-      {showHomeButton && (
-        <Button variant="ghost" size="icon" onClick={() => setActiveTool('dashboard')}>
-          <Home className="h-5 w-5" />
-          <span className="sr-only">Home</span>
-        </Button>
+      {showHomeButton ? (
+         <Button variant="ghost" className="p-2 justify-start h-auto" onClick={() => setActiveTool('dashboard')}>
+            <div className="flex items-center gap-2">
+                <BrainCircuit className="w-6 h-6 text-primary" />
+                <h1 className="text-md font-bold tracking-tight">Synapse Assistant</h1>
+            </div>
+         </Button>
+      ) : (
+        <div className="flex-1" />
       )}
+      
       <div className="flex-1" />
       <ThemeToggle />
     </header>
