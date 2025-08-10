@@ -52,6 +52,7 @@ import Translator from '@/components/features/translator';
 import ProjectReport from '@/components/features/project-report';
 import { WorkflowProvider, useWorkflow } from '@/context/workflow-context';
 import CodeDocumenter from '@/components/features/code-documenter';
+import Link from 'next/link';
 
 export type Tool =
   | 'medical-summary'
@@ -299,7 +300,7 @@ function AppContent() {
        <OmniHeader showHomeButton={activeTool !== 'dashboard'} />
        <main className="flex-1">{renderTool()}</main>
        <footer className="container mx-auto px-4 py-4 text-center text-muted-foreground text-sm">
-        © {new Date().getFullYear()} Synapse Assistant. All Rights Reserved.
+        © {new Date().getFullYear()} Synapse Assistant. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
       </footer>
     </div>
   )

@@ -93,7 +93,7 @@ export default function HomePage() {
       </main>
 
       <footer className="container mx-auto px-4 py-4 text-center text-muted-foreground text-sm">
-        © {new Date().getFullYear()} Synapse Assistant. All Rights Reserved.
+        © {new Date().getFullYear()} Synapse Assistant. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
       </footer>
     </div>
   );
