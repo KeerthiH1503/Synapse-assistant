@@ -57,6 +57,10 @@ import {
   generateProjectReport,
   GenerateProjectReportInput,
 } from '@/ai/flows/generate-project-report';
+import {
+  generateCodeDocumentation,
+  GenerateCodeDocumentationInput,
+} from '@/ai/flows/generate-code-documentation';
 
 
 export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
@@ -199,4 +203,14 @@ export async function handleProjectReport(data: GenerateProjectReportInput) {
         console.error(error);
         return { success: false, error: 'Failed to generate project report.' };
     }
+}
+
+export async function handleCodeDocumentation(data: GenerateCodeDocumentationInput) {
+  try {
+    const result = await generateCodeDocumentation(data);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to generate documentation.' };
+  }
 }

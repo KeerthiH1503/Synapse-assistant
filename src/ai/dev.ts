@@ -15,3 +15,4 @@ import '@/ai/flows/job-application-assistant.ts';
 import '@/ai/flows/symptom-checker.ts';
 import '@/ai/flows/translate-text.ts';
 import '@/ai/flows/generate-project-report.ts';
+import '@/ai/flows/generate-code-documentation.ts';

@@ -23,6 +23,7 @@ import {
   Languages,
   FilePen,
   LayoutGrid,
+  BookMarked,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -52,6 +53,7 @@ import SymptomChecker from '@/components/features/symptom-checker';
 import Translator from '@/components/features/translator';
 import ProjectReport from '@/components/features/project-report';
 import { WorkflowProvider, useWorkflow } from '@/context/workflow-context';
+import CodeDocumenter from '@/components/features/code-documenter';
 
 export type Tool =
   | 'medical-summary'
@@ -68,6 +70,7 @@ export type Tool =
   | 'symptom-checker'
   | 'translator'
   | 'project-report'
+  | 'code-documenter'
   | 'dashboard';
 
 const toolConfig = [
@@ -83,6 +86,13 @@ const toolConfig = [
         title: 'Code Generator',
         description: 'Generate code snippets in any language.',
         icon: Code,
+        category: 'Developers',
+    },
+    {
+        id: 'code-documenter',
+        title: 'Code Documenter',
+        description: 'Generate documentation for your code.',
+        icon: BookMarked,
         category: 'Developers',
     },
     {
@@ -265,6 +275,8 @@ function AppContent() {
         return <Translator />;
       case 'project-report':
         return <ProjectReport />;
+      case 'code-documenter':
+        return <CodeDocumenter />;
       case 'general-assistant':
         return <GeneralAssistant />;
       case 'dashboard':
