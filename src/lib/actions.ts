@@ -33,6 +33,10 @@ import {
   generateEngineeringProjectIdeas,
   GenerateEngineeringProjectIdeasInput,
 } from '@/ai/flows/generate-engineering-project-ideas';
+import {
+  generatePresentationOutline,
+  GeneratePresentationOutlineInput,
+} from '@/ai/flows/generate-presentation-outline';
 
 
 export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
@@ -114,5 +118,15 @@ export async function handleEngineeringProjectIdeas(data: GenerateEngineeringPro
   } catch (error) {
     console.error(error);
     return { success: false, error: 'Failed to generate project ideas.' };
+  }
+}
+
+export async function handlePresentationOutline(data: GeneratePresentationOutlineInput) {
+  try {
+    const result = await generatePresentationOutline(data);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to generate presentation outline.' };
   }
 }

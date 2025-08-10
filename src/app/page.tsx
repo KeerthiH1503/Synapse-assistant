@@ -14,7 +14,8 @@ import {
   Code,
   Bot,
   FlaskConical,
-  Wrench
+  Wrench,
+  Presentation
 } from 'lucide-react';
 
 import {
@@ -39,6 +40,8 @@ import StudentPath from '@/components/features/student-path';
 import CodeGenerator from '@/components/features/code-generator';
 import GeneralAssistant from '@/components/features/general-assistant';
 import EngineeringProjectIdeas from '@/components/features/engineering-project-ideas';
+import PresentationGenerator from '@/components/features/presentation-generator';
+
 
 type Tool =
   | 'welcome'
@@ -49,7 +52,8 @@ type Tool =
   | 'student-path'
   | 'code-generator'
   | 'general-assistant'
-  | 'engineering-project-ideas';
+  | 'engineering-project-ideas'
+  | 'presentation-generator';
 
 export default function Dashboard() {
   const [activeTool, setActiveTool] = useState<Tool>('welcome');
@@ -72,6 +76,8 @@ export default function Dashboard() {
         return <GeneralAssistant />;
       case 'engineering-project-ideas':
         return <EngineeringProjectIdeas />;
+      case 'presentation-generator':
+        return <PresentationGenerator />;
       default:
         return <WelcomeSplash />;
     }
@@ -117,6 +123,20 @@ export default function Dashboard() {
                 >
                   <Code />
                   <span>Code Generator</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarGroup>
+            
+            <SidebarGroup>
+              <SidebarGroupLabel>Productivity</SidebarGroupLabel>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('presentation-generator')}
+                  isActive={activeTool === 'presentation-generator'}
+                  tooltip="Generate Presentation Outline"
+                >
+                  <Presentation />
+                  <span>Presentation Outline</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarGroup>
