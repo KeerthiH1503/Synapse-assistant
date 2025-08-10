@@ -111,7 +111,7 @@ function AppContent() {
 
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar variant="inset" collapsible="icon">
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
             <BrainCircuit className="w-8 h-8 text-primary" />
