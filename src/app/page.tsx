@@ -14,6 +14,7 @@ import {
   Code,
   Bot,
   FlaskConical,
+  Wrench
 } from 'lucide-react';
 
 import {
@@ -37,6 +38,7 @@ import StudentNotes from '@/components/features/student-notes';
 import StudentPath from '@/components/features/student-path';
 import CodeGenerator from '@/components/features/code-generator';
 import GeneralAssistant from '@/components/features/general-assistant';
+import EngineeringProjectIdeas from '@/components/features/engineering-project-ideas';
 
 type Tool =
   | 'welcome'
@@ -46,7 +48,8 @@ type Tool =
   | 'student-notes'
   | 'student-path'
   | 'code-generator'
-  | 'general-assistant';
+  | 'general-assistant'
+  | 'engineering-project-ideas';
 
 export default function Dashboard() {
   const [activeTool, setActiveTool] = useState<Tool>('welcome');
@@ -67,6 +70,8 @@ export default function Dashboard() {
         return <CodeGenerator />;
       case 'general-assistant':
         return <GeneralAssistant />;
+      case 'engineering-project-ideas':
+        return <EngineeringProjectIdeas />;
       default:
         return <WelcomeSplash />;
     }
@@ -178,6 +183,19 @@ export default function Dashboard() {
                 >
                   <GraduationCap />
                   <span>Learning Path</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarGroup>
+            <SidebarGroup>
+              <SidebarGroupLabel>Engineering</SidebarGroupLabel>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('engineering-project-ideas')}
+                  isActive={activeTool === 'engineering-project-ideas'}
+                  tooltip="Generate Project Ideas"
+                >
+                  <Wrench />
+                  <span>Project Ideas</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarGroup>

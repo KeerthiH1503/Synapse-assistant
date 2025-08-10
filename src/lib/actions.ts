@@ -29,6 +29,10 @@ import {
   generalQA, 
   GeneralQAInput 
 } from '@/ai/flows/general-qa';
+import {
+  generateEngineeringProjectIdeas,
+  GenerateEngineeringProjectIdeasInput,
+} from '@/ai/flows/generate-engineering-project-ideas';
 
 
 export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
@@ -100,5 +104,15 @@ export async function handleGeneralQA(data: GeneralQAInput) {
   } catch (error) {
     console.error(error);
     return { success: false, error: 'Failed to answer the question.' };
+  }
+}
+
+export async function handleEngineeringProjectIdeas(data: GenerateEngineeringProjectIdeasInput) {
+  try {
+    const result = await generateEngineeringProjectIdeas(data);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to generate project ideas.' };
   }
 }

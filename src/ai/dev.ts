@@ -8,3 +8,4 @@ import '@/ai/flows/analyze-market-trends.ts';
 import '@/ai/flows/generate-study-notes.ts';
 import '@/ai/flows/generate-code.ts';
 import '@/ai/flows/general-qa.ts';
+import '@/ai/flows/generate-engineering-project-ideas.ts';
