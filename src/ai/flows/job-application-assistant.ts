@@ -12,7 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const JobApplicationAssistantInputSchema = z.object({
-  task: z.enum(['tailor_resume', 'generate_cover_letter']).describe('The task to perform.'),
+  task: z.enum(['tailor_resume', 'generate_cover_letter']).describe('The task to perform. If the task is "tailor_resume", you will tailor the resume. If the task is "generate_cover_letter", you will generate a cover letter.'),
   resume: z.string().describe('The user\'s resume content.'),
   jobDescription: z.string().describe('The job description for the target role.'),
 });
@@ -31,23 +31,19 @@ const prompt = ai.definePrompt({
   name: 'jobApplicationAssistantPrompt',
   input: {schema: JobApplicationAssistantInputSchema},
   output: {schema: JobApplicationAssistantOutputSchema},
-  prompt: `You are an expert career coach and professional writer. Your task is to assist a user with their job application.
+  prompt: `You are an expert career coach and professional writer. Your task is to assist a user with their job application based on the provided task.
 
 The user wants to perform the following task: {{{task}}}
 
-Their resume:
+Their resume is:
 {{{resume}}}
 
-The job description:
+The job description is:
 {{{jobDescription}}}
 
-{{#if (eq task "tailor_resume")}}
-Analyze the resume and the job description. Provide specific suggestions on how to tailor the resume to better match the job requirements. Focus on highlighting relevant skills and experiences. Output the full tailored resume text.
-{{/if}}
-
-{{#if (eq task "generate_cover_letter")}}
-Generate a compelling and professional cover letter based on the user's resume and the provided job description. The cover letter should be concise, highlight the user's most relevant qualifications, and express enthusiasm for the role.
-{{/if}}
+Based on the value of the 'task' variable, perform ONE of the following actions:
+- If 'task' is 'tailor_resume': Analyze the resume and the job description. Provide specific suggestions on how to tailor the resume to better match the job requirements. Focus on highlighting relevant skills and experiences. Output the full tailored resume text as the result.
+- If 'task' is 'generate_cover_letter': Generate a compelling and professional cover letter based on the user's resume and the provided job description. The cover letter should be concise, highlight the user's most relevant qualifications, and express enthusiasm for the role. Output the full cover letter as the result.
 `,
 });
 
