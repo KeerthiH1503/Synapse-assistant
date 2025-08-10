@@ -19,6 +19,7 @@ import {
   Image,
   ClipboardList,
   HeartPulse,
+  Languages,
 } from 'lucide-react';
 
 import {
@@ -47,6 +48,7 @@ import PresentationGenerator from '@/components/features/presentation-generator'
 import ImageGenerator from '@/components/features/image-generator';
 import JobAssistant from '@/components/features/job-assistant';
 import SymptomChecker from '@/components/features/symptom-checker';
+import Translator from '@/components/features/translator';
 
 
 type Tool =
@@ -62,7 +64,8 @@ type Tool =
   | 'presentation-generator'
   | 'image-generator'
   | 'job-assistant'
-  | 'symptom-checker';
+  | 'symptom-checker'
+  | 'translator';
 
 export default function Dashboard() {
   const [activeTool, setActiveTool] = useState<Tool>('welcome');
@@ -93,6 +96,8 @@ export default function Dashboard() {
         return <JobAssistant />;
       case 'symptom-checker':
         return <SymptomChecker />;
+      case 'translator':
+        return <Translator />;
       default:
         return <WelcomeSplash />;
     }
@@ -152,6 +157,16 @@ export default function Dashboard() {
                 >
                   <Presentation />
                   <span>Presentation Outline</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('translator')}
+                  isActive={activeTool === 'translator'}
+                  tooltip="Translate Text"
+                >
+                  <Languages />
+                  <span>Translator</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarGroup>

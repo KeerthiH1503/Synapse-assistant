@@ -49,6 +49,10 @@ import {
   symptomChecker,
   SymptomCheckerInput,
 } from '@/ai/flows/symptom-checker';
+import {
+  translateText,
+  TranslateTextInput,
+} from '@/ai/flows/translate-text';
 
 
 export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
@@ -170,5 +174,15 @@ export async function handleSymptomChecker(data: SymptomCheckerInput) {
     } catch (error) {
         console.error(error);
         return { success: false, error: 'Failed to check symptoms.' };
+    }
+}
+
+export async function handleTranslateText(data: TranslateTextInput) {
+    try {
+        const result = await translateText(data);
+        return { success: true, data: result };
+    } catch (error) {
+        console.error(error);
+        return { success: false, error: 'Failed to translate text.' };
     }
 }
