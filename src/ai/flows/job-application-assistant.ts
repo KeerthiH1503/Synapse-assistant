@@ -41,11 +41,11 @@ Their resume:
 The job description:
 {{{jobDescription}}}
 
-{{#if (eq task "tailor_resume")}}
+{{#if (eq task 'tailor_resume')}}
 Analyze the resume and the job description. Provide specific suggestions on how to tailor the resume to better match the job requirements. Focus on highlighting relevant skills and experiences. Output the full tailored resume text.
 {{/if}}
 
-{{#if (eq task "generate_cover_letter")}}
+{{#if (eq task 'generate_cover_letter')}}
 Generate a compelling and professional cover letter based on the user's resume and the provided job description. The cover letter should be concise, highlight the user's most relevant qualifications, and express enthusiasm for the role.
 {{/if}}
 `,
