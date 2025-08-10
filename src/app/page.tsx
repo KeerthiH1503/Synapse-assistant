@@ -13,6 +13,7 @@ import {
   BrainCircuit,
   Code,
   Bot,
+  FlaskConical,
 } from 'lucide-react';
 
 import {
@@ -116,7 +117,7 @@ export default function Dashboard() {
             </SidebarGroup>
 
             <SidebarGroup>
-              <SidebarGroupLabel>Medical</SidebarGroupLabel>
+              <SidebarGroupLabel>Research</SidebarGroupLabel>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   onClick={() => setActiveTool('medical-summary')}
@@ -127,6 +128,10 @@ export default function Dashboard() {
                   <span>Summarize Papers</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel>Medical</SidebarGroupLabel>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   onClick={() => setActiveTool('medical-education')}
