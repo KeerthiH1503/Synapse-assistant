@@ -20,6 +20,7 @@ import {
   ClipboardList,
   HeartPulse,
   Languages,
+  FilePen,
 } from 'lucide-react';
 
 import {
@@ -49,6 +50,7 @@ import ImageGenerator from '@/components/features/image-generator';
 import JobAssistant from '@/components/features/job-assistant';
 import SymptomChecker from '@/components/features/symptom-checker';
 import Translator from '@/components/features/translator';
+import ProjectReport from '@/components/features/project-report';
 
 
 type Tool =
@@ -65,7 +67,8 @@ type Tool =
   | 'image-generator'
   | 'job-assistant'
   | 'symptom-checker'
-  | 'translator';
+  | 'translator'
+  | 'project-report';
 
 export default function Dashboard() {
   const [activeTool, setActiveTool] = useState<Tool>('welcome');
@@ -98,6 +101,8 @@ export default function Dashboard() {
         return <SymptomChecker />;
       case 'translator':
         return <Translator />;
+      case 'project-report':
+        return <ProjectReport />;
       default:
         return <WelcomeSplash />;
     }
@@ -225,6 +230,16 @@ export default function Dashboard() {
 
             <SidebarGroup>
               <SidebarGroupLabel>Students</SidebarGroupLabel>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('project-report')}
+                  isActive={activeTool === 'project-report'}
+                  tooltip="Project Report Assistant"
+                >
+                  <FilePen />
+                  <span>Project Report</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   onClick={() => setActiveTool('student-notes')}

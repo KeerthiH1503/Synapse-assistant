@@ -53,6 +53,10 @@ import {
   translateText,
   TranslateTextInput,
 } from '@/ai/flows/translate-text';
+import {
+  generateProjectReport,
+  GenerateProjectReportInput,
+} from '@/ai/flows/generate-project-report';
 
 
 export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
@@ -184,5 +188,15 @@ export async function handleTranslateText(data: TranslateTextInput) {
     } catch (error) {
         console.error(error);
         return { success: false, error: 'Failed to translate text.' };
+    }
+}
+
+export async function handleProjectReport(data: GenerateProjectReportInput) {
+    try {
+        const result = await generateProjectReport(data);
+        return { success: true, data: result };
+    } catch (error) {
+        console.error(error);
+        return { success: false, error: 'Failed to generate project report.' };
     }
 }
