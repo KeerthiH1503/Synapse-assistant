@@ -14,7 +14,7 @@ interface WorkflowContextType {
 const WorkflowContext = createContext<WorkflowContextType | undefined>(undefined);
 
 export const WorkflowProvider = ({ children }: { children: ReactNode }) => {
-  const [activeTool, setActiveTool] = useState<Tool>('welcome');
+  const [activeTool, setActiveTool] = useState<Tool>('general-assistant');
   const [stagedData, setStagedData] = useState<string | null>(null);
 
   const stageDataForTool = useCallback((data: string, targetTool: Tool) => {

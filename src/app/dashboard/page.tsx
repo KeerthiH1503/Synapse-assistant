@@ -36,7 +36,6 @@ import {
   SidebarInset,
 } from '@/components/ui/sidebar';
 import { OmniHeader } from '@/components/omni-header';
-import WelcomeSplash from '@/components/features/welcome-splash';
 import MedicalSummary from '@/components/features/medical-summary';
 import MedicalEducation from '@/components/features/medical-education';
 import BusinessAnalysis from '@/components/features/business-analysis';
@@ -55,7 +54,6 @@ import { WorkflowProvider, useWorkflow } from '@/context/workflow-context';
 
 
 export type Tool =
-  | 'welcome'
   | 'medical-summary'
   | 'medical-education'
   | 'business-analysis'
@@ -88,8 +86,6 @@ function AppContent() {
         return <StudentPath />;
       case 'code-generator':
         return <CodeGenerator />;
-      case 'general-assistant':
-        return <GeneralAssistant />;
       case 'engineering-project-ideas':
         return <EngineeringProjectIdeas />;
       case 'presentation-generator':
@@ -104,8 +100,9 @@ function AppContent() {
         return <Translator />;
       case 'project-report':
         return <ProjectReport />;
+      case 'general-assistant':
       default:
-        return <WelcomeSplash />;
+        return <GeneralAssistant />;
     }
   };
 
