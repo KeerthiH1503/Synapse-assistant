@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Briefcase,
   GraduationCap,
@@ -24,7 +24,9 @@ import {
   FilePen,
   LayoutGrid,
   BookMarked,
+  LogOut,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -54,6 +56,8 @@ import Translator from '@/components/features/translator';
 import ProjectReport from '@/components/features/project-report';
 import { WorkflowProvider, useWorkflow } from '@/context/workflow-context';
 import CodeDocumenter from '@/components/features/code-documenter';
+import { useAuth } from '@/hooks/use-auth';
+import { Loader } from '@/components/ui/loader';
 
 export type Tool =
   | 'medical-summary'
@@ -257,6 +261,22 @@ function Dashboard() {
 
 function AppContent() {
   const { activeTool } = useWorkflow();
+  const { user, loading, logout } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
+
+  if (loading || !user) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader />
+      </div>
+    );
+  }
 
   const renderTool = () => {
     switch (activeTool) {
@@ -298,7 +318,15 @@ function AppContent() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-       <OmniHeader showHomeButton={activeTool !== 'dashboard'} />
+       <OmniHeader showHomeButton={activeTool !== 'dashboard'}>
+        <div className="flex items-center gap-2">
+            <p className="text-sm text-muted-foreground hidden md:block">{user.email}</p>
+            <Button variant="ghost" size="icon" onClick={logout}>
+                <LogOut />
+                <span className="sr-only">Log out</span>
+            </Button>
+        </div>
+       </OmniHeader>
         <main className="flex-1">{renderTool()}</main>
     </div>
   )
