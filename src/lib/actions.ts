@@ -61,10 +61,6 @@ import {
   generateCodeDocumentation,
   GenerateCodeDocumentationInput,
 } from '@/ai/flows/generate-code-documentation';
-import {
-  sendFeedback,
-  SendFeedbackInput,
-} from '@/ai/flows/send-feedback';
 
 
 export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
@@ -216,15 +212,5 @@ export async function handleCodeDocumentation(data: GenerateCodeDocumentationInp
   } catch (error) {
     console.error(error);
     return { success: false, error: 'Failed to generate documentation.' };
-  }
-}
-
-export async function handleSendFeedback(data: SendFeedbackInput) {
-  try {
-    const result = await sendFeedback(data);
-    return { success: true, data: result };
-  } catch (error) {
-    console.error(error);
-    return { success: false, error: 'Failed to send feedback.' };
   }
 }
