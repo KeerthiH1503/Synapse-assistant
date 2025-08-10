@@ -10,28 +10,8 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAuth } from '@/hooks/use-auth';
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Loader } from '@/components/ui/loader';
 
 export default function HomePage() {
-  const { user, loading } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!loading && user) {
-      router.push('/dashboard');
-    }
-  }, [user, loading, router]);
-
-  if (loading || user) {
-    return (
-      <div className="flex flex-col min-h-screen items-center justify-center">
-        <Loader />
-      </div>
-    );
-  }
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -41,7 +21,7 @@ export default function HomePage() {
           <h1 className="text-xl font-bold tracking-tight">Synapse Assistant</h1>
         </div>
         <Button asChild>
-          <Link href="/login">
+          <Link href="/dashboard">
             Get Started <ArrowRight className="ml-2" />
           </Link>
         </Button>
@@ -67,7 +47,7 @@ export default function HomePage() {
         </p>
 
         <Button size="lg" asChild className="mb-16">
-          <Link href="/login">
+          <Link href="/dashboard">
             Get Started Now <ArrowRight className="ml-2" />
           </Link>
         </Button>
