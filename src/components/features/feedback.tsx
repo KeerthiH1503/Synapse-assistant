@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm, ValidationError } from '@formspree/react';
@@ -39,7 +40,7 @@ export default function Feedback() {
         <CardHeader>
           <CardTitle>Send Feedback</CardTitle>
           <CardDescription>
-            Have a suggestion or found a bug? Let us know! Your feedback will be sent to keerthih1503@gmail.com.
+            Have a suggestion or found a bug? Let us know! We appreciate your feedback.
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
