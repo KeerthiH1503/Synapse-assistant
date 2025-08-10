@@ -12,6 +12,7 @@ import {
   BookOpen,
   BrainCircuit,
   Code,
+  Bot,
 } from 'lucide-react';
 
 import {
@@ -34,6 +35,7 @@ import BusinessAnalysis from '@/components/features/business-analysis';
 import StudentNotes from '@/components/features/student-notes';
 import StudentPath from '@/components/features/student-path';
 import CodeGenerator from '@/components/features/code-generator';
+import GeneralAssistant from '@/components/features/general-assistant';
 
 type Tool =
   | 'welcome'
@@ -42,7 +44,8 @@ type Tool =
   | 'business-analysis'
   | 'student-notes'
   | 'student-path'
-  | 'code-generator';
+  | 'code-generator'
+  | 'general-assistant';
 
 export default function Dashboard() {
   const [activeTool, setActiveTool] = useState<Tool>('welcome');
@@ -61,6 +64,8 @@ export default function Dashboard() {
         return <StudentPath />;
       case 'code-generator':
         return <CodeGenerator />;
+      case 'general-assistant':
+        return <GeneralAssistant />;
       default:
         return <WelcomeSplash />;
     }
@@ -82,6 +87,20 @@ export default function Dashboard() {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
+            <SidebarGroup>
+              <SidebarGroupLabel>General</SidebarGroupLabel>
+               <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('general-assistant')}
+                  isActive={activeTool === 'general-assistant'}
+                  tooltip="AI Assistant"
+                >
+                  <Bot />
+                  <span>AI Assistant</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarGroup>
+            
             <SidebarGroup>
               <SidebarGroupLabel>Developers</SidebarGroupLabel>
                <SidebarMenuItem>

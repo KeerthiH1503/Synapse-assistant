@@ -25,6 +25,10 @@ import {
   generateCode,
   GenerateCodeInput,
 } from '@/ai/flows/generate-code';
+import { 
+  generalQA, 
+  GeneralQAInput 
+} from '@/ai/flows/general-qa';
 
 
 export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
@@ -86,5 +90,15 @@ export async function handleCodeGeneration(data: GenerateCodeInput) {
   } catch (error) {
     console.error(error);
     return { success: false, error: 'Failed to generate code.' };
+  }
+}
+
+export async function handleGeneralQA(data: GeneralQAInput) {
+  try {
+    const result = await generalQA(data);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to answer the question.' };
   }
 }
