@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -32,6 +33,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 
 import { OmniHeader } from '@/components/omni-header';
 import MedicalSummary from '@/components/features/medical-summary';
@@ -187,37 +190,45 @@ function Dashboard() {
     <div className="flex-1 space-y-8 p-4 sm:p-6 lg:p-8">
       <div className="flex items-center justify-between space-y-2">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Welcome to Synapse</h2>
+          <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
           <p className="text-muted-foreground">
-            Here are the tools to power your workflow.
+            Here are the tools to power your workflow. Select a category to get started.
           </p>
         </div>
       </div>
 
-      {categories.map((category) => (
-        <div key={category}>
-          <h3 className="text-xl font-semibold tracking-tight mb-4">{category}</h3>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {toolConfig
-              .filter((tool) => tool.category === category)
-              .map((tool) => (
-                <Card
-                  key={tool.id}
-                  onClick={() => setActiveTool(tool.id as Tool)}
-                  className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-shadow"
-                >
-                  <CardHeader className="flex flex-row items-center gap-4">
-                    <tool.icon className="h-8 w-8 text-primary" />
-                    <CardTitle>{tool.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription>{tool.description}</CardDescription>
-                  </CardContent>
-                </Card>
-              ))}
-          </div>
-        </div>
-      ))}
+      <Tabs defaultValue={categories[0]} className="space-y-4">
+        <TabsList>
+          {categories.map((category) => (
+            <TabsTrigger value={category} key={category}>
+              {category}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {categories.map((category) => (
+          <TabsContent value={category} key={category} className="space-y-4">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {toolConfig
+                .filter((tool) => tool.category === category)
+                .map((tool) => (
+                  <Card
+                    key={tool.id}
+                    onClick={() => setActiveTool(tool.id as Tool)}
+                    className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-shadow"
+                  >
+                    <CardHeader className="flex flex-row items-center gap-4">
+                      <tool.icon className="h-8 w-8 text-primary" />
+                      <CardTitle>{tool.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <CardDescription>{tool.description}</CardDescription>
+                    </CardContent>
+                  </Card>
+                ))}
+            </div>
+          </TabsContent>
+        ))}
+      </Tabs>
     </div>
   );
 }
