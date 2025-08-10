@@ -64,31 +64,42 @@ export default function LoginPage() {
 
   const handleAuthError = (error: any) => {
      let errorMessage = 'An unknown error occurred.';
+     let errorTitle = 'Login Failed';
+
       if (error.code) {
         switch (error.code) {
           case 'auth/invalid-email':
-            errorMessage = 'The email address is not valid.';
+            errorMessage = 'The email address is not valid. Please check and try again.';
             break;
           case 'auth/user-disabled':
-            errorMessage = 'This user account has been disabled.';
+            errorMessage = 'This user account has been disabled by an administrator.';
             break;
           case 'auth/user-not-found':
           case 'auth/wrong-password':
           case 'auth/invalid-credential':
-             errorMessage = 'Invalid email or password.';
+             errorMessage = 'Invalid email or password. Please check your credentials and try again.';
             break;
           case 'auth/popup-closed-by-user':
-              errorMessage = 'Sign-in cancelled. The pop-up was closed before authentication could complete.';
+              errorMessage = 'Sign-in cancelled. The Google Sign-In popup was closed before authentication could complete.';
               break;
           case 'auth/cancelled-popup-request':
-              return; // Do not show a toast for this case
+              return; // Do not show a toast for this case, as it's a normal user action.
+          case 'auth/popup-blocked-by-browser':
+              errorTitle = 'Popup Blocked';
+              errorMessage = 'The sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+              break;
+          case 'auth/unauthorized-domain':
+              errorTitle = 'Configuration Error';
+              errorMessage = 'This domain is not authorized for OAuth operations. Please add this domain to the list of authorized domains in your Firebase project settings.';
+              break;
           default:
-            errorMessage = `Failed to sign in: ${error.message}`;
+            errorMessage = `An unexpected error occurred: ${error.message}`;
+            console.error('Firebase Auth Error:', error);
         }
       }
       toast({
         variant: 'destructive',
-        title: 'Login Failed',
+        title: errorTitle,
         description: errorMessage,
       });
   }
