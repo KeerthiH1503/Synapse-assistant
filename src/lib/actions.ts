@@ -45,6 +45,10 @@ import {
   jobApplicationAssistant,
   JobApplicationAssistantInput,
 } from '@/ai/flows/job-application-assistant';
+import {
+  symptomChecker,
+  SymptomCheckerInput,
+} from '@/ai/flows/symptom-checker';
 
 
 export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
@@ -156,5 +160,15 @@ export async function handleJobApplication(data: JobApplicationAssistantInput) {
     } catch (error) {
         console.error(error);
         return { success: false, error: 'Failed to assist with job application.' };
+    }
+}
+
+export async function handleSymptomChecker(data: SymptomCheckerInput) {
+    try {
+        const result = await symptomChecker(data);
+        return { success: true, data: result };
+    } catch (error) {
+        console.error(error);
+        return { success: false, error: 'Failed to check symptoms.' };
     }
 }

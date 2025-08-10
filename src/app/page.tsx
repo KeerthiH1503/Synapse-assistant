@@ -17,7 +17,8 @@ import {
   Wrench,
   Presentation,
   Image,
-  ClipboardList
+  ClipboardList,
+  HeartPulse,
 } from 'lucide-react';
 
 import {
@@ -45,6 +46,7 @@ import EngineeringProjectIdeas from '@/components/features/engineering-project-i
 import PresentationGenerator from '@/components/features/presentation-generator';
 import ImageGenerator from '@/components/features/image-generator';
 import JobAssistant from '@/components/features/job-assistant';
+import SymptomChecker from '@/components/features/symptom-checker';
 
 
 type Tool =
@@ -59,7 +61,8 @@ type Tool =
   | 'engineering-project-ideas'
   | 'presentation-generator'
   | 'image-generator'
-  | 'job-assistant';
+  | 'job-assistant'
+  | 'symptom-checker';
 
 export default function Dashboard() {
   const [activeTool, setActiveTool] = useState<Tool>('welcome');
@@ -88,6 +91,8 @@ export default function Dashboard() {
         return <ImageGenerator />;
       case 'job-assistant':
         return <JobAssistant />;
+      case 'symptom-checker':
+        return <SymptomChecker />;
       default:
         return <WelcomeSplash />;
     }
@@ -167,6 +172,16 @@ export default function Dashboard() {
 
             <SidebarGroup>
               <SidebarGroupLabel>Medical</SidebarGroupLabel>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('symptom-checker')}
+                  isActive={activeTool === 'symptom-checker'}
+                  tooltip="Symptom Checker"
+                >
+                  <HeartPulse />
+                  <span>Symptom Checker</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   onClick={() => setActiveTool('medical-education')}

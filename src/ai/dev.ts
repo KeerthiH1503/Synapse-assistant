@@ -12,3 +12,4 @@ import '@/ai/flows/generate-engineering-project-ideas.ts';
 import '@/ai/flows/generate-presentation-outline.ts';
 import '@/ai/flows/generate-image.ts';
 import '@/ai/flows/job-application-assistant.ts';
+import '@/ai/flows/symptom-checker.ts';
