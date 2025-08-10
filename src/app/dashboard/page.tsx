@@ -87,8 +87,8 @@ const toolConfig = [
     },
     {
         id: 'presentation-generator',
-        title: 'Presentation Outline',
-        description: 'Create stunning presentation outlines.',
+        title: 'Presentation Generator',
+        description: 'Create stunning presentations with AI.',
         icon: Presentation,
         category: 'Productivity',
     },
