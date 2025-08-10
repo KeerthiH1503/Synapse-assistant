@@ -1,318 +1,81 @@
-'use client';
+import Link from 'next/link';
+import { BrainCircuit, Briefcase, GraduationCap, Stethoscope, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { useState } from 'react';
-import {
-  Briefcase,
-  GraduationCap,
-  Stethoscope,
-  FileText,
-  Lightbulb,
-  TrendingUp,
-  NotebookText,
-  BookOpen,
-  BrainCircuit,
-  Code,
-  Bot,
-  FlaskConical,
-  Wrench,
-  Presentation,
-  Image,
-  ClipboardList,
-  HeartPulse,
-  Languages,
-  FilePen,
-} from 'lucide-react';
-
-import {
-  SidebarProvider,
-  Sidebar,
-  SidebarHeader,
-  SidebarContent,
-  SidebarMenu,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarInset,
-} from '@/components/ui/sidebar';
-import { OmniHeader } from '@/components/omni-header';
-import WelcomeSplash from '@/components/features/welcome-splash';
-import MedicalSummary from '@/components/features/medical-summary';
-import MedicalEducation from '@/components/features/medical-education';
-import BusinessAnalysis from '@/components/features/business-analysis';
-import StudentNotes from '@/components/features/student-notes';
-import StudentPath from '@/components/features/student-path';
-import CodeGenerator from '@/components/features/code-generator';
-import GeneralAssistant from '@/components/features/general-assistant';
-import EngineeringProjectIdeas from '@/components/features/engineering-project-ideas';
-import PresentationGenerator from '@/components/features/presentation-generator';
-import ImageGenerator from '@/components/features/image-generator';
-import JobAssistant from '@/components/features/job-assistant';
-import SymptomChecker from '@/components/features/symptom-checker';
-import Translator from '@/components/features/translator';
-import ProjectReport from '@/components/features/project-report';
-import { WorkflowProvider, useWorkflow } from '@/context/workflow-context';
-
-
-export type Tool =
-  | 'welcome'
-  | 'medical-summary'
-  | 'medical-education'
-  | 'business-analysis'
-  | 'student-notes'
-  | 'student-path'
-  | 'code-generator'
-  | 'general-assistant'
-  | 'engineering-project-ideas'
-  | 'presentation-generator'
-  | 'image-generator'
-  | 'job-assistant'
-  | 'symptom-checker'
-  | 'translator'
-  | 'project-report';
-
-function AppContent() {
-  const { activeTool, setActiveTool } = useWorkflow();
-
-  const renderTool = () => {
-    switch (activeTool) {
-      case 'medical-summary':
-        return <MedicalSummary />;
-      case 'medical-education':
-        return <MedicalEducation />;
-      case 'business-analysis':
-        return <BusinessAnalysis />;
-      case 'student-notes':
-        return <StudentNotes />;
-      case 'student-path':
-        return <StudentPath />;
-      case 'code-generator':
-        return <CodeGenerator />;
-      case 'general-assistant':
-        return <GeneralAssistant />;
-      case 'engineering-project-ideas':
-        return <EngineeringProjectIdeas />;
-      case 'presentation-generator':
-        return <PresentationGenerator />;
-      case 'image-generator':
-        return <ImageGenerator />;
-      case 'job-assistant':
-        return <JobAssistant />;
-      case 'symptom-checker':
-        return <SymptomChecker />;
-      case 'translator':
-        return <Translator />;
-      case 'project-report':
-        return <ProjectReport />;
-      default:
-        return <WelcomeSplash />;
-    }
-  };
-
+export default function HomePage() {
   return (
-    <SidebarProvider>
-      <Sidebar variant="inset" collapsible="icon">
-        <SidebarHeader>
-          <div className="flex items-center gap-2 p-2">
-            <BrainCircuit className="w-8 h-8 text-primary" />
-            <div className="flex flex-col">
-              <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                Synapse
-              </h2>
-              <p className="text-xs text-muted-foreground">Assistant</p>
-            </div>
+    <div className="flex flex-col min-h-screen">
+      <header className="container mx-auto px-4 py-4 flex justify-between items-center">
+        <div className="flex items-center gap-2">
+          <BrainCircuit className="w-8 h-8 text-primary" />
+          <h1 className="text-xl font-bold tracking-tight">Synapse Assistant</h1>
+        </div>
+        <Button asChild>
+          <Link href="/dashboard">Get Started <ArrowRight className="ml-2" /></Link>
+        </Button>
+      </header>
+
+      <main className="flex-1 flex flex-col items-center justify-center text-center container mx-auto px-4 py-16">
+        <div className="flex items-center gap-4 mb-4">
+          <BrainCircuit className="w-20 h-20 text-primary" />
+          <div>
+            <h2 className="text-5xl font-bold tracking-tight lg:text-6xl font-headline">
+              Welcome to Synapse Assistant
+            </h2>
+            <p className="text-2xl text-muted-foreground mt-2">
+              Your Universal Knowledge & Workflow Engine.
+            </p>
           </div>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            <SidebarGroup>
-              <SidebarGroupLabel>General</SidebarGroupLabel>
-               <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('general-assistant')}
-                  isActive={activeTool === 'general-assistant'}
-                  tooltip="AI Assistant"
-                >
-                  <Bot />
-                  <span>AI Assistant</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarGroup>
-            
-            <SidebarGroup>
-              <SidebarGroupLabel>Developers</SidebarGroupLabel>
-               <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('code-generator')}
-                  isActive={activeTool === 'code-generator'}
-                  tooltip="Generate Code"
-                >
-                  <Code />
-                  <span>Code Generator</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarGroup>
-            
-            <SidebarGroup>
-              <SidebarGroupLabel>Productivity</SidebarGroupLabel>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('presentation-generator')}
-                  isActive={activeTool === 'presentation-generator'}
-                  tooltip="Generate Presentation Outline"
-                >
-                  <Presentation />
-                  <span>Presentation Outline</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('translator')}
-                  isActive={activeTool === 'translator'}
-                  tooltip="Translate Text"
-                >
-                  <Languages />
-                  <span>Translator</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarGroup>
+        </div>
+        <p className="max-w-3xl mx-auto my-8 text-lg text-foreground/80">
+          Synapse adapts to your profession, becoming your customized researcher, planner, and content creator. Whether you're in medicine, business, or academia, we have tools to streamline your workflow and unlock new levels of productivity.
+        </p>
 
-            <SidebarGroup>
-              <SidebarGroupLabel>Research</SidebarGroupLabel>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('medical-summary')}
-                  isActive={activeTool === 'medical-summary'}
-                  tooltip="Summarize Research Papers"
-                >
-                  <FileText />
-                  <span>Summarize Papers</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarGroup>
+        <Button size="lg" asChild className="mb-16">
+           <Link href="/dashboard">Get Started Now <ArrowRight className="ml-2" /></Link>
+        </Button>
+        
+        <div className="grid grid-cols-1 gap-6 mt-8 sm:grid-cols-3 w-full max-w-5xl">
+        <Card className="text-left">
+          <CardHeader className="flex flex-row items-center gap-3 pb-2">
+            <Stethoscope className="w-8 h-8 text-primary" />
+            <CardTitle className="text-xl">For Medical Pros</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+              Summarize research and generate patient education materials in minutes.
+            </p>
+          </CardContent>
+        </Card>
+        <Card className="text-left">
+          <CardHeader className="flex flex-row items-center gap-3 pb-2">
+            <Briefcase className="w-8 h-8 text-primary" />
+            <CardTitle className="text-xl">For Business</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+              Analyze market data and automate insightful reports effortlessly.
+            </p>
+          </CardContent>
+        </Card>
+        <Card className="text-left">
+          <CardHeader className="flex flex-row items-center gap-3 pb-2">
+            <GraduationCap className="w-8 h-8 text-primary" />
+            <CardTitle className="text-xl">For Students</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+              Create personalized study plans and generate notes from lectures.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+      </main>
 
-            <SidebarGroup>
-              <SidebarGroupLabel>Medical</SidebarGroupLabel>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('symptom-checker')}
-                  isActive={activeTool === 'symptom-checker'}
-                  tooltip="Symptom Checker"
-                >
-                  <HeartPulse />
-                  <span>Symptom Checker</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('medical-education')}
-                  isActive={activeTool === 'medical-education'}
-                  tooltip="Generate Patient Education Material"
-                >
-                  <Stethoscope />
-                  <span>Patient Education</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel>Business</SidebarGroupLabel>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('business-analysis')}
-                  isActive={activeTool === 'business-analysis'}
-                  tooltip="Analyze Market Trends"
-                >
-                  <TrendingUp />
-                  <span>Market Analysis</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel>Students</SidebarGroupLabel>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('project-report')}
-                  isActive={activeTool === 'project-report'}
-                  tooltip="Project Report Assistant"
-                >
-                  <FilePen />
-                  <span>Project Report</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('student-notes')}
-                  isActive={activeTool === 'student-notes'}
-                  tooltip="Generate Study Notes"
-                >
-                  <NotebookText />
-                  <span>Generate Notes</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('student-path')}
-                  isActive={activeTool === 'student-path'}
-                  tooltip="Create Personalized Learning Path"
-                >
-                  <GraduationCap />
-                  <span>Learning Path</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('image-generator')}
-                  isActive={activeTool === 'image-generator'}
-                  tooltip="Generate Images"
-                >
-                  <Image />
-                  <span>Image Generator</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarGroup>
-            <SidebarGroup>
-              <SidebarGroupLabel>Engineering</SidebarGroupLabel>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('engineering-project-ideas')}
-                  isActive={activeTool === 'engineering-project-ideas'}
-                  tooltip="Generate Project Ideas"
-                >
-                  <Wrench />
-                  <span>Project Ideas</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarGroup>
-            <SidebarGroup>
-                <SidebarGroupLabel>Career</SidebarGroupLabel>
-                <SidebarMenuItem>
-                    <SidebarMenuButton
-                    onClick={() => setActiveTool('job-assistant')}
-                    isActive={activeTool === 'job-assistant'}
-                    tooltip="Job Application Assistant"
-                    >
-                    <ClipboardList />
-                    <span>Job Assistant</span>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-            </SidebarGroup>
-          </SidebarMenu>
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <OmniHeader />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{renderTool()}</main>
-      </SidebarInset>
-    </SidebarProvider>
-  )
-}
-
-export default function Dashboard() {
-  return (
-    <WorkflowProvider>
-      <AppContent />
-    </WorkflowProvider>
-  )
+       <footer className="container mx-auto px-4 py-4 text-center text-muted-foreground text-sm">
+        © {new Date().getFullYear()} Synapse Assistant. All rights reserved.
+      </footer>
+    </div>
+  );
 }
