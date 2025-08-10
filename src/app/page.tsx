@@ -284,16 +284,19 @@ function AppContent() {
                   <span>Project Ideas</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setActiveTool('job-assistant')}
-                  isActive={activeTool === 'job-assistant'}
-                  tooltip="Job Application Assistant"
-                >
-                  <ClipboardList />
-                  <span>Job Assistant</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+            </SidebarGroup>
+            <SidebarGroup>
+                <SidebarGroupLabel>Career</SidebarGroupLabel>
+                <SidebarMenuItem>
+                    <SidebarMenuButton
+                    onClick={() => setActiveTool('job-assistant')}
+                    isActive={activeTool === 'job-assistant'}
+                    tooltip="Job Application Assistant"
+                    >
+                    <ClipboardList />
+                    <span>Job Assistant</span>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
             </SidebarGroup>
           </SidebarMenu>
         </SidebarContent>
