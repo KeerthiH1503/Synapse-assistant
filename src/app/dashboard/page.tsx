@@ -195,7 +195,13 @@ const categories = [
 
 
 function Dashboard() {
-  const { setActiveTool } = useWorkflow();
+  const { setActiveTool, activeCategory, setActiveCategory } = useWorkflow();
+
+  const handleToolSelect = (toolId: Tool, category: string) => {
+    setActiveCategory(category);
+    setActiveTool(toolId);
+  }
+
   return (
     <div className="flex-1 space-y-8 p-4 sm:p-6 lg:p-8">
       <div className="flex items-center justify-between space-y-2">
@@ -207,7 +213,12 @@ function Dashboard() {
         </div>
       </div>
 
-      <Tabs defaultValue={categories[0]} className="space-y-4">
+      <Tabs 
+        defaultValue={activeCategory} 
+        value={activeCategory} 
+        onValueChange={setActiveCategory} 
+        className="space-y-4"
+      >
         <TabsList>
           {categories.map((category) => (
             <TabsTrigger value={category} key={category}>
@@ -223,7 +234,7 @@ function Dashboard() {
                 .map((tool) => (
                   <Card
                     key={tool.id}
-                    onClick={() => setActiveTool(tool.id as Tool)}
+                    onClick={() => handleToolSelect(tool.id as Tool, tool.category)}
                     className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-shadow"
                   >
                     <CardHeader className="flex flex-row items-center gap-4">
@@ -245,7 +256,7 @@ function Dashboard() {
 
 
 function AppContent() {
-  const { activeTool, setActiveTool } = useWorkflow();
+  const { activeTool } = useWorkflow();
 
   const renderTool = () => {
     switch (activeTool) {
