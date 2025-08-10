@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { HeartPulse, AlertTriangle, FileWarning, ShieldCheck } from 'lucide-react';
+import { HeartPulse, FileWarning } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -76,12 +76,6 @@ export default function SymptomChecker() {
     }
     setLoading(false);
   }
-
-  const getTriageAlertVariant = (advice: string) => {
-    if (advice.includes('emergency')) return 'destructive';
-    if (advice.includes('promptly')) return 'default';
-    return 'default';
-  };
   
   const getLikelihoodBadgeVariant = (likelihood: 'High' | 'Medium' | 'Low') => {
     switch (likelihood) {
@@ -97,7 +91,7 @@ export default function SymptomChecker() {
         <CardHeader>
           <CardTitle>Symptom Checker</CardTitle>
           <CardDescription>
-            Enter your symptoms for a preliminary analysis and triage advice.
+            Enter your symptoms for a preliminary analysis. This is not a medical diagnosis.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -184,14 +178,6 @@ export default function SymptomChecker() {
             ) : (
               result && (
                 <div className="space-y-6">
-                    <Alert variant={getTriageAlertVariant(result.triageAdvice)}>
-                        <AlertTriangle className="h-4 w-4" />
-                        <AlertTitle>Triage Advice</AlertTitle>
-                        <AlertDescription>
-                            {result.triageAdvice}
-                        </AlertDescription>
-                    </Alert>
-
                     <div>
                         <h3 className="font-semibold text-lg mb-2">Potential Conditions</h3>
                         <div className="space-y-4">

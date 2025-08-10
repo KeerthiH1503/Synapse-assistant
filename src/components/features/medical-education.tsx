@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Stethoscope, FileDown } from 'lucide-react';
+import { Stethoscope, FileDown, FileWarning } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { Document, Packer, Paragraph, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
@@ -39,6 +39,7 @@ import { useToast } from '@/hooks/use-toast';
 import { handleMedicalEducation } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GeneratePatientEducationMaterialOutput } from '@/ai/flows/generate-patient-education-material';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 const formSchema = z.object({
   condition: z.string().min(3, 'Please enter a valid medical condition.'),
@@ -204,8 +205,17 @@ export default function MedicalEducation() {
               </div>
             ) : (
               result && (
-                <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
-                  {result.educationalMaterial}
+                <div className="space-y-6">
+                  <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+                    {result.educationalMaterial}
+                  </div>
+                   <Alert variant="default" className="bg-yellow-50 border-yellow-200 dark:bg-yellow-950 dark:border-yellow-800">
+                        <FileWarning className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
+                        <AlertTitle className="text-yellow-800 dark:text-yellow-300">Important Disclaimer</AlertTitle>
+                        <AlertDescription className="text-yellow-700 dark:text-yellow-400">
+                           {result.disclaimer}
+                        </AlertDescription>
+                    </Alert>
                 </div>
               )
             )}

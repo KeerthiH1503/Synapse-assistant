@@ -29,6 +29,7 @@ export type GeneratePatientEducationMaterialInput = z.infer<
 
 const GeneratePatientEducationMaterialOutputSchema = z.object({
   educationalMaterial: z.string().describe('The generated patient-friendly educational material.'),
+  disclaimer: z.string().describe('A standard medical disclaimer.'),
 });
 
 export type GeneratePatientEducationMaterialOutput = z.infer<
@@ -53,7 +54,9 @@ Condition: {{{condition}}}
 Patient Age: {{{patientAge}}}
 Reading Level: {{{readingLevel}}}
 
-Generate patient-friendly educational materials that the medical professional can share to improve patient understanding and adherence.`,
+Generate patient-friendly educational materials that the medical professional can share to improve patient understanding and adherence.
+
+Finally, generate a standard disclaimer stating that this is an AI-powered tool, not a substitute for professional medical advice, diagnosis, or treatment, and the user should always consult with a qualified healthcare provider.`,
 });
 
 const generatePatientEducationMaterialFlow = ai.defineFlow(

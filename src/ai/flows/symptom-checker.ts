@@ -26,7 +26,6 @@ const PotentialConditionSchema = z.object({
 
 const SymptomCheckerOutputSchema = z.object({
   potentialConditions: z.array(PotentialConditionSchema).describe('A list of potential conditions that could match the symptoms.'),
-  triageAdvice: z.string().describe('A clear triage recommendation (e.g., "Seek emergency care immediately", "Schedule a doctor\'s appointment", "Monitor symptoms at home").'),
   disclaimer: z.string().describe('A standard medical disclaimer.'),
 });
 export type SymptomCheckerOutput = z.infer<typeof SymptomCheckerOutputSchema>;
@@ -39,9 +38,9 @@ const prompt = ai.definePrompt({
   name: 'symptomCheckerPrompt',
   input: {schema: SymptomCheckerInputSchema},
   output: {schema: SymptomCheckerOutputSchema},
-  prompt: `You are a helpful AI medical assistant designed to provide preliminary symptom analysis and triage advice. You are not a doctor and your advice does not replace a professional medical diagnosis.
+  prompt: `You are a helpful AI medical assistant designed to provide preliminary symptom analysis. You are not a doctor and your analysis does not replace a professional medical diagnosis.
 
-IMPORTANT: Your primary goal is to be cautious and responsible. If there is any uncertainty, you must err on the side of caution and recommend seeing a healthcare professional.
+IMPORTANT: Your primary goal is to be cautious and responsible.
 
 A user has provided the following information:
 - Age: {{{age}}}
@@ -50,8 +49,7 @@ A user has provided the following information:
 
 Based on this information, perform the following tasks:
 1.  Identify a list of potential medical conditions that could explain these symptoms. For each condition, provide its name, a simple description, and an estimated likelihood (High, Medium, or Low). Do not provide more than 4-5 potential conditions.
-2.  Provide a clear and actionable triage recommendation. The advice must be one of the following: "Seek emergency care immediately", "Schedule a doctor's appointment promptly (within 24-48 hours)", "Schedule a routine doctor's appointment", or "You can likely manage and monitor your symptoms at home. See a doctor if they worsen or do not improve.".
-3.  Generate a standard disclaimer stating that this is an AI-powered tool, not a substitute for professional medical advice, diagnosis, or treatment, and the user should always consult with a qualified healthcare provider.
+2.  Generate a standard disclaimer stating that this is an AI-powered tool, not a substitute for professional medical advice, diagnosis, or treatment, and the user should always consult with a qualified healthcare provider for any medical concerns.
 
 Analyze the symptoms carefully and provide a safe, responsible, and helpful response.`,
 });
