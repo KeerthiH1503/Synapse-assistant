@@ -101,7 +101,7 @@ const toolConfig = [
         title: 'Summarize Papers',
         description: 'Summarize medical research papers.',
         icon: FileText,
-        category: 'Research',
+        category: 'Medical',
     },
     {
         id: 'symptom-checker',
@@ -170,15 +170,14 @@ const toolConfig = [
 
 const categories = [
   'General',
-  'Productivity',
-  'Creative',
   'Developers',
-  'Research',
-  'Medical',
-  'Business',
   'Students',
   'Engineering',
   'Career',
+  'Medical',
+  'Business',
+  'Creative',
+  'Productivity',
 ];
 
 
