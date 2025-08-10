@@ -32,6 +32,7 @@ import { handlePresentationOutline } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GeneratePresentationOutlineOutput } from '@/ai/flows/generate-presentation-outline';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
+import { Badge } from '../ui/badge';
 
 const formSchema = z.object({
   topic: z.string().min(5, 'Please provide a more detailed topic.'),
