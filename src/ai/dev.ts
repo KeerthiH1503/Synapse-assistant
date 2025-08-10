@@ -1,1 +1,8 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/personalized-learning-path.ts';
+import '@/ai/flows/generate-patient-education-material.ts';
+import '@/ai/flows/summarize-research-papers.ts';
+import '@/ai/flows/analyze-market-trends.ts';
+import '@/ai/flows/generate-study-notes.ts';

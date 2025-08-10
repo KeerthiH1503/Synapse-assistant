@@ -1,0 +1,75 @@
+'use server';
+
+import { z } from 'zod';
+import {
+  analyzeMarketTrends,
+  AnalyzeMarketTrendsInput,
+} from '@/ai/flows/analyze-market-trends';
+import {
+  generatePatientEducationMaterial,
+  GeneratePatientEducationMaterialInput,
+} from '@/ai/flows/generate-patient-education-material';
+import {
+  generateStudyNotes,
+  GenerateStudyNotesInput,
+} from '@/ai/flows/generate-study-notes';
+import {
+  createPersonalizedLearningPath,
+  PersonalizedLearningPathInput,
+} from '@/ai/flows/personalized-learning-path';
+import {
+  summarizeResearchPapers,
+  SummarizeResearchPapersInput,
+} from '@/ai/flows/summarize-research-papers';
+
+export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
+  try {
+    const result = await summarizeResearchPapers(data);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to summarize papers.' };
+  }
+}
+
+export async function handleMedicalEducation(
+  data: GeneratePatientEducationMaterialInput
+) {
+  try {
+    const result = await generatePatientEducationMaterial(data);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to generate educational material.' };
+  }
+}
+
+export async function handleBusinessAnalysis(data: AnalyzeMarketTrendsInput) {
+  try {
+    const result = await analyzeMarketTrends(data);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to analyze market trends.' };
+  }
+}
+
+export async function handleStudentNotes(data: GenerateStudyNotesInput) {
+  try {
+    const result = await generateStudyNotes(data);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to generate study notes.' };
+  }
+}
+
+export async function handleStudentPath(data: PersonalizedLearningPathInput) {
+  try {
+    const result = await createPersonalizedLearningPath(data);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to create learning path.' };
+  }
+}

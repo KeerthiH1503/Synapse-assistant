@@ -1,0 +1,61 @@
+'use server';
+
+/**
+ * @fileOverview A flow that summarizes a batch of research papers and provides a report highlighting key findings and conclusions.
+ *
+ * - summarizeResearchPapers - A function that handles the summarization process.
+ * - SummarizeResearchPapersInput - The input type for the summarizeResearchPapers function.
+ * - SummarizeResearchPapersOutput - The return type for the summarizeResearchPapers function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const SummarizeResearchPapersInputSchema = z.object({
+  papers: z
+    .array(z.string())
+    .describe(
+      'An array of research papers, each as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' //fixed
+    ),
+});
+export type SummarizeResearchPapersInput = z.infer<typeof SummarizeResearchPapersInputSchema>;
+
+const SummarizeResearchPapersOutputSchema = z.object({
+  summaryReport: z.string().describe('A summary report highlighting key findings and conclusions from the research papers.'),
+});
+export type SummarizeResearchPapersOutput = z.infer<typeof SummarizeResearchPapersOutputSchema>;
+
+export async function summarizeResearchPapers(
+  input: SummarizeResearchPapersInput
+): Promise<SummarizeResearchPapersOutput> {
+  return summarizeResearchPapersFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'summarizeResearchPapersPrompt',
+  input: {schema: SummarizeResearchPapersInputSchema},
+  output: {schema: SummarizeResearchPapersOutputSchema},
+  prompt: `You are a medical expert tasked with summarizing research papers.
+
+You will receive a list of research papers. For each paper, identify the key findings and conclusions.
+
+Compile a summary report that highlights the most important information from all the papers.
+
+Research Papers:
+{{#each papers}}
+Paper {{@index}}:
+{{media url=this}}
+{{/each}}`,
+});
+
+const summarizeResearchPapersFlow = ai.defineFlow(
+  {
+    name: 'summarizeResearchPapersFlow',
+    inputSchema: SummarizeResearchPapersInputSchema,
+    outputSchema: SummarizeResearchPapersOutputSchema,
+  },
+  async input => {
+    const {output} = await prompt(input);
+    return output!;
+  }
+);

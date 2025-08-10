@@ -1,3 +1,150 @@
-export default function Home() {
-  return <></>;
+'use client';
+
+import { useState } from 'react';
+import {
+  Briefcase,
+  GraduationCap,
+  Stethoscope,
+  FileText,
+  Lightbulb,
+  TrendingUp,
+  NotebookText,
+  BookOpen,
+  BrainCircuit,
+} from 'lucide-react';
+
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarInset,
+} from '@/components/ui/sidebar';
+import { OmniHeader } from '@/components/omni-header';
+import WelcomeSplash from '@/components/features/welcome-splash';
+import MedicalSummary from '@/components/features/medical-summary';
+import MedicalEducation from '@/components/features/medical-education';
+import BusinessAnalysis from '@/components/features/business-analysis';
+import StudentNotes from '@/components/features/student-notes';
+import StudentPath from '@/components/features/student-path';
+
+type Tool =
+  | 'welcome'
+  | 'medical-summary'
+  | 'medical-education'
+  | 'business-analysis'
+  | 'student-notes'
+  | 'student-path';
+
+export default function Dashboard() {
+  const [activeTool, setActiveTool] = useState<Tool>('welcome');
+
+  const renderTool = () => {
+    switch (activeTool) {
+      case 'medical-summary':
+        return <MedicalSummary />;
+      case 'medical-education':
+        return <MedicalEducation />;
+      case 'business-analysis':
+        return <BusinessAnalysis />;
+      case 'student-notes':
+        return <StudentNotes />;
+      case 'student-path':
+        return <StudentPath />;
+      default:
+        return <WelcomeSplash />;
+    }
+  };
+
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2 p-2">
+            <BrainCircuit className="w-8 h-8 text-primary" />
+            <div className="flex flex-col">
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                OmniAI
+              </h2>
+              <p className="text-xs text-muted-foreground">Assistant</p>
+            </div>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            <SidebarGroup>
+              <SidebarGroupLabel>Medical</SidebarGroupLabel>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('medical-summary')}
+                  isActive={activeTool === 'medical-summary'}
+                  tooltip="Summarize Research Papers"
+                >
+                  <FileText />
+                  <span>Summarize Papers</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('medical-education')}
+                  isActive={activeTool === 'medical-education'}
+                  tooltip="Generate Patient Education Material"
+                >
+                  <Stethoscope />
+                  <span>Patient Education</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel>Business</SidebarGroupLabel>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('business-analysis')}
+                  isActive={activeTool === 'business-analysis'}
+                  tooltip="Analyze Market Trends"
+                >
+                  <TrendingUp />
+                  <span>Market Analysis</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel>Students</SidebarGroupLabel>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('student-notes')}
+                  isActive={activeTool === 'student-notes'}
+                  tooltip="Generate Study Notes"
+                >
+                  <NotebookText />
+                  <span>Generate Notes</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('student-path')}
+                  isActive={activeTool === 'student-path'}
+                  tooltip="Create Personalized Learning Path"
+                >
+                  <GraduationCap />
+                  <span>Learning Path</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarGroup>
+          </SidebarMenu>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <OmniHeader />
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">{renderTool()}</main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
 }

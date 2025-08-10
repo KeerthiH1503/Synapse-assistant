@@ -1,0 +1,190 @@
+'use client';
+
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Stethoscope, FileDown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { handleMedicalEducation } from '@/lib/actions';
+import { Loader } from '../ui/loader';
+import { GeneratePatientEducationMaterialOutput } from '@/ai/flows/generate-patient-education-material';
+
+const formSchema = z.object({
+  condition: z.string().min(3, 'Please enter a valid medical condition.'),
+  patientAge: z.coerce
+    .number()
+    .min(0, 'Age cannot be negative.')
+    .max(120, 'Please enter a realistic age.'),
+  readingLevel: z.enum(['elementary', 'middle school', 'high school']),
+});
+
+export default function MedicalEducation() {
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<GeneratePatientEducationMaterialOutput | null>(null);
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      condition: '',
+      patientAge: 30,
+      readingLevel: 'middle school',
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setLoading(true);
+    setResult(null);
+
+    const response = await handleMedicalEducation(values);
+
+    if (response.success) {
+      setResult(response.data);
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: response.error,
+      });
+    }
+
+    setLoading(false);
+  }
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Patient Education Material Generator</CardTitle>
+          <CardDescription>
+            Create patient-friendly materials about a medical condition.
+          </CardDescription>
+        </CardHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardContent className="space-y-4">
+              <FormField
+                control={form.control}
+                name="condition"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Medical Condition</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Type 2 Diabetes" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="patientAge"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Patient Age</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="e.g., 45" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="readingLevel"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Reading Level</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a reading level" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="elementary">Elementary</SelectItem>
+                        <SelectItem value="middle school">
+                          Middle School
+                        </SelectItem>
+                        <SelectItem value="high school">
+                          High School
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      This helps tailor the vocabulary and complexity.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+            <CardFooter>
+              <Button type="submit" disabled={loading}>
+                <Stethoscope className="mr-2" />
+                Generate Material
+              </Button>
+            </CardFooter>
+          </form>
+        </Form>
+      </Card>
+
+      {(loading || result) && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Generated Educational Material</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <div className="flex justify-center items-center h-40">
+                <Loader />
+              </div>
+            ) : (
+              result && (
+                <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+                  {result.educationalMaterial}
+                </div>
+              )
+            )}
+          </CardContent>
+          {result && (
+            <CardFooter className="flex justify-end gap-2">
+              <Button variant="outline"><FileDown /> Export as PDF</Button>
+              <Button variant="outline"><FileDown /> Export as DOCX</Button>
+            </CardFooter>
+          )}
+        </Card>
+      )}
+    </div>
+  );
+}
