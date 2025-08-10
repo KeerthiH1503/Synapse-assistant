@@ -102,7 +102,7 @@ const toolConfig = [
     {
         id: 'medical-summary',
         title: 'Summarize Papers',
-        description: 'Summarize medical research papers.',
+        description: 'Let an AI medical expert summarize research papers for you.',
         icon: FileText,
         category: 'Medical',
     },
