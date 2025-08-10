@@ -21,6 +21,11 @@ import {
   summarizeResearchPapers,
   SummarizeResearchPapersInput,
 } from '@/ai/flows/summarize-research-papers';
+import {
+  generateCode,
+  GenerateCodeInput,
+} from '@/ai/flows/generate-code';
+
 
 export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
   try {
@@ -71,5 +76,15 @@ export async function handleStudentPath(data: PersonalizedLearningPathInput) {
   } catch (error) {
     console.error(error);
     return { success: false, error: 'Failed to create learning path.' };
+  }
+}
+
+export async function handleCodeGeneration(data: GenerateCodeInput) {
+  try {
+    const result = await generateCode(data);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to generate code.' };
   }
 }

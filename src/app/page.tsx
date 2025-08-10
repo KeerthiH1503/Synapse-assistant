@@ -11,6 +11,7 @@ import {
   NotebookText,
   BookOpen,
   BrainCircuit,
+  Code,
 } from 'lucide-react';
 
 import {
@@ -32,6 +33,7 @@ import MedicalEducation from '@/components/features/medical-education';
 import BusinessAnalysis from '@/components/features/business-analysis';
 import StudentNotes from '@/components/features/student-notes';
 import StudentPath from '@/components/features/student-path';
+import CodeGenerator from '@/components/features/code-generator';
 
 type Tool =
   | 'welcome'
@@ -39,7 +41,8 @@ type Tool =
   | 'medical-education'
   | 'business-analysis'
   | 'student-notes'
-  | 'student-path';
+  | 'student-path'
+  | 'code-generator';
 
 export default function Dashboard() {
   const [activeTool, setActiveTool] = useState<Tool>('welcome');
@@ -56,6 +59,8 @@ export default function Dashboard() {
         return <StudentNotes />;
       case 'student-path':
         return <StudentPath />;
+      case 'code-generator':
+        return <CodeGenerator />;
       default:
         return <WelcomeSplash />;
     }
@@ -77,6 +82,20 @@ export default function Dashboard() {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
+            <SidebarGroup>
+              <SidebarGroupLabel>Developers</SidebarGroupLabel>
+               <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('code-generator')}
+                  isActive={activeTool === 'code-generator'}
+                  tooltip="Generate Code"
+                >
+                  <Code />
+                  <span>Code Generator</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarGroup>
+
             <SidebarGroup>
               <SidebarGroupLabel>Medical</SidebarGroupLabel>
               <SidebarMenuItem>
