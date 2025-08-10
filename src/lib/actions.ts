@@ -37,6 +37,14 @@ import {
   generatePresentationOutline,
   GeneratePresentationOutlineInput,
 } from '@/ai/flows/generate-presentation-outline';
+import {
+  generateImage,
+  GenerateImageInput,
+} from '@/ai/flows/generate-image';
+import {
+  jobApplicationAssistant,
+  JobApplicationAssistantInput,
+} from '@/ai/flows/job-application-assistant';
 
 
 export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
@@ -129,4 +137,24 @@ export async function handlePresentationOutline(data: GeneratePresentationOutlin
     console.error(error);
     return { success: false, error: 'Failed to generate presentation outline.' };
   }
+}
+
+export async function handleImageGeneration(data: GenerateImageInput) {
+    try {
+        const result = await generateImage(data);
+        return { success: true, data: result };
+    } catch (error) {
+        console.error(error);
+        return { success: false, error: 'Failed to generate image.' };
+    }
+}
+
+export async function handleJobApplication(data: JobApplicationAssistantInput) {
+    try {
+        const result = await jobApplicationAssistant(data);
+        return { success: true, data: result };
+    } catch (error) {
+        console.error(error);
+        return { success: false, error: 'Failed to assist with job application.' };
+    }
 }

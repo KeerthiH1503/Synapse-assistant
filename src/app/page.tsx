@@ -15,7 +15,9 @@ import {
   Bot,
   FlaskConical,
   Wrench,
-  Presentation
+  Presentation,
+  Image,
+  ClipboardList
 } from 'lucide-react';
 
 import {
@@ -41,6 +43,8 @@ import CodeGenerator from '@/components/features/code-generator';
 import GeneralAssistant from '@/components/features/general-assistant';
 import EngineeringProjectIdeas from '@/components/features/engineering-project-ideas';
 import PresentationGenerator from '@/components/features/presentation-generator';
+import ImageGenerator from '@/components/features/image-generator';
+import JobAssistant from '@/components/features/job-assistant';
 
 
 type Tool =
@@ -53,7 +57,9 @@ type Tool =
   | 'code-generator'
   | 'general-assistant'
   | 'engineering-project-ideas'
-  | 'presentation-generator';
+  | 'presentation-generator'
+  | 'image-generator'
+  | 'job-assistant';
 
 export default function Dashboard() {
   const [activeTool, setActiveTool] = useState<Tool>('welcome');
@@ -78,6 +84,10 @@ export default function Dashboard() {
         return <EngineeringProjectIdeas />;
       case 'presentation-generator':
         return <PresentationGenerator />;
+      case 'image-generator':
+        return <ImageGenerator />;
+      case 'job-assistant':
+        return <JobAssistant />;
       default:
         return <WelcomeSplash />;
     }
@@ -205,6 +215,16 @@ export default function Dashboard() {
                   <span>Learning Path</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('image-generator')}
+                  isActive={activeTool === 'image-generator'}
+                  tooltip="Generate Images"
+                >
+                  <Image />
+                  <span>Image Generator</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarGroup>
             <SidebarGroup>
               <SidebarGroupLabel>Engineering</SidebarGroupLabel>
@@ -216,6 +236,16 @@ export default function Dashboard() {
                 >
                   <Wrench />
                   <span>Project Ideas</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => setActiveTool('job-assistant')}
+                  isActive={activeTool === 'job-assistant'}
+                  tooltip="Job Application Assistant"
+                >
+                  <ClipboardList />
+                  <span>Job Assistant</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarGroup>

@@ -10,3 +10,5 @@ import '@/ai/flows/generate-code.ts';
 import '@/ai/flows/general-qa.ts';
 import '@/ai/flows/generate-engineering-project-ideas.ts';
 import '@/ai/flows/generate-presentation-outline.ts';
+import '@/ai/flows/generate-image.ts';
+import '@/ai/flows/job-application-assistant.ts';
