@@ -8,7 +8,7 @@ export default function WelcomeSplash() {
         <BrainCircuit className="w-16 h-16 text-primary" />
         <div>
           <h1 className="text-4xl font-bold tracking-tight lg:text-5xl font-headline">
-            Welcome to OmniAI Assistant
+            Welcome to Synapse Assistant
           </h1>
           <p className="text-lg text-muted-foreground">
             Your Universal Knowledge & Workflow Engine.
@@ -16,7 +16,7 @@ export default function WelcomeSplash() {
         </div>
       </div>
       <p className="max-w-2xl mx-auto my-6 text-base text-foreground/80">
-        Select a tool from the sidebar to get started. OmniAI adapts to your
+        Select a tool from the sidebar to get started. Synapse adapts to your
         profession, becoming your customized researcher, planner, and content
         creator. Whether you're in medicine, business, or academia, we have
         tools to streamline your workflow.

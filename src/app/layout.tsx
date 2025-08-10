@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'OmniAI Assistant',
+  title: 'Synapse Assistant',
   description: 'The Universal Knowledge & Workflow Engine',
 };
 
