@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -82,7 +83,7 @@ export default function LoginPage() {
           case 'auth/cancelled-popup-request':
               return; // Do not show a toast for this case
           default:
-            errorMessage = 'Failed to sign in. Please try again.';
+            errorMessage = `Failed to sign in: ${error.message}`;
         }
       }
       toast({
@@ -182,7 +183,7 @@ export default function LoginPage() {
                     <span className="px-4 text-xs text-muted-foreground">OR</span>
                     <Separator className="flex-1" />
                 </div>
-                 <Button variant="outline" onClick={handleGoogleSignIn} disabled={googleLoading || loading} className="w-full">
+                 <Button variant="outline" type="button" onClick={handleGoogleSignIn} disabled={googleLoading || loading} className="w-full">
                     {googleLoading ? <Loader className="h-4 w-4" /> : <GoogleIcon className="w-4 h-4"/>}
                     Sign in with Google
                  </Button>
