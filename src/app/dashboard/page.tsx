@@ -298,6 +298,9 @@ function AppContent() {
     <div className="flex flex-col min-h-screen bg-background">
        <OmniHeader showHomeButton={activeTool !== 'dashboard'} />
        <main className="flex-1">{renderTool()}</main>
+       <footer className="container mx-auto px-4 py-4 text-center text-muted-foreground text-sm">
+        © {new Date().getFullYear()} Synapse Assistant. All Rights Reserved.
+      </footer>
     </div>
   )
 }
