@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { FilePen, FileDown } from 'lucide-react';
+import { FilePen, FileDown, Upload } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { Document, Packer, Paragraph, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
@@ -35,45 +35,77 @@ import { Loader } from '../ui/loader';
 import { GenerateProjectReportOutput } from '@/ai/flows/generate-project-report';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Badge } from '../ui/badge';
-import { Switch } from '../ui/switch';
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ACCEPTED_FILE_TYPES = ['application/pdf'];
+
+const fileToDataUri = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+};
+
 
 const formSchema = z.object({
-  topic: z.string().min(5, 'Please provide a more detailed topic.'),
-  abstract: z.string().min(20, 'Please provide a more detailed abstract.'),
-  fieldOfStudy: z.string().min(3, 'Please specify the field of study.'),
-  generateFullReport: z.boolean().default(false),
+  projectDetails: z.string().min(50, 'Please provide detailed information about your project.'),
+  template: z
+    .custom<FileList>()
+    .refine((files) => files?.length === 1, 'A single template file is required.')
+    .refine(
+      (files) => Array.from(files).every((file) => file.size <= MAX_FILE_SIZE),
+      `Max file size is 5MB.`
+    )
+    .refine(
+      (files) => Array.from(files).every((file) => ACCEPTED_FILE_TYPES.includes(file.type)),
+      "Only .pdf files are accepted."
+    ),
 });
 
 export default function ProjectReport() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GenerateProjectReportOutput | null>(null);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      topic: '',
-      abstract: '',
-      fieldOfStudy: 'Computer Science',
-      generateFullReport: false,
+      projectDetails: '',
     },
   });
 
-  const watchGenerateFullReport = form.watch('generateFullReport');
+  const fileRef = form.register('template');
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     setResult(null);
 
-    const response = await handleProjectReport(values);
+    try {
+      const templateFile = values.template[0];
+      const templateDataUri = await fileToDataUri(templateFile);
 
-    if (response.success && response.data) {
-      setResult(response.data);
-    } else {
-      toast({
+      const response = await handleProjectReport({
+        projectDetails: values.projectDetails,
+        templateDataUri: templateDataUri,
+      });
+
+      if (response.success && response.data) {
+        setResult(response.data);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: response.error || 'Failed to generate the project report.',
+        });
+      }
+    } catch (error) {
+       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: response.error || 'Failed to generate the project report.',
+        title: 'File Processing Error',
+        description: 'Could not process the uploaded template file.',
       });
     }
     setLoading(false);
@@ -110,14 +142,18 @@ export default function ProjectReport() {
     let yPos = 20;
 
     const addText = (text: string, size: number, isTitle = false, isHeading = false) => {
-        if (yPos > 280) {
-            doc.addPage();
-            yPos = 20;
-        }
+        let currentY = yPos;
         doc.setFontSize(size);
         const splitText = doc.splitTextToSize(text, 180);
-        doc.text(splitText, 15, yPos);
-        yPos += (splitText.length * (size / 2)) + (isTitle ? 10 : (isHeading ? 6 : 4));
+        
+        const textHeight = splitText.length * (size / 2);
+        if (currentY + textHeight > 280) {
+            doc.addPage();
+            currentY = 20;
+        }
+
+        doc.text(splitText, 15, currentY);
+        yPos = currentY + textHeight + (isTitle ? 10 : (isHeading ? 6 : 4));
     }
 
     addText(result.reportTitle, 22, true);
@@ -136,78 +172,59 @@ export default function ProjectReport() {
         <CardHeader>
           <CardTitle>Project Report Assistant</CardTitle>
           <CardDescription>
-            Generate a structured project report outline or the full content based on your topic and abstract.
+            Upload your project template (PDF) and provide project details to generate a complete report.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardContent className="space-y-4">
-              <FormField
-                control={form.control}
-                name="topic"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Project Topic/Title</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="e.g., An Analysis of Machine Learning Models for Sentiment Analysis"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="fieldOfStudy"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Field of Study</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="e.g., Computer Science, Biology, Economics"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="abstract"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Project Abstract</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Provide a brief summary of your project's objectives, methods, and key findings..."
-                        {...field}
-                        rows={6}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
                <FormField
                 control={form.control}
-                name="generateFullReport"
+                name="template"
                 render={({ field }) => (
-                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                    <div className="space-y-0.5">
-                      <FormLabel>Generate Full Report</FormLabel>
-                      <FormDescription>
-                        Turn this on to generate the complete text for each section. Otherwise, it will generate a guided outline.
-                      </FormDescription>
-                    </div>
+                  <FormItem>
+                    <FormLabel>Project Template (PDF)</FormLabel>
                     <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
+                      <div className="relative">
+                        <Input
+                          type="file"
+                          accept={ACCEPTED_FILE_TYPES.join(',')}
+                          {...fileRef}
+                          onChange={(e) => {
+                             if(e.target.files && e.target.files.length > 0) {
+                               setUploadedFile(e.target.files[0]);
+                               field.onChange(e.target.files);
+                             }
+                          }}
+                          className="pl-12"
+                        />
+                        <Upload className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                      </div>
+                    </FormControl>
+                    <FormDescription>
+                      {uploadedFile
+                        ? `Selected file: ${uploadedFile.name}`
+                        : "Upload the required report template as a PDF."
+                      }
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="projectDetails"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Project Details / Abstract</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Provide a detailed summary of your project's objectives, methods, key findings, and conclusions..."
+                        {...field}
+                        rows={8}
                       />
                     </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -215,7 +232,7 @@ export default function ProjectReport() {
             <CardFooter>
               <Button type="submit" disabled={loading}>
                 <FilePen className="mr-2" />
-                {watchGenerateFullReport ? 'Generate Full Report' : 'Generate Outline'}
+                Generate Report
               </Button>
             </CardFooter>
           </form>

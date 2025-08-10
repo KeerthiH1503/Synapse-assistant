@@ -1,9 +1,9 @@
 'use server';
 
 /**
- * @fileOverview A Genkit flow for generating academic project reports.
+ * @fileOverview A Genkit flow for generating academic project reports based on a template.
  *
- * - generateProjectReport - A function that generates a report outline or full content.
+ * - generateProjectReport - A function that generates a report by filling in a template.
  * - GenerateProjectReportInput - The input type for the function.
  * - GenerateProjectReportOutput - The return type for the function.
  */
@@ -12,21 +12,19 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateProjectReportInputSchema = z.object({
-  topic: z.string().describe('The main topic or title of the project.'),
-  abstract: z.string().describe('A brief summary of the project\'s objectives, methods, and findings.'),
-  fieldOfStudy: z.string().describe('The academic field (e.g., Computer Science, Biology, History).'),
-  generateFullReport: z.boolean().default(false).describe('If true, generate the full content for each section. If false, generate only the section titles and a brief description of what to include.'),
+  projectDetails: z.string().describe('The detailed content of the project, such as an abstract, summary, or key findings.'),
+  templateDataUri: z.string().describe("A PDF file of the project report template, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."),
 });
 export type GenerateProjectReportInput = z.infer<typeof GenerateProjectReportInputSchema>;
 
 const ReportSectionSchema = z.object({
-    title: z.string().describe('The title of the report section.'),
-    content: z.string().describe('The content for the report section. This will be a detailed explanation if generating a full report, or a brief guide if generating an outline.'),
+    title: z.string().describe('The title of the report section, as found in the template.'),
+    content: z.string().describe('The generated content for the report section, based on the project details.'),
 });
 
 const GenerateProjectReportOutputSchema = z.object({
   reportTitle: z.string().describe('A suitable title for the project report.'),
-  sections: z.array(ReportSectionSchema).describe('An array of report sections, such as Abstract, Introduction, Literature Review, etc.'),
+  sections: z.array(ReportSectionSchema).describe('An array of report sections, structured according to the provided template.'),
 });
 export type GenerateProjectReportOutput = z.infer<typeof GenerateProjectReportOutputSchema>;
 
@@ -38,27 +36,24 @@ const prompt = ai.definePrompt({
   name: 'generateProjectReportPrompt',
   input: {schema: GenerateProjectReportInputSchema},
   output: {schema: GenerateProjectReportOutputSchema},
-  prompt: `You are an expert academic advisor who helps students structure and write their project reports.
+  prompt: `You are an expert academic writer who helps students complete their project reports using a required template.
 
-A student has provided the following details for their project:
-- Topic: {{{topic}}}
-- Abstract: {{{abstract}}}
-- Field of Study: {{{fieldOfStudy}}}
-- Generate Full Report: {{{generateFullReport}}}
+A student has provided:
+1.  A detailed description of their project.
+2.  A PDF template they must follow for their report.
 
-Your task is to generate a well-structured project report.
+Your task is to act as a writing assistant. You must:
+1.  Analyze the structure of the provided PDF template to identify all the section titles (e.g., "Introduction", "Methodology", "Conclusion").
+2.  Generate a suitable overall title for the report based on the project details.
+3.  For each section in the template, write the full, detailed content that should go there, using the provided project details. The tone should be academic and professional.
+4.  Return the completed report, perfectly matching the structure of the template.
 
-First, create a suitable title for the report.
+Project Details:
+{{{projectDetails}}}
 
-Then, create the standard sections for an academic report in this field of study. Common sections include: Abstract, Introduction, Literature Review, Methodology, Results, Discussion, Conclusion, and References.
-
-{{#if generateFullReport}}
-For each section, write the detailed content based on the provided topic and abstract. The tone should be academic and professional.
-{{else}}
-For each section, provide a clear title and a brief paragraph explaining what the student should write in that section. This serves as a guided outline.
-{{/if}}
-
-Ensure the structure and titles are appropriate for the specified field of study.`,
+Template Document:
+{{media url=templateDataUri}}
+`,
 });
 
 const generateProjectReportFlow = ai.defineFlow(
