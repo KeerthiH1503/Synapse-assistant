@@ -23,6 +23,7 @@ import {
   FilePen,
   LayoutGrid,
   BookMarked,
+  MessageSquareHeart,
 } from 'lucide-react';
 
 import {
@@ -52,6 +53,7 @@ import Translator from '@/components/features/translator';
 import ProjectReport from '@/components/features/project-report';
 import { WorkflowProvider, useWorkflow } from '@/context/workflow-context';
 import CodeDocumenter from '@/components/features/code-documenter';
+import Feedback from '@/components/features/feedback';
 import Link from 'next/link';
 
 export type Tool =
@@ -70,6 +72,7 @@ export type Tool =
   | 'translator'
   | 'project-report'
   | 'code-documenter'
+  | 'feedback'
   | 'dashboard';
 
 const toolConfig = [
@@ -78,6 +81,13 @@ const toolConfig = [
         title: 'AI Assistant',
         description: 'Your general-purpose AI for any question.',
         icon: Bot,
+        category: 'General',
+    },
+    {
+        id: 'feedback',
+        title: 'Send Feedback',
+        description: 'Share your thoughts and suggestions.',
+        icon: MessageSquareHeart,
         category: 'General',
     },
     {
@@ -287,6 +297,8 @@ function AppContent() {
         return <ProjectReport />;
       case 'code-documenter':
         return <CodeDocumenter />;
+      case 'feedback':
+        return <Feedback />;
       case 'general-assistant':
         return <GeneralAssistant />;
       case 'dashboard':

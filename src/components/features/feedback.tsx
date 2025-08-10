@@ -1,0 +1,138 @@
+'use client';
+
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Send, MessageSquareHeart } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { handleSendFeedback } from '@/lib/actions';
+import { Loader } from '../ui/loader';
+
+const formSchema = z.object({
+  name: z.string().min(2, 'Please enter your name.'),
+  email: z.string().email('Please enter a valid email address.'),
+  feedback: z.string().min(10, 'Please provide more detailed feedback.'),
+});
+
+export default function Feedback() {
+  const [loading, setLoading] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: { name: '', email: '', feedback: '' },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setLoading(true);
+
+    const response = await handleSendFeedback(values);
+
+    if (response.success && response.data) {
+        toast({
+            title: 'Feedback Sent!',
+            description: response.data.message,
+        });
+        form.reset();
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: response.error || 'Failed to send feedback.',
+      });
+    }
+
+    setLoading(false);
+  }
+
+  return (
+    <div className="space-y-6  p-4 sm:p-6 lg:p-8">
+      <Card className="max-w-2xl mx-auto">
+        <CardHeader>
+          <CardTitle>Send Feedback</CardTitle>
+          <CardDescription>
+            Have a suggestion or found a bug? Let us know!
+          </CardDescription>
+        </CardHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Your Name</FormLabel>
+                        <FormControl>
+                        <Input placeholder="e.g., Jane Doe" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Your Email</FormLabel>
+                        <FormControl>
+                        <Input placeholder="e.g., jane.doe@example.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="feedback"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Your Feedback</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="I think it would be great if..."
+                        {...field}
+                        rows={6}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+            <CardFooter>
+              <Button type="submit" disabled={loading}>
+                 {loading ? <Loader className="mr-2 h-4 w-4" /> : <Send className="mr-2" />}
+                Send Feedback
+              </Button>
+            </CardFooter>
+          </form>
+        </Form>
+      </Card>
+    </div>
+  );
+}
