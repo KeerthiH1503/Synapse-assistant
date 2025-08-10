@@ -5,6 +5,10 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { FileText, FileDown, Upload } from 'lucide-react';
+import jsPDF from 'jspdf';
+import { Document, Packer, Paragraph, HeadingLevel } from 'docx';
+import { saveAs } from 'file-saver';
+
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -94,6 +98,35 @@ export default function MedicalSummary() {
     setLoading(false);
   }
 
+  const exportToPdf = () => {
+    if (!result) return;
+    const doc = new jsPDF();
+    doc.setFontSize(18);
+    doc.text('Summary Report', 14, 22);
+    doc.setFontSize(11);
+    doc.text(result.summaryReport, 14, 32, { maxWidth: 180 });
+    doc.save('summary-report.pdf');
+  };
+
+  const exportToDocx = () => {
+    if (!result) return;
+    const doc = new Document({
+      sections: [{
+        children: [
+          new Paragraph({
+            text: "Summary Report",
+            heading: HeadingLevel.HEADING_1,
+          }),
+          new Paragraph(result.summaryReport),
+        ],
+      }],
+    });
+
+    Packer.toBlob(doc).then(blob => {
+      saveAs(blob, "summary-report.docx");
+    });
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -171,8 +204,8 @@ export default function MedicalSummary() {
           </CardContent>
           {result && (
             <CardFooter className="flex justify-end gap-2">
-              <Button variant="outline"><FileDown /> Export as PDF</Button>
-              <Button variant="outline"><FileDown /> Export as DOCX</Button>
+              <Button variant="outline" onClick={exportToPdf}><FileDown /> Export as PDF</Button>
+              <Button variant="outline" onClick={exportToDocx}><FileDown /> Export as DOCX</Button>
             </CardFooter>
           )}
         </Card>
