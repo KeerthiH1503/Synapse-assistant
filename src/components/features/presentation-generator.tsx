@@ -21,6 +21,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -33,11 +34,13 @@ import { Loader } from '../ui/loader';
 import { GeneratePresentationOutlineOutput } from '@/ai/flows/generate-presentation-outline';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Badge } from '../ui/badge';
+import { Switch } from '../ui/switch';
 
 const formSchema = z.object({
   topic: z.string().min(5, 'Please provide a more detailed topic.'),
   audience: z.string().min(3, 'Please describe the audience.'),
   durationInMinutes: z.coerce.number().min(1, 'Duration must be at least 1 minute.'),
+  generateSlides: z.boolean().default(false),
 });
 
 export default function PresentationGenerator() {
@@ -51,8 +54,11 @@ export default function PresentationGenerator() {
       topic: '',
       audience: '',
       durationInMinutes: 15,
+      generateSlides: false,
     },
   });
+
+  const watchGenerateSlides = form.watch('generateSlides');
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
@@ -89,19 +95,13 @@ export default function PresentationGenerator() {
         y += 8;
 
         doc.setFontSize(11);
-        slide.talkingPoints.forEach(point => {
-             if (y > 280) {
-                doc.addPage();
-                y = 22;
-            }
-            const textLines = doc.splitTextToSize(`- ${point}`, 170);
-            doc.text(textLines, 20, y);
-            y += (textLines.length * 5);
-        });
+        const textLines = doc.splitTextToSize(slide.content, 170);
+        doc.text(textLines, 14, y);
+        y += (textLines.length * 5);
         y+= 5;
     });
 
-    doc.save('presentation-outline.pdf');
+    doc.save('presentation.pdf');
   };
 
   const exportToDocx = () => {
@@ -118,19 +118,14 @@ export default function PresentationGenerator() {
                 text: `Slide ${index + 1}: ${slide.title}`,
                 heading: HeadingLevel.HEADING_2,
              }),
-             ...slide.talkingPoints.map(point => new Paragraph({
-                 text: point,
-                 bullet: {
-                     level: 0
-                 }
-             }))
+             new Paragraph(slide.content)
           ])
         ],
       }],
     });
 
     Packer.toBlob(doc).then(blob => {
-      saveAs(blob, "presentation-outline.docx");
+      saveAs(blob, "presentation.docx");
     });
   };
 
@@ -138,9 +133,9 @@ export default function PresentationGenerator() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Presentation Outline Generator</CardTitle>
+          <CardTitle>Presentation Generator</CardTitle>
           <CardDescription>
-            Generate a slide-by-slide outline for your presentation.
+            Generate a slide-by-slide outline or full content for your presentation.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -196,11 +191,31 @@ export default function PresentationGenerator() {
                     )}
                 />
               </div>
+               <FormField
+                control={form.control}
+                name="generateSlides"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>Generate Full Slide Content</FormLabel>
+                      <FormDescription>
+                        Turn this on to generate the complete text for each slide.
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
             </CardContent>
             <CardFooter>
               <Button type="submit" disabled={loading}>
                 <Lightbulb className="mr-2" />
-                Generate Outline
+                {watchGenerateSlides ? 'Generate Presentation' : 'Generate Outline'}
               </Button>
             </CardFooter>
           </form>
@@ -210,7 +225,7 @@ export default function PresentationGenerator() {
       {(loading || result) && (
         <Card>
           <CardHeader>
-            <CardTitle>{result?.presentationTitle || 'Generating Outline...'}</CardTitle>
+            <CardTitle>{result?.presentationTitle || 'Generating...'}</CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -228,13 +243,10 @@ export default function PresentationGenerator() {
                             <span>{slide.title}</span>
                         </div>
                       </AccordionTrigger>
-                      <AccordionContent className="space-y-2 pl-8">
-                        <h4 className="font-semibold">Talking Points:</h4>
-                        <ul className="list-disc list-inside text-muted-foreground">
-                            {slide.talkingPoints.map((point, i) => (
-                                <li key={i}>{point}</li>
-                            ))}
-                        </ul>
+                      <AccordionContent className="space-y-2 pl-4">
+                        <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+                            {slide.content}
+                        </div>
                       </AccordionContent>
                     </AccordionItem>
                   ))}

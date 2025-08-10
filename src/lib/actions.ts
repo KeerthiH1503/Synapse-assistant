@@ -143,7 +143,7 @@ export async function handlePresentationOutline(data: GeneratePresentationOutlin
     return { success: true, data: result };
   } catch (error) {
     console.error(error);
-    return { success: false, error: 'Failed to generate presentation outline.' };
+    return { success: false, error: 'Failed to generate presentation.' };
   }
 }
 
