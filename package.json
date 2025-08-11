@@ -46,6 +46,7 @@
     "file-saver": "^2.0.5",
     "firebase": "^11.9.1",
     "genkit": "^1.14.1",
+    "handlebars-helpers": "^0.10.0",
     "jspdf": "^2.5.1",
     "lucide-react": "^0.475.0",
     "next": "15.3.3",
