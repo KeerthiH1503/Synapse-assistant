@@ -11,12 +11,14 @@ import { useWorkflow } from '@/context/workflow-context';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 export default function PricingPage() {
   const { setIsPremium } = useWorkflow();
   const router = useRouter();
   const { toast } = useToast();
   const [showPaymentForm, setShowPaymentForm] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<'card' | 'upi'>('card');
 
   const handleUpgrade = () => {
     setIsPremium(true);
@@ -125,23 +127,55 @@ export default function PricingPage() {
                  <Card>
                     <CardHeader>
                         <CardTitle>Complete Your Upgrade</CardTitle>
-                        <CardDescription>Enter your payment details to unlock all premium features.</CardDescription>
+                        <CardDescription>Choose your payment method to unlock all premium features.</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="cardNumber">Card Number</Label>
-                            <Input id="cardNumber" placeholder="0000 0000 0000 0000" />
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="expiry">Expiration Date</Label>
-                                <Input id="expiry" placeholder="MM / YY" />
+                    <CardContent className="space-y-6">
+                        <RadioGroup defaultValue="card" value={paymentMethod} onValueChange={(value: 'card' | 'upi') => setPaymentMethod(value)} className="grid grid-cols-2 gap-4">
+                            <div>
+                                <RadioGroupItem value="card" id="card" className="peer sr-only" />
+                                <Label
+                                htmlFor="card"
+                                className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                                >
+                                Credit/Debit Card
+                                </Label>
                             </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="cvc">CVC</Label>
-                                <Input id="cvc" placeholder="123" />
+
+                            <div>
+                                <RadioGroupItem value="upi" id="upi" className="peer sr-only" />
+                                <Label
+                                htmlFor="upi"
+                                className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                                >
+                                UPI
+                                </Label>
                             </div>
-                        </div>
+                        </RadioGroup>
+
+                        {paymentMethod === 'card' ? (
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="cardNumber">Card Number</Label>
+                                    <Input id="cardNumber" placeholder="0000 0000 0000 0000" />
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="expiry">Expiration Date</Label>
+                                        <Input id="expiry" placeholder="MM / YY" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="cvc">CVC</Label>
+                                        <Input id="cvc" placeholder="123" />
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                             <div className="space-y-2">
+                                <Label htmlFor="upiId">UPI ID</Label>
+                                <Input id="upiId" placeholder="yourname@bank" />
+                             </div>
+                        )}
+                        
                     </CardContent>
                     <CardFooter>
                         <Button className="w-full" onClick={handleUpgrade}>Confirm Purchase</Button>
