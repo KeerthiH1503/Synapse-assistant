@@ -88,7 +88,8 @@ export type Tool =
   | 'project-report'
   | 'code-documenter'
   | 'feedback'
-  | 'dashboard';
+  | 'dashboard'
+  | 'pricing';
 
 const toolConfig = [
     {
@@ -318,8 +319,8 @@ function Dashboard() {
             </AlertDialogHeader>
             <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => setShowUpgradeDialog(false)}>
-                Upgrade Now
+            <AlertDialogAction asChild>
+                <Link href="/pricing">Upgrade Now</Link>
             </AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>
@@ -330,7 +331,7 @@ function Dashboard() {
 
 
 function AppContent() {
-  const { activeTool } = useWorkflow();
+  const { activeTool, setActiveTool } = useWorkflow();
   
   const renderTool = () => {
     switch (activeTool) {
@@ -366,6 +367,10 @@ function AppContent() {
         return <Feedback />;
       case 'general-assistant':
         return <GeneralAssistant />;
+      case 'pricing':
+        // This will be handled by navigation, but as a fallback:
+        window.location.href = '/pricing';
+        return <Dashboard />;
       case 'dashboard':
       default:
         return <Dashboard />;
