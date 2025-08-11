@@ -24,6 +24,7 @@ import {
   LayoutGrid,
   BookMarked,
   MessageSquareHeart,
+  Sparkles,
 } from 'lucide-react';
 
 import {
@@ -55,6 +56,7 @@ import { WorkflowProvider, useWorkflow } from '@/context/workflow-context';
 import CodeDocumenter from '@/components/features/code-documenter';
 import Feedback from '@/components/features/feedback';
 import Link from 'next/link';
+import { Badge } from '@/components/ui/badge';
 
 export type Tool =
   | 'medical-summary'
@@ -82,6 +84,7 @@ const toolConfig = [
         description: 'Your general-purpose AI for any question.',
         icon: Bot,
         category: 'General',
+        premium: false,
     },
     {
         id: 'feedback',
@@ -89,6 +92,7 @@ const toolConfig = [
         description: 'Share your thoughts and suggestions.',
         icon: MessageSquareHeart,
         category: 'General',
+        premium: false,
     },
     {
         id: 'code-generator',
@@ -96,6 +100,7 @@ const toolConfig = [
         description: 'Generate code snippets in any language.',
         icon: Code,
         category: 'Developers',
+        premium: false,
     },
     {
         id: 'code-documenter',
@@ -103,6 +108,7 @@ const toolConfig = [
         description: 'Generate documentation for your code.',
         icon: BookMarked,
         category: 'Developers',
+        premium: true,
     },
     {
         id: 'presentation-generator',
@@ -110,6 +116,7 @@ const toolConfig = [
         description: 'Create stunning presentations with AI.',
         icon: Presentation,
         category: 'Productivity',
+        premium: true,
     },
     {
         id: 'translator',
@@ -117,6 +124,7 @@ const toolConfig = [
         description: 'Translate text and get explanations.',
         icon: Languages,
         category: 'Productivity',
+        premium: false,
     },
     {
         id: 'medical-summary',
@@ -124,6 +132,7 @@ const toolConfig = [
         description: 'Let an expert AI summarize research papers and reports for you.',
         icon: FileText,
         category: 'Productivity',
+        premium: true,
     },
     {
         id: 'symptom-checker',
@@ -131,6 +140,7 @@ const toolConfig = [
         description: 'Get preliminary analysis of symptoms.',
         icon: HeartPulse,
         category: 'Medical',
+        premium: true,
     },
     {
         id: 'medical-education',
@@ -138,6 +148,7 @@ const toolConfig = [
         description: 'Generate patient-friendly materials.',
         icon: Stethoscope,
         category: 'Medical',
+        premium: true,
     },
     {
         id: 'business-analysis',
@@ -145,6 +156,7 @@ const toolConfig = [
         description: 'Analyze market trends and data.',
         icon: TrendingUp,
         category: 'Business',
+        premium: true,
     },
     {
         id: 'project-report',
@@ -152,6 +164,7 @@ const toolConfig = [
         description: 'Generate reports from a template.',
         icon: FilePen,
         category: 'Students',
+        premium: true,
     },
     {
         id: 'student-notes',
@@ -159,6 +172,7 @@ const toolConfig = [
         description: 'Create study notes from lectures.',
         icon: NotebookText,
         category: 'Students',
+        premium: false,
     },
     {
         id: 'student-path',
@@ -166,6 +180,7 @@ const toolConfig = [
         description: 'Create a personalized learning plan.',
         icon: GraduationCap,
         category: 'Students',
+        premium: true,
     },
     {
         id: 'image-generator',
@@ -173,6 +188,7 @@ const toolConfig = [
         description: 'Create images from text descriptions.',
         icon: Image,
         category: 'Creative',
+        premium: false,
     },
     {
         id: 'engineering-project-ideas',
@@ -180,6 +196,7 @@ const toolConfig = [
         description: 'Get project ideas for your field.',
         icon: Wrench,
         category: 'Engineering',
+        premium: true,
     },
     {
         id: 'job-assistant',
@@ -187,6 +204,7 @@ const toolConfig = [
         description: 'Tailor resumes and cover letters.',
         icon: ClipboardList,
         category: 'Career',
+        premium: true,
     },
 ];
 
@@ -246,13 +264,21 @@ function Dashboard() {
                     onClick={() => handleToolSelect(tool.id as Tool, tool.category)}
                     className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-shadow"
                   >
-                    <CardHeader className="flex flex-row items-center gap-4">
-                      <tool.icon className="h-8 w-8 text-primary" />
-                      <CardTitle>{tool.title}</CardTitle>
+                    <CardHeader className="flex flex-row items-start gap-4">
+                      <tool.icon className="h-8 w-8 text-primary flex-shrink-0 mt-1" />
+                      <div className="flex-1">
+                        <CardTitle className="flex items-center justify-between">
+                            <span>{tool.title}</span>
+                            {tool.premium && (
+                                <Badge variant="secondary" className="bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-300 dark:border-yellow-800">
+                                    <Sparkles className="h-3 w-3 mr-1" />
+                                    Premium
+                                </Badge>
+                            )}
+                        </CardTitle>
+                        <CardDescription className="pt-1">{tool.description}</CardDescription>
+                      </div>
                     </CardHeader>
-                    <CardContent>
-                      <CardDescription>{tool.description}</CardDescription>
-                    </CardContent>
                   </Card>
                 ))}
             </div>
