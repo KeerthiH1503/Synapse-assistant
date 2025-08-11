@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Briefcase,
   GraduationCap,
@@ -70,7 +70,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from '@/components/ui/button';
-import PricingPage from '../pricing/page';
+import { useRouter } from 'next/navigation';
+
 
 export type Tool =
   | 'medical-summary'
@@ -239,6 +240,7 @@ const categories = [
 function Dashboard() {
   const { setActiveTool, activeCategory, setActiveCategory, isPremium } = useWorkflow();
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
+  const router = useRouter();
 
   const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
     if (tool.premium && !isPremium) {
@@ -247,6 +249,11 @@ function Dashboard() {
         setActiveCategory(tool.category);
         setActiveTool(tool.id as Tool);
     }
+  }
+  
+  const handleUpgradeClick = () => {
+    setShowUpgradeDialog(false);
+    router.push('/pricing');
   }
 
   return (
@@ -320,7 +327,7 @@ function Dashboard() {
             </AlertDialogHeader>
             <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => setActiveTool('pricing')}>
+            <AlertDialogAction onClick={handleUpgradeClick}>
                 Upgrade Now
             </AlertDialogAction>
             </AlertDialogFooter>
@@ -332,7 +339,14 @@ function Dashboard() {
 
 
 function AppContent() {
-  const { activeTool, setActiveTool } = useWorkflow();
+  const { activeTool } = useWorkflow();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (activeTool === 'pricing') {
+      router.push('/pricing');
+    }
+  }, [activeTool, router]);
   
   const renderTool = () => {
     switch (activeTool) {
@@ -368,8 +382,6 @@ function AppContent() {
         return <Feedback />;
       case 'general-assistant':
         return <GeneralAssistant />;
-      case 'pricing':
-        return <PricingPage />;
       case 'dashboard':
       default:
         return <Dashboard />;

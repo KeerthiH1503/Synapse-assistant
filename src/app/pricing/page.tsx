@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWorkflow } from '@/context/workflow-context';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 
 const freeFeatures = [
@@ -33,6 +34,7 @@ const premiumFeatures = [
 export default function PricingPage() {
   const { setActiveTool, setIsPremium } = useWorkflow();
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleUpgrade = () => {
     setIsPremium(true);
@@ -41,7 +43,12 @@ export default function PricingPage() {
         description: 'You now have access to all Premium features.',
         variant: 'default',
     });
+    router.push('/dashboard');
+  }
+
+  const handleDashboardReturn = () => {
     setActiveTool('dashboard');
+    router.push('/dashboard');
   }
 
   return (
@@ -51,7 +58,7 @@ export default function PricingPage() {
           <BrainCircuit className="w-8 h-8 text-primary" />
           <h1 className="text-xl font-bold tracking-tight">Synapse Assistant</h1>
         </div>
-        <Button asChild variant="outline" onClick={() => setActiveTool('dashboard')}>
+        <Button asChild variant="outline" onClick={handleDashboardReturn}>
             <Link href="#">Back to Dashboard</Link>
         </Button>
       </header>
@@ -81,7 +88,7 @@ export default function PricingPage() {
                     </ul>
                 </CardContent>
                 <CardFooter>
-                    <Button asChild variant="secondary" className="w-full" onClick={() => setActiveTool('dashboard')}>
+                    <Button asChild variant="secondary" className="w-full" onClick={handleDashboardReturn}>
                         <Link href="#">Get Started</Link>
                     </Button>
                 </CardFooter>
