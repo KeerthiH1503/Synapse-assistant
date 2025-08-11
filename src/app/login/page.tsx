@@ -71,17 +71,19 @@ export default function LoginPage() {
                     <span className="bg-background px-2 text-muted-foreground">Or</span>
                 </div>
             </div>
-            <Button variant="outline" className="w-full">
-              <GoogleIcon className="mr-2 h-5 w-5" />
-              Continue with Google
-            </Button>
-            <Button variant="outline" className="w-full">
-              <FacebookIcon className="mr-2 h-5 w-5" />
-              Continue with Facebook
-            </Button>
+            <div className="grid gap-2">
+              <Button variant="outline" className="w-full">
+                <GoogleIcon className="mr-2 h-5 w-5" />
+                Continue with Google
+              </Button>
+              <Button variant="outline" className="w-full">
+                <FacebookIcon className="mr-2 h-5 w-5" />
+                Continue with Facebook
+              </Button>
+            </div>
         </div>
       </div>
-      <div className="hidden bg-primary/90 text-primary-foreground lg:flex flex-col justify-between p-10">
+      <div className="hidden bg-primary/90 text-primary-foreground lg:flex lg:flex-col justify-between p-10">
         <div className="flex items-center gap-2">
             <BrainCircuit className="w-8 h-8" />
             <div className="font-semibold text-xl">Synapse Assistant</div>
