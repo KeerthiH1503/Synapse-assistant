@@ -52,6 +52,7 @@ export default function ImageGenerator() {
 
     if (response.success && response.data) {
       setResult(response.data);
+      form.reset();
     } else {
       toast({
         variant: 'destructive',

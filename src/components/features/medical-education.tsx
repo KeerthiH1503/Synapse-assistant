@@ -72,6 +72,7 @@ export default function MedicalEducation() {
 
     if (response.success) {
       setResult(response.data);
+      form.reset();
     } else {
       toast({
         variant: 'destructive',

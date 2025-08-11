@@ -59,6 +59,7 @@ export default function BusinessAnalysis() {
 
     if (response.success) {
       setResult(response.data);
+      form.reset();
     } else {
       toast({
         variant: 'destructive',

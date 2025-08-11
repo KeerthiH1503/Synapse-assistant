@@ -120,6 +120,7 @@ export default function PresentationGenerator() {
           imageLoading: false,
         })),
       });
+      form.reset();
     } else {
       toast({
         variant: 'destructive',

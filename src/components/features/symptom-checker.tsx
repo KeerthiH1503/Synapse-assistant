@@ -67,6 +67,7 @@ export default function SymptomChecker() {
 
     if (response.success && response.data) {
       setResult(response.data);
+      form.reset();
     } else {
       toast({
         variant: 'destructive',

@@ -105,6 +105,8 @@ export default function ProjectReport() {
 
       if (response.success && response.data) {
         setResult(response.data);
+        form.reset();
+        setUploadedFile(null);
       } else {
         toast({
           variant: 'destructive',

@@ -63,6 +63,10 @@ export default function Translator() {
 
     if (response.success && response.data) {
       setResult(response.data);
+      form.reset({
+        ...values,
+        textToTranslate: ''
+      });
     } else {
       toast({
         variant: 'destructive',

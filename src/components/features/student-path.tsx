@@ -76,6 +76,7 @@ export default function StudentPath() {
 
     if (response.success) {
       setResult(response.data);
+      form.reset();
     } else {
       toast({
         variant: 'destructive',

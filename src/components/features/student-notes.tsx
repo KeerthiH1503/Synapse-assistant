@@ -56,6 +56,7 @@ export default function StudentNotes() {
 
     if (response.success) {
       setResult(response.data);
+      form.reset();
     } else {
       toast({
         variant: 'destructive',

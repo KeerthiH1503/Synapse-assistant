@@ -83,6 +83,8 @@ export default function MedicalSummary() {
 
       if (response.success) {
         setResult(response.data);
+        form.reset();
+        setUploadedFiles([]);
       } else {
         toast({
           variant: 'destructive',

@@ -53,6 +53,7 @@ export default function CodeGenerator() {
 
     if (response.success) {
       setResult(response.data);
+      form.reset();
     } else {
       toast({
         variant: 'destructive',

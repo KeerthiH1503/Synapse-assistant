@@ -59,6 +59,11 @@ export default function JobAssistant() {
 
     if (response.success && response.data) {
       setResult(response.data);
+      form.reset({
+        task: values.task, // Keep the selected task
+        resume: '',
+        jobDescription: '',
+      });
     } else {
       toast({
         variant: 'destructive',
