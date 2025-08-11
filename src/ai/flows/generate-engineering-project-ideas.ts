@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {ifCond} from 'handlebars-helpers';
 
 const GenerateEngineeringProjectIdeasInputSchema = z.object({
   discipline: z.string().describe('The engineering or design discipline (e.g., Software, UI/UX Design).'),
@@ -47,11 +46,11 @@ const prompt = ai.definePrompt({
   input: {schema: GenerateEngineeringProjectIdeasInputSchema},
   output: {schema: GenerateEngineeringProjectIdeasOutputSchema},
   prompt: `
-{{#ifCond discipline '==' 'UI/UX Design'}}
+{{#if (eq discipline "UI/UX Design")}}
 You are an expert UI/UX lead and design mentor who provides students with highly detailed and actionable project roadmaps. For the technologies, suggest tools like Figma, Adobe XD, Sketch, etc.
 {{else}}
 You are an expert engineering professor who provides students with highly detailed and actionable project roadmaps.
-{{/ifCond}}
+{{/if}}
 
 A student has provided the following information:
 - Discipline: {{{discipline}}}
@@ -68,7 +67,7 @@ Based on this, generate 3 distinct and innovative project ideas. For each idea, 
 
 Ensure all fields are populated with detailed, high-quality information tailored to the specified discipline, interests, and complexity level.`,
   handlebarsHelpers: {
-    ifCond
+    eq: (v1: any, v2: any) => v1 === v2,
   }
 });
 
