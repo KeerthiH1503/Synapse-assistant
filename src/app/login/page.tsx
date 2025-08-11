@@ -12,6 +12,12 @@ import { GoogleIcon } from '@/components/icons/google';
 import { FacebookIcon } from '@/components/icons/facebook';
 
 export default function LoginPage() {
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // In a real app, you'd handle form submission here.
+    console.log('Form submitted');
+  };
+
   return (
     <div className="w-full min-h-screen lg:grid lg:grid-cols-2">
       <div className="flex items-center justify-center py-12">
@@ -25,35 +31,38 @@ export default function LoginPage() {
               </Link>
             </p>
           </div>
-          <div className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
-                required
-              />
-            </div>
-            <div className="grid gap-2">
-              <div className="flex items-center">
-                <Label htmlFor="password">Password</Label>
-                <Link
-                  href="#"
-                  className="ml-auto inline-block text-sm underline"
-                >
-                  Forgot Password?
-                </Link>
+          <form onSubmit={handleSubmit}>
+            <div className="grid gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="m@example.com"
+                  required
+                />
               </div>
-              <Input id="password" type="password" required />
+              <div className="grid gap-2">
+                <div className="flex items-center">
+                  <Label htmlFor="password">Password</Label>
+                  <Link
+                    href="#"
+                    className="ml-auto inline-block text-sm underline"
+                  >
+                    Forgot Password?
+                  </Link>
+                </div>
+                <Input id="password" type="password" required />
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox id="remember-me" />
+                <Label htmlFor="remember-me" className="text-sm font-normal">Remember me</Label>
+              </div>
+              <Button type="submit" className="w-full">
+                Sign In
+              </Button>
             </div>
-            <div className="flex items-center space-x-2">
-              <Checkbox id="remember-me" />
-              <Label htmlFor="remember-me" className="text-sm font-normal">Remember me</Label>
-            </div>
-            <Button type="submit" className="w-full">
-              Sign In
-            </Button>
+          </form>
             <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
                     <span className="w-full border-t" />
@@ -70,7 +79,6 @@ export default function LoginPage() {
               <FacebookIcon className="mr-2 h-5 w-5" />
               Continue with Facebook
             </Button>
-          </div>
         </div>
       </div>
       <div className="hidden bg-primary/90 text-primary-foreground lg:flex flex-col justify-between p-10">
