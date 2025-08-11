@@ -11,6 +11,8 @@ interface WorkflowContextType {
   consumeStagedData: () => void;
   activeCategory: string;
   setActiveCategory: (category: string) => void;
+  isPremium: boolean;
+  setIsPremium: (isPremium: boolean) => void;
 }
 
 const WorkflowContext = createContext<WorkflowContextType | undefined>(undefined);
@@ -19,6 +21,7 @@ export const WorkflowProvider = ({ children }: { children: ReactNode }) => {
   const [activeTool, setActiveTool] = useState<Tool>('dashboard');
   const [stagedData, setStagedData] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>('General');
+  const [isPremium, setIsPremium] = useState<boolean>(false);
 
   const stageDataForTool = useCallback((data: string, targetTool: Tool) => {
     setStagedData(data);
@@ -37,7 +40,9 @@ export const WorkflowProvider = ({ children }: { children: ReactNode }) => {
         stageDataForTool, 
         consumeStagedData,
         activeCategory,
-        setActiveCategory 
+        setActiveCategory,
+        isPremium,
+        setIsPremium,
     }}>
       {children}
     </WorkflowContext.Provider>

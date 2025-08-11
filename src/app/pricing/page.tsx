@@ -1,9 +1,13 @@
 
+'use client';
+
 import Link from 'next/link';
 import { BrainCircuit, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
+import { useWorkflow } from '@/context/workflow-context';
+import { useToast } from '@/hooks/use-toast';
+
 
 const freeFeatures = [
     'Access to General AI Assistant',
@@ -27,6 +31,19 @@ const premiumFeatures = [
 
 
 export default function PricingPage() {
+  const { setActiveTool, setIsPremium } = useWorkflow();
+  const { toast } = useToast();
+
+  const handleUpgrade = () => {
+    setIsPremium(true);
+    toast({
+        title: 'Upgrade Successful!',
+        description: 'You now have access to all Premium features.',
+        variant: 'default',
+    });
+    setActiveTool('dashboard');
+  }
+
   return (
     <div className="flex flex-col min-h-screen bg-background has-radial-background">
       <header className="container mx-auto px-4 py-4 flex justify-between items-center">
@@ -34,8 +51,8 @@ export default function PricingPage() {
           <BrainCircuit className="w-8 h-8 text-primary" />
           <h1 className="text-xl font-bold tracking-tight">Synapse Assistant</h1>
         </div>
-        <Button asChild variant="outline">
-            <Link href="/dashboard">Back to Dashboard</Link>
+        <Button asChild variant="outline" onClick={() => setActiveTool('dashboard')}>
+            <Link href="#">Back to Dashboard</Link>
         </Button>
       </header>
       <main className="flex-1 container mx-auto px-4 py-16">
@@ -64,8 +81,8 @@ export default function PricingPage() {
                     </ul>
                 </CardContent>
                 <CardFooter>
-                    <Button asChild variant="secondary" className="w-full">
-                        <Link href="/dashboard">Get Started</Link>
+                    <Button asChild variant="secondary" className="w-full" onClick={() => setActiveTool('dashboard')}>
+                        <Link href="#">Get Started</Link>
                     </Button>
                 </CardFooter>
             </Card>
@@ -88,7 +105,7 @@ export default function PricingPage() {
                     </ul>
                 </CardContent>
                 <CardFooter>
-                    <Button className="w-full">Upgrade to Premium</Button>
+                    <Button className="w-full" onClick={handleUpgrade}>Upgrade to Premium</Button>
                 </CardFooter>
             </Card>
         </div>

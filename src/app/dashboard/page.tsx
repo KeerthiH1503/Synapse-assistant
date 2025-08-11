@@ -70,6 +70,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from '@/components/ui/button';
+import PricingPage from '../pricing/page';
 
 export type Tool =
   | 'medical-summary'
@@ -236,11 +237,11 @@ const categories = [
 
 
 function Dashboard() {
-  const { setActiveTool, activeCategory, setActiveCategory } = useWorkflow();
+  const { setActiveTool, activeCategory, setActiveCategory, isPremium } = useWorkflow();
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
 
   const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
-    if (tool.premium) {
+    if (tool.premium && !isPremium) {
         setShowUpgradeDialog(true);
     } else {
         setActiveCategory(tool.category);
@@ -319,8 +320,8 @@ function Dashboard() {
             </AlertDialogHeader>
             <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction asChild>
-                <Link href="/pricing">Upgrade Now</Link>
+            <AlertDialogAction onClick={() => setActiveTool('pricing')}>
+                Upgrade Now
             </AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>
@@ -368,9 +369,7 @@ function AppContent() {
       case 'general-assistant':
         return <GeneralAssistant />;
       case 'pricing':
-        // This will be handled by navigation, but as a fallback:
-        window.location.href = '/pricing';
-        return <Dashboard />;
+        return <PricingPage />;
       case 'dashboard':
       default:
         return <Dashboard />;
