@@ -8,7 +8,7 @@ export default function CopyrightPage() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background has-radial-background">
        <header className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-2">
           <BrainCircuit className="w-8 h-8 text-primary" />
