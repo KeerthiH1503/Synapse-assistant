@@ -1,3 +1,4 @@
+
 'use client';
 
 import { BrainCircuit, LogOut, User, Settings } from 'lucide-react';
@@ -46,7 +47,7 @@ export function UserNav() {
                     <span>Settings</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push('/login')}>
+                <DropdownMenuItem onClick={() => router.push('/')}>
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Log out</span>
                 </DropdownMenuItem>
