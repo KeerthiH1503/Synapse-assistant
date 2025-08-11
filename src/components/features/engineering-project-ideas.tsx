@@ -80,9 +80,9 @@ export default function EngineeringProjectIdeas() {
     <div className="space-y-6  p-4 sm:p-6 lg:p-8">
       <Card>
         <CardHeader>
-          <CardTitle>Engineering Project Idea Generator</CardTitle>
+          <CardTitle>Project Idea Generator</CardTitle>
           <CardDescription>
-            Get inspired with detailed project roadmaps for your engineering field.
+            Get inspired with detailed project roadmaps for your field.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -106,6 +106,7 @@ export default function EngineeringProjectIdeas() {
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="Software">Software Engineering</SelectItem>
+                          <SelectItem value="UI/UX Design">UI/UX Design</SelectItem>
                           <SelectItem value="Mechanical">Mechanical Engineering</SelectItem>
                           <SelectItem value="Electrical">Electrical Engineering</SelectItem>
                           <SelectItem value="Civil">Civil Engineering</SelectItem>
@@ -150,7 +151,7 @@ export default function EngineeringProjectIdeas() {
                     <FormLabel>Interests</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="e.g., AI, robotics, sustainable energy"
+                        placeholder="e.g., AI, robotics, sustainable energy, mobile apps"
                         {...field}
                       />
                     </FormControl>
@@ -208,7 +209,7 @@ export default function EngineeringProjectIdeas() {
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <h4 className="font-semibold mb-2">Technologies</h4>
+                                <h4 className="font-semibold mb-2">Technologies / Tools</h4>
                                 <div className="flex flex-wrap gap-2">
                                     {idea.technologies.map((tech, i) => (
                                     <Badge key={i} variant="secondary">{tech}</Badge>

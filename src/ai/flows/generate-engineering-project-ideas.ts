@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview A Genkit flow for generating engineering project ideas.
+ * @fileOverview A Genkit flow for generating engineering and design project ideas.
  *
  * - generateEngineeringProjectIdeas - A function that generates project ideas based on student inputs.
  * - GenerateEngineeringProjectIdeasInput - The input type for the function.
@@ -10,10 +10,11 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {ifCond} from 'handlebars-helpers';
 
 const GenerateEngineeringProjectIdeasInputSchema = z.object({
-  discipline: z.string().describe('The engineering discipline (e.g., Software, Mechanical, Electrical).'),
-  interests: z.string().describe('The student\'s topics of interest (e.g., robotics, AI, sustainable energy).'),
+  discipline: z.string().describe('The engineering or design discipline (e.g., Software, UI/UX Design).'),
+  interests: z.string().describe('The student\'s topics of interest (e.g., robotics, AI, mobile apps).'),
   complexity: z.string().describe('The desired project complexity (e.g., Beginner, Intermediate, Advanced).'),
 });
 export type GenerateEngineeringProjectIdeasInput = z.infer<typeof GenerateEngineeringProjectIdeasInputSchema>;
@@ -45,7 +46,12 @@ const prompt = ai.definePrompt({
   name: 'generateEngineeringProjectIdeasPrompt',
   input: {schema: GenerateEngineeringProjectIdeasInputSchema},
   output: {schema: GenerateEngineeringProjectIdeasOutputSchema},
-  prompt: `You are an expert engineering professor who provides students with highly detailed and actionable project roadmaps.
+  prompt: `
+{{#ifCond discipline '==' 'UI/UX Design'}}
+You are an expert UI/UX lead and design mentor who provides students with highly detailed and actionable project roadmaps. For the technologies, suggest tools like Figma, Adobe XD, Sketch, etc.
+{{else}}
+You are an expert engineering professor who provides students with highly detailed and actionable project roadmaps.
+{{/ifCond}}
 
 A student has provided the following information:
 - Discipline: {{{discipline}}}
@@ -54,13 +60,16 @@ A student has provided the following information:
 
 Based on this, generate 3 distinct and innovative project ideas. For each idea, you must provide a comprehensive, in-depth plan. The output for each idea MUST include:
 1.  **title**: A compelling title for the project.
-2.  **description**: A detailed description of the project's goals and functionality.
-3.  **requiredSkills**: A list of key skills the student will learn or apply.
-4.  **technologies**: A list of specific technologies, frameworks, or libraries that would be best for this project.
+2.  **description**: A detailed description of the project's goals, target users, and functionality.
+3.  **requiredSkills**: A list of key skills the student will learn or apply (e.g., User Research, Wireframing, Prototyping for UI/UX).
+4.  **technologies**: A list of specific technologies, design tools, frameworks, or libraries that would be best for this project.
 5.  **projectPlan**: A high-level, step-by-step plan (3-5 steps) to guide the student from concept to completion. Each step should have a 'stepTitle' and a 'stepDescription'.
 6.  **potentialChallenges**: A brief, realistic summary of potential challenges the student might face.
 
 Ensure all fields are populated with detailed, high-quality information tailored to the specified discipline, interests, and complexity level.`,
+  handlebarsHelpers: {
+    ifCond
+  }
 });
 
 const generateEngineeringProjectIdeasFlow = ai.defineFlow(
