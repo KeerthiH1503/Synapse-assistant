@@ -18,10 +18,18 @@ const GenerateEngineeringProjectIdeasInputSchema = z.object({
 });
 export type GenerateEngineeringProjectIdeasInput = z.infer<typeof GenerateEngineeringProjectIdeasInputSchema>;
 
+const ProjectPlanStepSchema = z.object({
+    stepTitle: z.string().describe("A concise title for this step of the project plan (e.g., 'Phase 1: Research & Planning')."),
+    stepDescription: z.string().describe("A detailed description of the tasks and goals for this specific step."),
+});
+
 const ProjectIdeaSchema = z.object({
     title: z.string().describe('The title of the project idea.'),
     description: z.string().describe('A detailed description of the project idea.'),
-    requiredSkills: z.array(z.string()).describe('A list of skills required or that will be learned.')
+    requiredSkills: z.array(z.string()).describe('A list of skills required or that will be learned.'),
+    technologies: z.array(z.string()).describe('A list of specific technologies, libraries, or frameworks to be used.'),
+    projectPlan: z.array(ProjectPlanStepSchema).describe('A high-level, step-by-step plan to execute the project.'),
+    potentialChallenges: z.string().describe('A summary of potential challenges or difficulties that might be encountered.'),
 });
 
 const GenerateEngineeringProjectIdeasOutputSchema = z.object({
@@ -37,14 +45,22 @@ const prompt = ai.definePrompt({
   name: 'generateEngineeringProjectIdeasPrompt',
   input: {schema: GenerateEngineeringProjectIdeasInputSchema},
   output: {schema: GenerateEngineeringProjectIdeasOutputSchema},
-  prompt: `You are an expert engineering professor who inspires students with creative and practical project ideas.
+  prompt: `You are an expert engineering professor who provides students with highly detailed and actionable project roadmaps.
 
 A student has provided the following information:
 - Discipline: {{{discipline}}}
 - Interests: {{{interests}}}
 - Desired Complexity: {{{complexity}}}
 
-Based on this, generate 3 distinct and innovative project ideas. For each idea, provide a compelling title, a detailed description of the project, and a list of key skills the student will learn or need to apply. Ensure the ideas are tailored to the specified discipline, interests, and complexity level.`,
+Based on this, generate 3 distinct and innovative project ideas. For each idea, you must provide a comprehensive, in-depth plan. The output for each idea MUST include:
+1.  **title**: A compelling title for the project.
+2.  **description**: A detailed description of the project's goals and functionality.
+3.  **requiredSkills**: A list of key skills the student will learn or apply.
+4.  **technologies**: A list of specific technologies, frameworks, or libraries that would be best for this project.
+5.  **projectPlan**: A high-level, step-by-step plan (3-5 steps) to guide the student from concept to completion. Each step should have a 'stepTitle' and a 'stepDescription'.
+6.  **potentialChallenges**: A brief, realistic summary of potential challenges the student might face.
+
+Ensure all fields are populated with detailed, high-quality information tailored to the specified discipline, interests, and complexity level.`,
 });
 
 const generateEngineeringProjectIdeasFlow = ai.defineFlow(

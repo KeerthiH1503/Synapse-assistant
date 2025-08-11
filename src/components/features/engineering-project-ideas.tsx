@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Wrench, Lightbulb } from 'lucide-react';
+import { Wrench, Lightbulb, ChevronRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -82,7 +82,7 @@ export default function EngineeringProjectIdeas() {
         <CardHeader>
           <CardTitle>Engineering Project Idea Generator</CardTitle>
           <CardDescription>
-            Get inspired with project ideas for your engineering field.
+            Get inspired with detailed project roadmaps for your engineering field.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -172,7 +172,7 @@ export default function EngineeringProjectIdeas() {
       {(loading || result) && (
         <Card>
           <CardHeader>
-            <CardTitle>Project Ideas</CardTitle>
+            <CardTitle>Project Roadmaps</CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -181,20 +181,55 @@ export default function EngineeringProjectIdeas() {
               </div>
             ) : (
               result && (
-                <Accordion type="single" collapsible className="w-full">
+                <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
                   {result.projectIdeas.map((idea, index) => (
                     <AccordionItem value={`item-${index}`} key={index}>
-                      <AccordionTrigger>{idea.title}</AccordionTrigger>
-                      <AccordionContent className="space-y-4">
+                      <AccordionTrigger className="text-left">{idea.title}</AccordionTrigger>
+                      <AccordionContent className="space-y-6 pt-2">
                         <p className="text-muted-foreground">{idea.description}</p>
+                        
                         <div>
-                          <h4 className="font-semibold mb-2">Skills You'll Learn:</h4>
-                          <div className="flex flex-wrap gap-2">
-                            {idea.requiredSkills.map((skill, i) => (
-                              <Badge key={i} variant="secondary">{skill}</Badge>
+                          <h4 className="font-semibold mb-2">Project Plan</h4>
+                          <ul className="space-y-4">
+                            {idea.projectPlan.map((step, i) => (
+                              <li key={i} className="flex gap-4">
+                                <div className="flex flex-col items-center">
+                                  <div className="flex items-center justify-center bg-primary text-primary-foreground rounded-full h-6 w-6 text-sm font-bold">{i+1}</div>
+                                  {i < idea.projectPlan.length - 1 && <div className="w-px h-full bg-border my-1"></div>}
+                                </div>
+                                <div className="flex-1">
+                                  <p className="font-semibold">{step.stepTitle}</p>
+                                  <p className="text-muted-foreground text-sm">{step.stepDescription}</p>
+                                </div>
+                              </li>
                             ))}
-                          </div>
+                          </ul>
                         </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 className="font-semibold mb-2">Technologies</h4>
+                                <div className="flex flex-wrap gap-2">
+                                    {idea.technologies.map((tech, i) => (
+                                    <Badge key={i} variant="secondary">{tech}</Badge>
+                                    ))}
+                                </div>
+                            </div>
+                            <div>
+                                <h4 className="font-semibold mb-2">Skills</h4>
+                                <div className="flex flex-wrap gap-2">
+                                    {idea.requiredSkills.map((skill, i) => (
+                                    <Badge key={i} variant="outline">{skill}</Badge>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 className="font-semibold mb-2">Potential Challenges</h4>
+                            <p className="text-muted-foreground text-sm">{idea.potentialChallenges}</p>
+                        </div>
+
                       </AccordionContent>
                     </AccordionItem>
                   ))}
