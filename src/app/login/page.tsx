@@ -10,12 +10,18 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { BrainCircuit, LifeBuoy, CreditCard, BarChart } from 'lucide-react';
 import { GoogleIcon } from '@/components/icons/google';
 import { FacebookIcon } from '@/components/icons/facebook';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
+  const router = useRouter();
+
+  const handleAuthAction = () => {
+    router.push('/dashboard');
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, you'd handle form submission here.
-    console.log('Form submitted');
+    handleAuthAction();
   };
 
   return (
@@ -72,11 +78,11 @@ export default function LoginPage() {
                 </div>
             </div>
             <div className="grid gap-2">
-              <Button variant="outline" className="w-full">
+              <Button variant="outline" className="w-full" onClick={handleAuthAction}>
                 <GoogleIcon className="mr-2 h-5 w-5" />
                 Continue with Google
               </Button>
-              <Button variant="outline" className="w-full">
+              <Button variant="outline" className="w-full" onClick={handleAuthAction}>
                 <FacebookIcon className="mr-2 h-5 w-5" />
                 Continue with Facebook
               </Button>
