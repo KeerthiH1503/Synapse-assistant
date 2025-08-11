@@ -28,9 +28,7 @@ export function OmniHeader({
       </div>
       
       <div className="flex-1 flex items-center justify-center">
-        <Button variant="link" asChild>
-            <Link href="/pricing">Pricing</Link>
-        </Button>
+        
       </div>
       <div className="flex items-center gap-2">
         {children}
