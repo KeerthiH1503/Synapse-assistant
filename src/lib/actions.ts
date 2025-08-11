@@ -79,7 +79,7 @@ import {
 } from '@/ai/flows/generate-code-documentation';
 
 
-const DEMO_MODE = true;
+const DEMO_MODE = false;
 const demoDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
