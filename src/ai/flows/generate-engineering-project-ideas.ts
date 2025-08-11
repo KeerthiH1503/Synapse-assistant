@@ -46,11 +46,7 @@ const prompt = ai.definePrompt({
   input: {schema: GenerateEngineeringProjectIdeasInputSchema},
   output: {schema: GenerateEngineeringProjectIdeasOutputSchema},
   prompt: `
-{{#if (eq discipline "UI/UX Design")}}
-You are an expert UI/UX lead and design mentor who provides students with highly detailed and actionable project roadmaps. For the technologies, suggest tools like Figma, Adobe XD, Sketch, etc.
-{{else}}
-You are an expert engineering professor who provides students with highly detailed and actionable project roadmaps.
-{{/if}}
+You are an expert career mentor who provides students with highly detailed and actionable project roadmaps. For UI/UX projects, suggest tools like Figma, Adobe XD, etc.
 
 A student has provided the following information:
 - Discipline: {{{discipline}}}
@@ -66,9 +62,6 @@ Based on this, generate 3 distinct and innovative project ideas. For each idea, 
 6.  **potentialChallenges**: A brief, realistic summary of potential challenges the student might face.
 
 Ensure all fields are populated with detailed, high-quality information tailored to the specified discipline, interests, and complexity level.`,
-  handlebarsHelpers: {
-    eq: (v1: any, v2: any) => v1 === v2,
-  }
 });
 
 const generateEngineeringProjectIdeasFlow = ai.defineFlow(
