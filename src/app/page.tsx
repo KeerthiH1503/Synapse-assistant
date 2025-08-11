@@ -22,7 +22,7 @@ export default function HomePage() {
           <h1 className="text-xl font-bold tracking-tight">Synapse Assistant</h1>
         </div>
         <Button asChild>
-          <Link href="/login">
+          <Link href="/dashboard">
             Get Started <ArrowRight className="ml-2" />
           </Link>
         </Button>
@@ -48,7 +48,7 @@ export default function HomePage() {
         </p>
 
         <Button size="lg" asChild className="mb-16">
-          <Link href="/login">
+          <Link href="/dashboard">
             Get Started Now <ArrowRight className="ml-2" />
           </Link>
         </Button>
