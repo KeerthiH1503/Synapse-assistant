@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState } from 'react';
 import {
   Briefcase,
   GraduationCap,
@@ -25,6 +26,7 @@ import {
   BookMarked,
   MessageSquareHeart,
   Sparkles,
+  Zap,
 } from 'lucide-react';
 
 import {
@@ -57,6 +59,17 @@ import CodeDocumenter from '@/components/features/code-documenter';
 import Feedback from '@/components/features/feedback';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from '@/components/ui/button';
 
 export type Tool =
   | 'medical-summary'
@@ -223,13 +236,19 @@ const categories = [
 
 function Dashboard() {
   const { setActiveTool, activeCategory, setActiveCategory } = useWorkflow();
+  const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
 
-  const handleToolSelect = (toolId: Tool, category: string) => {
-    setActiveCategory(category);
-    setActiveTool(toolId);
+  const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
+    if (tool.premium) {
+        setShowUpgradeDialog(true);
+    } else {
+        setActiveCategory(tool.category);
+        setActiveTool(tool.id as Tool);
+    }
   }
 
   return (
+    <>
     <div className="flex-1 space-y-8 p-4 sm:p-6 lg:p-8">
       <div className="flex items-center justify-between space-y-2">
         <div>
@@ -261,7 +280,7 @@ function Dashboard() {
                 .map((tool) => (
                   <Card
                     key={tool.id}
-                    onClick={() => handleToolSelect(tool.id as Tool, tool.category)}
+                    onClick={() => handleToolSelect(tool)}
                     className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-shadow"
                   >
                     <CardHeader className="flex flex-row items-start gap-4">
@@ -286,6 +305,26 @@ function Dashboard() {
         ))}
       </Tabs>
     </div>
+    <AlertDialog open={showUpgradeDialog} onOpenChange={setShowUpgradeDialog}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+                <Zap className="text-yellow-500" />
+                Upgrade to Premium
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+                Unlock this feature and get access to all advanced tools, higher limits, and priority support. Supercharge your workflow with Synapse Assistant Premium.
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => setShowUpgradeDialog(false)}>
+                Upgrade Now
+            </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }
 
