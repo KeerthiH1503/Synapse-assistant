@@ -18,6 +18,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '10mb',
+      // Allow more time for long-running actions like video generation.
+      executionTimeout: 120,
+    }
+  }
 };
 
 export default nextConfig;

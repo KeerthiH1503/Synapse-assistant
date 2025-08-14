@@ -23,22 +23,25 @@ const GenerateVideoOutputSchema = z.object({
 export type GenerateVideoOutput = z.infer<typeof GenerateVideoOutputSchema>;
 
 async function downloadVideo(video: MediaPart): Promise<string> {
-  const fetch = (await import('node-fetch')).default;
-  // Add API key before fetching the video.
-  const videoDownloadResponse = await fetch(
-    `${video.media!.url}&key=${process.env.GEMINI_API_KEY}`
-  );
-  if (
-    !videoDownloadResponse ||
-    videoDownloadResponse.status !== 200 ||
-    !videoDownloadResponse.body
-  ) {
-    throw new Error('Failed to fetch video');
-  }
+    const fetch = (await import('node-fetch')).default;
+    // The API key is required to access the temporary video URL.
+    const videoDownloadUrl = `${video.media!.url}&key=${process.env.GEMINI_API_KEY}`;
+    
+    try {
+        const videoDownloadResponse = await fetch(videoDownloadUrl);
+        if (!videoDownloadResponse.ok) {
+            const errorBody = await videoDownloadResponse.text();
+            throw new Error(`Failed to fetch video. Status: ${videoDownloadResponse.status}, Body: ${errorBody}`);
+        }
 
-  const buffer = await videoDownloadResponse.arrayBuffer();
-  const base64 = Buffer.from(buffer).toString('base64');
-  return `data:video/mp4;base64,${base64}`;
+        const buffer = await videoDownloadResponse.arrayBuffer();
+        const base64 = Buffer.from(buffer).toString('base64');
+        return `data:video/mp4;base64,${base64}`;
+
+    } catch (error) {
+        console.error('Error downloading video:', error);
+        throw new Error('Could not download the generated video file.');
+    }
 }
 
 
@@ -55,37 +58,44 @@ const generateVideoFlow = ai.defineFlow(
     outputSchema: GenerateVideoOutputSchema,
   },
   async ({prompt}) => {
-    let {operation} = await ai.generate({
-      model: 'googleai/veo-2.0-generate-001',
-      prompt: prompt,
-      config: {
-        durationSeconds: 5,
-        aspectRatio: '16:9',
-      },
-    });
+    try {
+        let {operation} = await ai.generate({
+        model: 'googleai/veo-2.0-generate-001',
+        prompt: prompt,
+        config: {
+            durationSeconds: 5,
+            aspectRatio: '16:9',
+        },
+        });
 
-    if (!operation) {
-      throw new Error('Expected the model to return an operation');
-    }
+        if (!operation) {
+        throw new Error('The model did not return an operation. Please try again.');
+        }
 
-    // Wait until the operation completes.
-    while (!operation.done) {
-      operation = await ai.checkOperation(operation);
-      // Sleep for 5 seconds before checking again.
-      await new Promise(resolve => setTimeout(resolve, 5000));
-    }
+        // Wait until the operation completes.
+        while (!operation.done) {
+        await new Promise(resolve => setTimeout(resolve, 5000)); // Check every 5 seconds
+        operation = await ai.checkOperation(operation);
+        }
 
-    if (operation.error) {
-      throw new Error('failed to generate video: ' + operation.error.message);
-    }
+        if (operation.error) {
+            console.error('Video generation operation failed:', operation.error);
+            throw new Error(`Video generation failed: ${operation.error.message}. This can happen during high demand. Please try again later.`);
+        }
 
-    const video = operation.output?.message?.content.find(p => !!p.media);
-    if (!video) {
-      throw new Error('Failed to find the generated video');
+        const video = operation.output?.message?.content.find(p => !!p.media);
+        if (!video) {
+        throw new Error('The generation operation completed, but no video was found in the output.');
+        }
+        
+        const videoDataUri = await downloadVideo(video);
+        
+        return { videoDataUri };
+
+    } catch (e: any) {
+        console.error("An unexpected error occurred in the video generation flow:", e);
+        // Re-throw the specific error message to be displayed in the UI
+        throw new Error(e.message || 'An unknown error occurred during video generation.');
     }
-    
-    const videoDataUri = await downloadVideo(video);
-    
-    return { videoDataUri };
   }
 );
