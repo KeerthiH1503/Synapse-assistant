@@ -1,3 +1,4 @@
+
 'use server';
 
 import { z } from 'zod';
@@ -313,79 +314,70 @@ export async function handleImageGeneration(data: GenerateImageInput) {
   }
 }
 
-type GenerateVideoInput = {
-  prompt: string;
-};
-
-type GenerateVideoOutput = {
-  videoDataUri: string;
-};
-
-// This helper function now lives inside the server action.
 async function downloadVideoAsDataUri(videoPart: MediaPart): Promise<string> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error(
-      'GEMINI_API_KEY is not configured on the server. Please check your .env file.'
-    );
-  }
-  if (!videoPart.media?.url) {
-    throw new Error('No video URL provided in the media part.');
-  }
-
-  const fetchUrl = `${videoPart.media.url}&key=${apiKey}`;
-
-  const response = await fetch(fetchUrl);
-  if (!response.ok) {
-    const errorBody = await response.text();
-    console.error(
-      `Failed to download video. Status: ${response.status}, Body: ${errorBody}`
-    );
-    throw new Error(
-      `Failed to download video file from the provider. Status: ${response.status}. Please ensure your API key is valid and has the necessary permissions.`
-    );
-  }
-
-  const buffer = await response.arrayBuffer();
-  const base64 = Buffer.from(buffer).toString('base64');
-  const contentType = videoPart.media.contentType || 'video/mp4';
-
-  return `data:${contentType};base64,${base64}`;
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error('GEMINI_API_KEY is not configured on the server.');
+    }
+    if (!videoPart.media?.url) {
+      throw new Error('No video URL provided in the media part.');
+    }
+  
+    const fetchUrl = `${videoPart.media.url}&key=${apiKey}`;
+  
+    const response = await fetch(fetchUrl);
+    if (!response.ok) {
+      const errorBody = await response.text();
+      console.error(`Failed to download video. Status: ${response.status}, Body: ${errorBody}`);
+      throw new Error(`Failed to download video file. Status: ${response.status}.`);
+    }
+  
+    const buffer = await response.arrayBuffer();
+    const base64 = Buffer.from(buffer).toString('base64');
+    const contentType = videoPart.media.contentType || 'video/mp4';
+  
+    return `data:${contentType};base64,${base64}`;
 }
+  
+const HandleVideoGenerationInputSchema = z.object({ prompt: z.string() });
+type HandleVideoGenerationInput = z.infer<typeof HandleVideoGenerationInputSchema>;
 
-
-export async function handleVideoGeneration(data: GenerateVideoInput): Promise<{
+export async function handleVideoGeneration(
+    data: HandleVideoGenerationInput
+  ): Promise<{
     success: boolean;
-    data?: GenerateVideoOutput;
+    data?: { videoDataUri: string };
     error?: string;
-}> {
+  }> {
     try {
-        let operation = await generateVideo(data);
-
-        while (!operation.done) {
-            await new Promise(resolve => setTimeout(resolve, 5000));
-            operation = await ai.checkOperation(operation as Operation<any, any>);
-        }
-
-        if (operation.error) {
-            console.error('Video generation operation failed:', operation.error);
-            throw new Error(
-                `Video generation failed: ${operation.error.message}. This can happen during high demand. Please try again later.`
-            );
-        }
-
-        const videoPart = operation.output?.message?.content.find(p => !!p.media);
-        if (!videoPart) {
-            throw new Error('The generation operation completed, but no video was found in the output.');
-        }
-
-        const videoDataUri = await downloadVideoAsDataUri(videoPart);
-        
-        return { success: true, data: { videoDataUri } };
-
+      let operation = await generateVideo(data);
+  
+      while (!operation.done) {
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        operation = await ai.checkOperation(operation as Operation<any, any>);
+      }
+  
+      if (operation.error) {
+        console.error('Video generation operation failed:', operation.error);
+        throw new Error(`Video generation failed: ${operation.error.message}.`);
+      }
+  
+      const videoPart = operation.output?.message?.content.find(
+        (p) => !!p.media
+      );
+      if (!videoPart) {
+        throw new Error('No video found in the generation output.');
+      }
+  
+      const videoDataUri = await downloadVideoAsDataUri(videoPart);
+  
+      return { success: true, data: { videoDataUri } };
     } catch (e: any) {
-        console.error("An unexpected error occurred in the video generation action:", e);
-        return { success: false, error: e.message || 'An unknown error occurred during video generation.' };
+      console.error('Video generation action error:', e);
+      return {
+        success: false,
+        error: e.message || 'An unknown error occurred during video generation.',
+      };
     }
 }
 
