@@ -1,4 +1,3 @@
-
 'use server';
 
 import { z } from 'zod';
@@ -52,7 +51,7 @@ import {
   GenerateImageInput,
   GenerateImageOutput,
 } from '@/ai/flows/generate-image';
-import { generateVideo, type GenerateVideoInput, type GenerateVideoOutput } from '@/ai/flows/generate-video';
+import { generateVideo, type GenerateVideoOutput } from '@/ai/flows/generate-video';
 import {
   jobApplicationAssistant,
   JobApplicationAssistantInput,
@@ -318,18 +317,13 @@ export async function handleVideoGeneration(data: { prompt: string }): Promise<{
 }> {
     if (DEMO_MODE) {
         await demoDelay(2000);
-        // This won't actually play, but it's a valid video data URI for demo purposes
         const demoResult: GenerateVideoOutput = {
             videoDataUri: 'data:video/mp4;base64,AAAA...'
         };
         return { success: true, data: demoResult };
     }
     try {
-        const apiKey = process.env.GEMINI_API_KEY;
-        if (!apiKey) {
-            throw new Error('GEMINI_API_KEY is not configured on the server. Please check your .env file.');
-        }
-        const result = await generateVideo({ ...data, apiKey });
+        const result = await generateVideo(data);
         return { success: true, data: result };
     } catch (e: any) {
         console.error("An unexpected error occurred in the video generation action:", e);

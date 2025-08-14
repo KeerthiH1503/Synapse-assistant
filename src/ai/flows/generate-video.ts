@@ -13,7 +13,6 @@ import type {MediaPart} from 'genkit';
 
 const GenerateVideoInputSchema = z.object({
   prompt: z.string().describe('A description of the video to generate.'),
-  apiKey: z.string().describe('The Gemini API key.'),
 });
 export type GenerateVideoInput = z.infer<typeof GenerateVideoInputSchema>;
 
@@ -23,7 +22,13 @@ const GenerateVideoOutputSchema = z.object({
 export type GenerateVideoOutput = z.infer<typeof GenerateVideoOutputSchema>;
 
 // Helper function to download the video from the temporary URL
-async function downloadVideoAsDataUri(videoPart: MediaPart, apiKey: string): Promise<string> {
+async function downloadVideoAsDataUri(videoPart: MediaPart): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error(
+      'GEMINI_API_KEY is not configured on the server. Please check your .env file.'
+    );
+  }
   if (!videoPart.media?.url) {
     throw new Error('No video URL provided in the media part.');
   }
@@ -62,7 +67,7 @@ const generateVideoFlow = ai.defineFlow(
     inputSchema: GenerateVideoInputSchema,
     outputSchema: GenerateVideoOutputSchema,
   },
-  async ({prompt, apiKey}) => {
+  async ({prompt}) => {
     try {
       let {operation} = await ai.generate({
         model: 'googleai/veo-2.0-generate-001',
@@ -97,7 +102,7 @@ const generateVideoFlow = ai.defineFlow(
         );
       }
 
-      const videoDataUri = await downloadVideoAsDataUri(videoPart, apiKey);
+      const videoDataUri = await downloadVideoAsDataUri(videoPart);
 
       return {videoDataUri: videoDataUri};
     } catch (e: any) {
