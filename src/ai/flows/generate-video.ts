@@ -15,7 +15,7 @@ import type {MediaPart} from 'genkit';
 
 const GenerateVideoInputSchema = z.object({
   prompt: z.string().describe('A description of the video to generate.'),
-  apiKey: z.string().describe('The Gemini API key.')
+  apiKey: z.string().describe('The Gemini API key.'),
 });
 export type GenerateVideoInput = z.infer<typeof GenerateVideoInputSchema>;
 
@@ -114,5 +114,3 @@ const generateVideoFlow = ai.defineFlow(
     }
   }
 );
-
-    
