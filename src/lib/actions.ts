@@ -51,7 +51,7 @@ import {
   GenerateImageInput,
   GenerateImageOutput,
 } from '@/ai/flows/generate-image';
-import { generateVideo, type GenerateVideoOutput } from '@/ai/flows/generate-video';
+import { generateVideo, type GenerateVideoOutput, type GenerateVideoInput } from '@/ai/flows/generate-video';
 import {
   jobApplicationAssistant,
   JobApplicationAssistantInput,
@@ -310,7 +310,7 @@ export async function handleImageGeneration(data: GenerateImageInput) {
   }
 }
 
-export async function handleVideoGeneration(data: { prompt: string }): Promise<{
+export async function handleVideoGeneration(data: GenerateVideoInput): Promise<{
     success: boolean;
     data?: GenerateVideoOutput;
     error?: string;
