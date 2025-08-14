@@ -11,13 +11,13 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import type {MediaPart} from 'genkit';
 
-const GenerateVideoInputSchema = z.object({
+export const GenerateVideoInputSchema = z.object({
   prompt: z.string().describe('A description of the video to generate.'),
   apiKey: z.string().describe('The Gemini API key.'),
 });
 export type GenerateVideoInput = z.infer<typeof GenerateVideoInputSchema>;
 
-const GenerateVideoOutputSchema = z.object({
+export const GenerateVideoOutputSchema = z.object({
   videoDataUri: z.string().describe('The generated video as a data URI.'),
 });
 export type GenerateVideoOutput = z.infer<typeof GenerateVideoOutputSchema>;
@@ -112,3 +112,5 @@ const generateVideoFlow = ai.defineFlow(
     }
   }
 );
+
+    

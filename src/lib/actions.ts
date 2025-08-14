@@ -52,8 +52,7 @@ import {
   GenerateImageInput,
   GenerateImageOutput,
 } from '@/ai/flows/generate-image';
-import { generateVideo } from '@/ai/flows/generate-video';
-import type { GenerateVideoOutput } from '@/ai/flows/generate-video';
+import { generateVideo, GenerateVideoInput, GenerateVideoOutput } from '@/ai/flows/generate-video';
 import {
   jobApplicationAssistant,
   JobApplicationAssistantInput,
@@ -441,3 +440,5 @@ This is a demo of generated documentation. It would typically include a summary,
     return { success: false, error: 'Failed to generate documentation.' };
   }
 }
+
+    
