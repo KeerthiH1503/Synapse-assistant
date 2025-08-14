@@ -315,7 +315,7 @@ export async function handleImageGeneration(data: GenerateImageInput) {
   }
 }
 
-export async function handleVideoGeneration(data: GenerateVideoInput): Promise<{
+export async function handleVideoGeneration(data: { prompt: string }): Promise<{
     success: boolean;
     data?: GenerateVideoOutput;
     error?: string;
@@ -329,7 +329,11 @@ export async function handleVideoGeneration(data: GenerateVideoInput): Promise<{
         return { success: true, data: demoResult };
     }
     try {
-        const result = await generateVideo(data);
+        const apiKey = process.env.GEMINI_API_KEY;
+        if (!apiKey) {
+            throw new Error('GEMINI_API_KEY is not configured on the server. Please check your .env file.');
+        }
+        const result = await generateVideo({ ...data, apiKey });
         return { success: true, data: result };
     } catch (e: any) {
         console.error("An unexpected error occurred in the video generation action:", e);
