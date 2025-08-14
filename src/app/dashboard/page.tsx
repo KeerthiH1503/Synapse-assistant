@@ -25,7 +25,6 @@ import {
   LayoutGrid,
   BookMarked,
   MessageSquareHeart,
-  Video,
 } from 'lucide-react';
 
 import {
@@ -57,7 +56,6 @@ import { WorkflowProvider, useWorkflow } from '@/context/workflow-context';
 import CodeDocumenter from '@/components/features/code-documenter';
 import Feedback from '@/components/features/feedback';
 import Link from 'next/link';
-import VideoGenerator from '@/components/features/video-generator';
 
 
 export type Tool =
@@ -71,7 +69,6 @@ export type Tool =
   | 'engineering-project-ideas'
   | 'presentation-generator'
   | 'image-generator'
-  | 'video-generator'
   | 'job-assistant'
   | 'symptom-checker'
   | 'translator'
@@ -177,13 +174,6 @@ const toolConfig = [
         title: 'Image Generator',
         description: 'Create images from text descriptions.',
         icon: Image,
-        category: 'Creative',
-    },
-    {
-        id: 'video-generator',
-        title: 'Video Generator',
-        description: 'Create videos from text descriptions.',
-        icon: Video,
         category: 'Creative',
     },
     {
@@ -303,8 +293,6 @@ function AppContent() {
         return <PresentationGenerator />;
       case 'image-generator':
         return <ImageGenerator />;
-      case 'video-generator':
-        return <VideoGenerator />;
       case 'job-assistant':
         return <JobAssistant />;
       case 'symptom-checker':

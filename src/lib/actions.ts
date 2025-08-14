@@ -55,7 +55,6 @@ import {
   GenerateImageInput,
   GenerateImageOutput,
 } from '@/ai/flows/generate-image';
-import { generateVideo } from '@/ai/flows/generate-video';
 import {
   jobApplicationAssistant,
   JobApplicationAssistantInput,
@@ -416,60 +415,4 @@ This is a demo of generated documentation. It would typically include a summary,
     console.error(error);
     return { success: false, error: 'Failed to generate documentation.' };
   }
-}
-
-
-const handleVideoGenerationInputSchema = z.object({
-  prompt: z.string(),
-});
-
-export async function handleVideoGeneration(
-    data: z.infer<typeof handleVideoGenerationInputSchema>
-  ): Promise<{
-    success: boolean;
-    data?: { videoDataUri: string };
-    error?: string;
-  }> {
-    try {
-      let operation = await generateVideo(data);
-  
-      while (!operation.done) {
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-        operation = await ai.checkOperation(operation as Operation<any, any>);
-      }
-  
-      if (operation.error) {
-        console.error('Video generation operation failed:', operation.error);
-        throw new Error(`Video generation failed: ${operation.error.message}.`);
-      }
-  
-      const videoPart = operation.output?.message?.content.find(
-        (p): p is MediaPart => !!p.media
-      );
-
-      if (!videoPart?.media?.url) {
-        throw new Error('No video URL found in the generation output.');
-      }
-      
-      const downloadUrl = `${videoPart.media.url}&key=${process.env.GEMINI_API_KEY}`;
-      const videoResponse = await fetch(downloadUrl);
-
-      if (!videoResponse.ok) {
-        throw new Error(`Failed to download video: ${videoResponse.statusText}`);
-      }
-      
-      const buffer = await videoResponse.arrayBuffer();
-      const base64 = Buffer.from(buffer).toString('base64');
-      const contentType = videoPart.media.contentType || 'video/mp4';
-      const videoDataUri = `data:${contentType};base64,${base64}`;
-
-      return { success: true, data: { videoDataUri } };
-
-    } catch (e: any) {
-      console.error('Video generation action error:', e);
-      return {
-        success: false,
-        error: e.message || 'An unknown error occurred during video generation.',
-      };
-    }
 }
