@@ -17,8 +17,6 @@ const GenerateVideoInputSchema = z.object({
 export async function generateVideo(
   input: z.infer<typeof GenerateVideoInputSchema>
 ) {
-  // This flow now only starts the generation and returns the long-running operation.
-  // The server action will handle polling and downloading.
   const {operation} = await ai.generate({
     model: 'googleai/veo-2.0-generate-001',
     prompt: input.prompt,
@@ -34,5 +32,3 @@ export async function generateVideo(
 
   return operation;
 }
-
-    
