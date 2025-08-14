@@ -53,6 +53,11 @@ import {
   GenerateImageOutput,
 } from '@/ai/flows/generate-image';
 import {
+  generateVideo,
+  GenerateVideoInput,
+  GenerateVideoOutput,
+} from '@/ai/flows/generate-video';
+import {
   jobApplicationAssistant,
   JobApplicationAssistantInput,
   JobApplicationAssistantOutput,
@@ -277,9 +282,9 @@ export async function handlePresentationOutline(data: GeneratePresentationOutlin
     const demoResult: GeneratePresentationOutlineOutput = {
         presentationTitle: `Demo Presentation: ${data.topic}`,
         slides: [
-            { title: "Introduction", content: "- Hook\n- Agenda", slideImagePrompt: "futuristic city skyline" },
-            { title: "Key Point 1", content: "- Detail A\n- Detail B", slideImagePrompt: "gears turning collaboratively" },
-            { title: "Conclusion", content: "- Summary\n- Q&A", slideImagePrompt: "handshake sealing a deal" }
+            { title: "Introduction", content: "- Hook\\n- Agenda", slideImagePrompt: "futuristic city skyline" },
+            { title: "Key Point 1", content: "- Detail A\\n- Detail B", slideImagePrompt: "gears turning collaboratively" },
+            { title: "Conclusion", content: "- Summary\\n- Q&A", slideImagePrompt: "handshake sealing a deal" }
         ]
     };
     return { success: true, data: demoResult };
@@ -309,6 +314,24 @@ export async function handleImageGeneration(data: GenerateImageInput) {
         return { success: false, error: 'Failed to generate image.' };
   }
 }
+
+export async function handleVideoGeneration(data: GenerateVideoInput) {
+    if (DEMO_MODE) {
+        await demoDelay(2000);
+        const demoResult: GenerateVideoOutput = {
+            videoDataUri: 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+        };
+        return { success: true, data: demoResult };
+    }
+    try {
+        const result = await generateVideo(data);
+        return { success: true, data: result };
+    } catch (error) {
+        console.error(error);
+        return { success: false, error: 'Failed to generate video.' };
+    }
+}
+
 
 export async function handleJobApplication(data: JobApplicationAssistantInput) {
   if (DEMO_MODE) {
