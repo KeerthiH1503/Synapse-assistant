@@ -42,7 +42,7 @@ export default function VideoGenerator() {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { prompt: '' },
+    defaultValues: { prompt: 'A majestic dragon soaring over a mystical forest at dawn.' },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
