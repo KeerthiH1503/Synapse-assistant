@@ -322,9 +322,9 @@ export async function handleVideoGeneration(data: GenerateVideoInput): Promise<{
 }> {
     if (DEMO_MODE) {
         await demoDelay(2000);
+        // This won't actually play, but it's a valid video data URI for demo purposes
         const demoResult: GenerateVideoOutput = {
-            videoUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-            apiKey: ''
+            videoDataUri: 'data:video/mp4;base64,AAAA...'
         };
         return { success: true, data: demoResult };
     }
