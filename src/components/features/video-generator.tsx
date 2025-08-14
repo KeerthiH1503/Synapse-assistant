@@ -28,7 +28,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { handleVideoGeneration } from '@/lib/actions';
 import { Loader } from '../ui/loader';
-import type { GenerateVideoOutput } from '@/ai/flows/generate-video';
+
+type GenerateVideoOutput = {
+  videoDataUri: string;
+};
 
 const formSchema = z.object({
   prompt: z.string().min(10, 'Please provide a more detailed description for the video.'),
@@ -48,25 +51,17 @@ export default function VideoGenerator() {
     setLoading(true);
     setResult(null);
 
-    try {
-        const response = await handleVideoGeneration(values);
+    const response = await handleVideoGeneration(values);
 
-        if (response.success && response.data) {
-            setResult(response.data);
-            form.reset();
-        } else {
-          toast({
-            variant: 'destructive',
-            title: 'Error Generating Video',
-            description: response.error || 'An unexpected error occurred.',
-          });
-        }
-    } catch(e: any) {
-        toast({
-            variant: 'destructive',
-            title: 'Error processing video',
-            description: e.message || 'An unexpected error occurred.',
-        });
+    if (response.success && response.data) {
+        setResult(response.data);
+        form.reset();
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error Generating Video',
+        description: response.error || 'An unexpected error occurred.',
+      });
     }
 
     setLoading(false);
