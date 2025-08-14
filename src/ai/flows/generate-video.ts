@@ -27,7 +27,7 @@ export type GenerateVideoOutput = z.infer<typeof GenerateVideoOutputSchema>;
 async function downloadVideoAsDataUri(videoPart: MediaPart): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is not configured on the server.');
+    throw new Error('GEMINI_API_KEY is not configured on the server. Please check your .env file.');
   }
 
   if (!videoPart.media?.url) {
@@ -44,7 +44,7 @@ async function downloadVideoAsDataUri(videoPart: MediaPart): Promise<string> {
       `Failed to download video. Status: ${response.status}, Body: ${errorBody}`
     );
     throw new Error(
-      `Failed to download video file from the provider. Status: ${response.status}`
+      `Failed to download video file from the provider. Status: ${response.status}. Please ensure your API key is valid and has the necessary permissions.`
     );
   }
 
