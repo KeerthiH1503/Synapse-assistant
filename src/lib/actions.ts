@@ -52,11 +52,8 @@ import {
   GenerateImageInput,
   GenerateImageOutput,
 } from '@/ai/flows/generate-image';
-import {
-  generateVideo,
-  GenerateVideoInput,
-  GenerateVideoOutput,
-} from '@/ai/flows/generate-video';
+import { generateVideo } from '@/ai/flows/generate-video';
+import type { GenerateVideoOutput } from '@/ai/flows/generate-video';
 import {
   jobApplicationAssistant,
   JobApplicationAssistantInput,

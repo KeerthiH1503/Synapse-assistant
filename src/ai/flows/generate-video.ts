@@ -15,12 +15,12 @@ const GenerateVideoInputSchema = z.object({
   prompt: z.string().describe('A description of the video to generate.'),
   apiKey: z.string().describe('The Gemini API key.'),
 });
-type GenerateVideoInput = z.infer<typeof GenerateVideoInputSchema>;
+export type GenerateVideoInput = z.infer<typeof GenerateVideoInputSchema>;
 
 const GenerateVideoOutputSchema = z.object({
   videoDataUri: z.string().describe('The generated video as a data URI.'),
 });
-type GenerateVideoOutput = z.infer<typeof GenerateVideoOutputSchema>;
+export type GenerateVideoOutput = z.infer<typeof GenerateVideoOutputSchema>;
 
 // Helper function to download the video from the temporary URL
 async function downloadVideoAsDataUri(videoPart: MediaPart, apiKey: string): Promise<string> {

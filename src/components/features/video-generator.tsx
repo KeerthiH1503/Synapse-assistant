@@ -29,7 +29,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { handleVideoGeneration } from '@/lib/actions';
 import { Loader } from '../ui/loader';
-import { GenerateVideoOutput } from '@/ai/flows/generate-video';
+import type { GenerateVideoOutput } from '@/ai/flows/generate-video';
 
 const formSchema = z.object({
   prompt: z.string().min(10, 'Please provide a more detailed description for the video.'),
