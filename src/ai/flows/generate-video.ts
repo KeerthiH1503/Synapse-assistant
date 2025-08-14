@@ -40,7 +40,7 @@ async function downloadVideo(video: MediaPart): Promise<string> {
 
     } catch (error) {
         console.error('Error downloading video:', error);
-        throw new Error('Could not download the generated video file.');
+        throw new Error('Could not download the generated video file. Please ensure your GEMINI_API_KEY is set correctly in your .env.local file.');
     }
 }
 
