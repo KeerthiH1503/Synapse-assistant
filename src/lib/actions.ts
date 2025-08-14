@@ -3,6 +3,7 @@
 
 import { z } from 'zod';
 import type { Operation, MediaPart } from 'genkit';
+import fetch from 'node-fetch';
 
 import {
   analyzeMarketTrends,
@@ -419,7 +420,7 @@ This is a demo of generated documentation. It would typically include a summary,
 
 
 const handleVideoGenerationInputSchema = z.object({
-    prompt: z.string(),
+  prompt: z.string(),
 });
 
 export async function handleVideoGeneration(
@@ -445,12 +446,20 @@ export async function handleVideoGeneration(
       const videoPart = operation.output?.message?.content.find(
         (p): p is MediaPart => !!p.media
       );
-      if (!videoPart) {
-        throw new Error('No video found in the generation output.');
+
+      if (!videoPart?.media?.url) {
+        throw new Error('No video URL found in the generation output.');
       }
       
-      const buffer = await ai.media.get(videoPart);
-      const base64 = buffer.toString('base64');
+      const downloadUrl = `${videoPart.media.url}&key=${process.env.GEMINI_API_KEY}`;
+      const videoResponse = await fetch(downloadUrl);
+
+      if (!videoResponse.ok) {
+        throw new Error(`Failed to download video: ${videoResponse.statusText}`);
+      }
+      
+      const buffer = await videoResponse.arrayBuffer();
+      const base64 = Buffer.from(buffer).toString('base64');
       const contentType = videoPart.media.contentType || 'video/mp4';
       const videoDataUri = `data:${contentType};base64,${base64}`;
 
