@@ -5,8 +5,6 @@
  * @fileOverview A Genkit flow for generating video from a text prompt.
  *
  * - generateVideo - A function that takes a prompt and returns a video data URI.
- * - GenerateVideoInput - The input type for the generateVideo function.
- * - GenerateVideoOutput - The return type for the generateVideo function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -17,12 +15,12 @@ const GenerateVideoInputSchema = z.object({
   prompt: z.string().describe('A description of the video to generate.'),
   apiKey: z.string().describe('The Gemini API key.'),
 });
-export type GenerateVideoInput = z.infer<typeof GenerateVideoInputSchema>;
+type GenerateVideoInput = z.infer<typeof GenerateVideoInputSchema>;
 
 const GenerateVideoOutputSchema = z.object({
   videoDataUri: z.string().describe('The generated video as a data URI.'),
 });
-export type GenerateVideoOutput = z.infer<typeof GenerateVideoOutputSchema>;
+type GenerateVideoOutput = z.infer<typeof GenerateVideoOutputSchema>;
 
 // Helper function to download the video from the temporary URL
 async function downloadVideoAsDataUri(videoPart: MediaPart, apiKey: string): Promise<string> {
