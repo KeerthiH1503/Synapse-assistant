@@ -1,6 +1,3 @@
-import { config } from 'dotenv';
-config();
-
 import '@/ai/flows/personalized-learning-path.ts';
 import '@/ai/flows/generate-patient-education-material.ts';
 import '@/ai/flows/summarize-research-papers.ts';
