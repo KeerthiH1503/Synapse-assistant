@@ -315,20 +315,25 @@ export async function handleImageGeneration(data: GenerateImageInput) {
   }
 }
 
-export async function handleVideoGeneration(data: GenerateVideoInput) {
+export async function handleVideoGeneration(data: GenerateVideoInput): Promise<{
+    success: boolean;
+    data?: GenerateVideoOutput;
+    error?: string;
+}> {
     if (DEMO_MODE) {
         await demoDelay(2000);
         const demoResult: GenerateVideoOutput = {
-            videoDataUri: 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+            videoUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+            apiKey: ''
         };
         return { success: true, data: demoResult };
     }
     try {
         const result = await generateVideo(data);
         return { success: true, data: result };
-    } catch (error) {
-        console.error(error);
-        return { success: false, error: 'Failed to generate video.' };
+    } catch (e: any) {
+        console.error("An unexpected error occurred in the video generation action:", e);
+        return { success: false, error: e.message || 'An unknown error occurred during video generation.' };
     }
 }
 

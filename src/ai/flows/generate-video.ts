@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -10,7 +11,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { MediaPart } from 'genkit';
 
 const GenerateVideoInputSchema = z.object({
   prompt: z.string().describe('A description of the video to generate.'),
@@ -18,32 +18,10 @@ const GenerateVideoInputSchema = z.object({
 export type GenerateVideoInput = z.infer<typeof GenerateVideoInputSchema>;
 
 const GenerateVideoOutputSchema = z.object({
-  videoDataUri: z.string().describe('The generated video as a data URI.'),
+  videoUrl: z.string().describe('The temporary URL of the generated video.'),
+  apiKey: z.string().describe('The API key needed to access the video URL.'),
 });
 export type GenerateVideoOutput = z.infer<typeof GenerateVideoOutputSchema>;
-
-async function downloadVideo(video: MediaPart): Promise<string> {
-    const fetch = (await import('node-fetch')).default;
-    // The API key is required to access the temporary video URL.
-    const videoDownloadUrl = `${video.media!.url}&key=${process.env.GEMINI_API_KEY}`;
-    
-    try {
-        const videoDownloadResponse = await fetch(videoDownloadUrl);
-        if (!videoDownloadResponse.ok) {
-            const errorBody = await videoDownloadResponse.text();
-            throw new Error(`Failed to fetch video. Status: ${videoDownloadResponse.status}, Body: ${errorBody}`);
-        }
-
-        const buffer = await videoDownloadResponse.arrayBuffer();
-        const base64 = Buffer.from(buffer).toString('base64');
-        return `data:video/mp4;base64,${base64}`;
-
-    } catch (error) {
-        console.error('Error downloading video:', error);
-        throw new Error('Could not download the generated video file. Please ensure your GEMINI_API_KEY is set correctly in your .env.local file.');
-    }
-}
-
 
 export async function generateVideo(
   input: GenerateVideoInput
@@ -84,13 +62,16 @@ const generateVideoFlow = ai.defineFlow(
         }
 
         const video = operation.output?.message?.content.find(p => !!p.media);
-        if (!video) {
+        if (!video || !video.media?.url) {
         throw new Error('The generation operation completed, but no video was found in the output.');
         }
         
-        const videoDataUri = await downloadVideo(video);
+        const apiKey = process.env.GEMINI_API_KEY;
+        if (!apiKey) {
+            throw new Error("GEMINI_API_KEY is not configured on the server.");
+        }
         
-        return { videoDataUri };
+        return { videoUrl: video.media.url, apiKey: apiKey };
 
     } catch (e: any) {
         console.error("An unexpected error occurred in the video generation flow:", e);

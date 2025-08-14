@@ -35,9 +35,31 @@ const formSchema = z.object({
   prompt: z.string().min(10, 'Please provide a more detailed description for the video.'),
 });
 
+const fetchVideoAsDataUri = async (videoUrl: string, apiKey: string): Promise<string> => {
+    try {
+        const fullUrl = `${videoUrl}&key=${apiKey}`;
+        const response = await fetch(fullUrl);
+
+        if (!response.ok) {
+            const errorBody = await response.text();
+            console.error(`Failed to fetch video. Status: ${response.status}, Body: ${errorBody}`);
+            throw new Error(`Failed to download video file from the provider. Status: ${response.status}`);
+        }
+
+        const buffer = await response.arrayBuffer();
+        const base64 = Buffer.from(buffer).toString('base64');
+        return `data:video/mp4;base64,${base64}`;
+
+    } catch (error) {
+        console.error('Error in fetchVideoAsDataUri:', error);
+        throw new Error('Could not download the generated video file.');
+    }
+}
+
+
 export default function VideoGenerator() {
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<GenerateVideoOutput | null>(null);
+  const [videoDataUri, setVideoDataUri] = useState<string | null>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -47,27 +69,36 @@ export default function VideoGenerator() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
-    setResult(null);
+    setVideoDataUri(null);
 
-    const response = await handleVideoGeneration(values);
+    try {
+        const response = await handleVideoGeneration(values);
 
-    if (response.success && response.data) {
-      setResult(response.data);
-      form.reset();
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Error Generating Video',
-        description: response.error || 'An unexpected error occurred.',
-      });
+        if (response.success && response.data) {
+            const dataUri = await fetchVideoAsDataUri(response.data.videoUrl, response.data.apiKey);
+            setVideoDataUri(dataUri);
+            form.reset();
+        } else {
+          toast({
+            variant: 'destructive',
+            title: 'Error Generating Video',
+            description: response.error || 'An unexpected error occurred.',
+          });
+        }
+    } catch(e: any) {
+        toast({
+            variant: 'destructive',
+            title: 'Error processing video',
+            description: e.message || 'An unexpected error occurred.',
+        });
     }
 
     setLoading(false);
   }
 
   const handleDownload = () => {
-    if (!result?.videoDataUri) return;
-    saveAs(result.videoDataUri, 'generated-video.mp4');
+    if (!videoDataUri) return;
+    saveAs(videoDataUri, 'generated-video.mp4');
   };
 
   return (
@@ -110,7 +141,7 @@ export default function VideoGenerator() {
         </Form>
       </Card>
 
-      {(loading || result) && (
+      {(loading || videoDataUri) && (
         <Card>
           <CardHeader>
             <CardTitle>Generated Video</CardTitle>
@@ -122,16 +153,16 @@ export default function VideoGenerator() {
                     <p className="text-muted-foreground">Generating your video... this may take up to a minute.</p>
                 </div>
             ) : (
-              result?.videoDataUri && (
+              videoDataUri && (
                 <video
-                  src={result.videoDataUri}
+                  src={videoDataUri}
                   controls
                   className="rounded-lg shadow-md max-w-full h-auto"
                 />
               )
             )}
           </CardContent>
-          {result && (
+          {videoDataUri && (
             <CardFooter className="flex justify-end">
               <Button onClick={handleDownload} variant="outline">
                 <Download className="mr-2" />
