@@ -38,6 +38,14 @@ User Prompt: {{{prompt}}}
 
 Generate the code and identify the language.
 `,
+  config: {
+    safetySettings: [
+        {
+            category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
+            threshold: 'BLOCK_ONLY_HIGH',
+        }
+    ]
+  }
 });
 
 const generateCodeFlow = ai.defineFlow(
