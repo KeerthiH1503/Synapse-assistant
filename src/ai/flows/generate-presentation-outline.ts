@@ -62,26 +62,6 @@ For each slide, you must provide:
 3.  A descriptive prompt for an AI image generator. This 'slideImagePrompt' should visually capture the essence of the slide's content. The prompt should be creative and result in a visually striking image (e.g., "photorealistic, cinematic lighting, a group of diverse professionals collaborating around a futuristic holographic interface").
 
 The number of slides and the depth of the content should be appropriate for the requested duration. Ensure the tone and content are tailored to the specified audience.`,
-  config: {
-    safetySettings: [
-      {
-        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-        threshold: 'BLOCK_NONE',
-      },
-      {
-        category: 'HARM_CATEGORY_HATE_SPEECH',
-        threshold: 'BLOCK_NONE',
-      },
-      {
-        category: 'HARM_CATEGORY_HARASSMENT',
-        threshold: 'BLOCK_NONE',
-      },
-      {
-        category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
-        threshold: 'BLOCK_NONE',
-      },
-    ],
-  },
 });
 
 const generatePresentationOutlineFlow = ai.defineFlow(

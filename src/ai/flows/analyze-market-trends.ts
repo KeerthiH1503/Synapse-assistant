@@ -69,26 +69,6 @@ Based on your analysis, provide:
 
 Ensure the insights are relevant and can be directly applied to inform business strategies. The report should follow the format specified by the 'reportFormat' field. Focus on providing the most impactful information that can guide strategic decisions.
 `,
-  config: {
-    safetySettings: [
-      {
-        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-        threshold: 'BLOCK_NONE',
-      },
-      {
-        category: 'HARM_CATEGORY_HATE_SPEECH',
-        threshold: 'BLOCK_NONE',
-      },
-      {
-        category: 'HARM_CATEGORY_HARASSMENT',
-        threshold: 'BLOCK_NONE',
-      },
-      {
-        category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
-        threshold: 'BLOCK_NONE',
-      },
-    ],
-  },
 });
 
 const analyzeMarketTrendsFlow = ai.defineFlow(
