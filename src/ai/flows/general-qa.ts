@@ -43,7 +43,7 @@ const generalQAFlow = ai.defineFlow(
     outputSchema: GeneralQAOutputSchema,
   },
   async (input) => {
-    const {output} = await prompt(input);
-    return output!;
+    const response = await prompt(input);
+    return response.output!;
   }
 );
