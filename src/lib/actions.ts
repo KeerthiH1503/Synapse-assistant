@@ -105,7 +105,7 @@ async function handleAction<T_in, T_out>(
   }
 }
 
-export function handleMedicalSummary(data: SummarizeResearchPapersInput) {
+export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
   return handleAction(
     summarizeResearchPapers,
     data,
@@ -121,7 +121,7 @@ Conclusions: The studies suggest a paradigm shift in the field.`
   );
 }
 
-export function handleMedicalEducation(data: GeneratePatientEducationMaterialInput) {
+export async function handleMedicalEducation(data: GeneratePatientEducationMaterialInput) {
   return handleAction(
     generatePatientEducationMaterial,
     data,
@@ -137,7 +137,7 @@ This is a patient-friendly guide. It's important to discuss with your doctor.
   );
 }
 
-export function handleBusinessAnalysis(data: AnalyzeMarketTrendsInput) {
+export async function handleBusinessAnalysis(data: AnalyzeMarketTrendsInput) {
   return handleAction(
     analyzeMarketTrends,
     data,
@@ -150,7 +150,7 @@ export function handleBusinessAnalysis(data: AnalyzeMarketTrendsInput) {
   );
 }
 
-export function handleStudentNotes(data: GenerateStudyNotesInput) {
+export async function handleStudentNotes(data: GenerateStudyNotesInput) {
   return handleAction(
     generateStudyNotes,
     data,
@@ -169,7 +169,7 @@ Examples:
   );
 }
 
-export function handleStudentPath(data: PersonalizedLearningPathInput) {
+export async function handleStudentPath(data: PersonalizedLearningPathInput) {
   return handleAction(
     createPersonalizedLearningPath,
     data,
@@ -184,7 +184,7 @@ Goal: ${data.learningGoals}
   );
 }
 
-export function handleCodeGeneration(data: GenerateCodeInput) {
+export async function handleCodeGeneration(data: GenerateCodeInput) {
   return handleAction(
     generateCode,
     data,
@@ -199,7 +199,7 @@ function helloWorld() {
   );
 }
 
-export function handleGeneralQA(data: GeneralQAInput) {
+export async function handleGeneralQA(data: GeneralQAInput) {
   return handleAction(
     generalQA,
     data,
@@ -210,7 +210,7 @@ export function handleGeneralQA(data: GeneralQAInput) {
   );
 }
 
-export function handleEngineeringProjectIdeas(data: GenerateEngineeringProjectIdeasInput) {
+export async function handleEngineeringProjectIdeas(data: GenerateEngineeringProjectIdeasInput) {
   return handleAction(
     generateEngineeringProjectIdeas,
     data,
@@ -233,7 +233,7 @@ export function handleEngineeringProjectIdeas(data: GenerateEngineeringProjectId
   );
 }
 
-export function handlePresentationOutline(data: GeneratePresentationOutlineInput) {
+export async function handlePresentationOutline(data: GeneratePresentationOutlineInput) {
   return handleAction(
     generatePresentationOutline,
     data,
@@ -249,7 +249,7 @@ export function handlePresentationOutline(data: GeneratePresentationOutlineInput
   );
 }
 
-export function handleImageGeneration(data: GenerateImageInput) {
+export async function handleImageGeneration(data: GenerateImageInput) {
   return handleAction(
     generateImage,
     data,
@@ -260,7 +260,7 @@ export function handleImageGeneration(data: GenerateImageInput) {
   );
 }
 
-export function handleJobApplication(data: JobApplicationAssistantInput) {
+export async function handleJobApplication(data: JobApplicationAssistantInput) {
   return handleAction(
     jobApplicationAssistant,
     data,
@@ -273,7 +273,7 @@ export function handleJobApplication(data: JobApplicationAssistantInput) {
   );
 }
 
-export function handleSymptomChecker(data: SymptomCheckerInput) {
+export async function handleSymptomChecker(data: SymptomCheckerInput) {
   return handleAction(
     symptomChecker,
     data,
@@ -288,7 +288,7 @@ export function handleSymptomChecker(data: SymptomCheckerInput) {
   );
 }
 
-export function handleTranslateText(data: TranslateTextInput) {
+export async function handleTranslateText(data: TranslateTextInput) {
   return handleAction(
     translateText,
     data,
@@ -300,7 +300,7 @@ export function handleTranslateText(data: TranslateTextInput) {
   );
 }
 
-export function handleProjectReport(data: GenerateProjectReportInput) {
+export async function handleProjectReport(data: GenerateProjectReportInput) {
   return handleAction(
     generateProjectReport,
     data,
@@ -316,7 +316,7 @@ export function handleProjectReport(data: GenerateProjectReportInput) {
   );
 }
 
-export function handleCodeDocumentation(data: GenerateCodeDocumentationInput) {
+export async function handleCodeDocumentation(data: GenerateCodeDocumentationInput) {
   return handleAction(
     generateCodeDocumentation,
     data,
