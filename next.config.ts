@@ -24,6 +24,9 @@ const nextConfig: NextConfig = {
       // Allow more time for long-running actions like video generation.
       maxDuration: 120,
     }
+  },
+  env: {
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
   }
 };
 
