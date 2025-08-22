@@ -272,6 +272,11 @@ function Dashboard() {
 
 function AppContent() {
   const { activeTool } = useWorkflow();
+  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
   
   const renderTool = () => {
     switch (activeTool) {
@@ -319,7 +324,7 @@ function AppContent() {
          <OmniHeader showHomeButton={activeTool !== 'dashboard'} />
          <main className="flex-1">{renderTool()}</main>
          <footer className="container mx-auto px-4 py-4 text-center text-muted-foreground text-sm">
-          © {new Date().getFullYear()} Synapse Assistant. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
+          © {currentYear} Synapse Assistant. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
         </footer>
       </div>
     </div>

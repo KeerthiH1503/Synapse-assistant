@@ -2,6 +2,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useState, useEffect } from 'react';
 import {
   BrainCircuit,
   Briefcase,
@@ -13,6 +14,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function HomePage() {
+  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
 
   return (
     <div className="flex flex-col min-h-screen has-radial-background">
@@ -94,7 +100,7 @@ export default function HomePage() {
       </main>
 
       <footer className="container mx-auto px-4 py-4 text-center text-muted-foreground text-sm">
-        © {new Date().getFullYear()} Synapse Assistant. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
+        © {currentYear} Synapse Assistant. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
       </footer>
     </div>
   );
