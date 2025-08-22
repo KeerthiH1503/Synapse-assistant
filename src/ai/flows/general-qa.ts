@@ -30,6 +30,7 @@ const prompt = ai.definePrompt({
   name: 'generalQAPrompt',
   input: {schema: GeneralQAInputSchema},
   output: {schema: GeneralQAOutputSchema},
+  model: 'googleai/gemini-2.5-flash-preview',
   prompt: `You are a helpful AI assistant. Answer the following question.
 
 User Question: {{{question}}}
