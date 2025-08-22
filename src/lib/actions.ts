@@ -1,7 +1,6 @@
 
 'use server';
 
-import { z } from 'zod';
 import type { Operation, MediaPart } from 'genkit';
 import fetch from 'node-fetch';
 
@@ -80,140 +79,84 @@ import {
   GenerateCodeDocumentationInput,
   GenerateCodeDocumentationOutput,
 } from '@/ai/flows/generate-code-documentation';
-import { ai } from '@/ai/genkit';
 
+type ServerActionResponse<T> = {
+  success: boolean;
+  data?: T;
+  error?: string;
+};
 
-async function handleAction<T_in, T_out>(
+async function executeFlow<T_in, T_out>(
   fn: (data: T_in) => Promise<T_out>,
   data: T_in,
   errorMessage: string
-): Promise<{ success: boolean; data?: T_out; error?: string }> {
+): Promise<ServerActionResponse<T_out>> {
   try {
     const result = await fn(data);
     return { success: true, data: result };
   } catch (error) {
-    console.error(error);
+    console.error(errorMessage, error);
     const message = error instanceof Error ? error.message : 'An unknown error occurred';
     return { success: false, error: `${errorMessage}: ${message}` };
   }
 }
 
-export async function handleMedicalSummary(data: SummarizeResearchPapersInput) {
-  return handleAction(
-    summarizeResearchPapers,
-    data,
-    'Failed to summarize papers.'
-  );
+export async function handleMedicalSummary(data: SummarizeResearchPapersInput): Promise<ServerActionResponse<SummarizeResearchPapersOutput>> {
+  return executeFlow(summarizeResearchPapers, data, 'Failed to summarize papers.');
 }
 
-export async function handleMedicalEducation(data: GeneratePatientEducationMaterialInput) {
-  return handleAction(
-    generatePatientEducationMaterial,
-    data,
-    'Failed to generate educational material.'
-  );
+export async function handleMedicalEducation(data: GeneratePatientEducationMaterialInput): Promise<ServerActionResponse<GeneratePatientEducationMaterialOutput>> {
+  return executeFlow(generatePatientEducationMaterial, data, 'Failed to generate educational material.');
 }
 
-export async function handleBusinessAnalysis(data: AnalyzeMarketTrendsInput) {
-  return handleAction(
-    analyzeMarketTrends,
-    data,
-    'Failed to analyze market trends.'
-  );
+export async function handleBusinessAnalysis(data: AnalyzeMarketTrendsInput): Promise<ServerActionResponse<AnalyzeMarketTrendsOutput>> {
+  return executeFlow(analyzeMarketTrends, data, 'Failed to analyze market trends.');
 }
 
-export async function handleStudentNotes(data: GenerateStudyNotesInput) {
-  return handleAction(
-    generateStudyNotes,
-    data,
-    'Failed to generate study notes.'
-  );
+export async function handleStudentNotes(data: GenerateStudyNotesInput): Promise<ServerActionResponse<GenerateStudyNotesOutput>> {
+  return executeFlow(generateStudyNotes, data, 'Failed to generate study notes.');
 }
 
-export async function handleStudentPath(data: PersonalizedLearningPathInput) {
-  return handleAction(
-    createPersonalizedLearningPath,
-    data,
-    'Failed to create learning path.'
-  );
+export async function handleStudentPath(data: PersonalizedLearningPathInput): Promise<ServerActionResponse<PersonalizedLearningPathOutput>> {
+  return executeFlow(createPersonalizedLearningPath, data, 'Failed to create learning path.');
 }
 
-export async function handleCodeGeneration(data: GenerateCodeInput) {
-  return handleAction(
-    generateCode,
-    data,
-    'Failed to generate code.'
-  );
+export async function handleCodeGeneration(data: GenerateCodeInput): Promise<ServerActionResponse<GenerateCodeOutput>> {
+  return executeFlow(generateCode, data, 'Failed to generate code.');
 }
 
-export async function handleGeneralQA(data: GeneralQAInput) {
-  return handleAction(
-    generalQA,
-    data,
-    'Failed to answer the question.'
-  );
+export async function handleGeneralQA(data: GeneralQAInput): Promise<ServerActionResponse<GeneralQAOutput>> {
+  return executeFlow(generalQA, data, 'Failed to answer the question.');
 }
 
-export async function handleEngineeringProjectIdeas(data: GenerateEngineeringProjectIdeasInput) {
-  return handleAction(
-    generateEngineeringProjectIdeas,
-    data,
-    'Failed to generate project ideas.'
-  );
+export async function handleEngineeringProjectIdeas(data: GenerateEngineeringProjectIdeasInput): Promise<ServerActionResponse<GenerateEngineeringProjectIdeasOutput>> {
+  return executeFlow(generateEngineeringProjectIdeas, data, 'Failed to generate project ideas.');
 }
 
-export async function handlePresentationOutline(data: GeneratePresentationOutlineInput) {
-  return handleAction(
-    generatePresentationOutline,
-    data,
-    'Failed to generate presentation.'
-  );
+export async function handlePresentationOutline(data: GeneratePresentationOutlineInput): Promise<ServerActionResponse<GeneratePresentationOutlineOutput>> {
+  return executeFlow(generatePresentationOutline, data, 'Failed to generate presentation.');
 }
 
-export async function handleImageGeneration(data: GenerateImageInput) {
-  return handleAction(
-    generateImage,
-    data,
-    'Failed to generate image.'
-  );
+export async function handleImageGeneration(data: GenerateImageInput): Promise<ServerActionResponse<GenerateImageOutput>> {
+  return executeFlow(generateImage, data, 'Failed to generate image.');
 }
 
-export async function handleJobApplication(data: JobApplicationAssistantInput) {
-  return handleAction(
-    jobApplicationAssistant,
-    data,
-    'Failed to assist with job application.'
-  );
+export async function handleJobApplication(data: JobApplicationAssistantInput): Promise<ServerActionResponse<JobApplicationAssistantOutput>> {
+  return executeFlow(jobApplicationAssistant, data, 'Failed to assist with job application.');
 }
 
-export async function handleSymptomChecker(data: SymptomCheckerInput) {
-  return handleAction(
-    symptomChecker,
-    data,
-    'Failed to check symptoms.'
-  );
+export async function handleSymptomChecker(data: SymptomCheckerInput): Promise<ServerActionResponse<SymptomCheckerOutput>> {
+  return executeFlow(symptomChecker, data, 'Failed to check symptoms.');
 }
 
-export async function handleTranslateText(data: TranslateTextInput) {
-  return handleAction(
-    translateText,
-    data,
-    'Failed to translate text.'
-  );
+export async function handleTranslateText(data: TranslateTextInput): Promise<ServerActionResponse<TranslateTextOutput>> {
+  return executeFlow(translateText, data, 'Failed to translate text.');
 }
 
-export async function handleProjectReport(data: GenerateProjectReportInput) {
-  return handleAction(
-    generateProjectReport,
-    data,
-    'Failed to generate project report.'
-  );
+export async function handleProjectReport(data: GenerateProjectReportInput): Promise<ServerActionResponse<GenerateProjectReportOutput>> {
+  return executeFlow(generateProjectReport, data, 'Failed to generate project report.');
 }
 
-export async function handleCodeDocumentation(data: GenerateCodeDocumentationInput) {
-  return handleAction(
-    generateCodeDocumentation,
-    data,
-    'Failed to generate documentation.'
-  );
+export async function handleCodeDocumentation(data: GenerateCodeDocumentationInput): Promise<ServerActionResponse<GenerateCodeDocumentationOutput>> {
+  return executeFlow(generateCodeDocumentation, data, 'Failed to generate documentation.');
 }
