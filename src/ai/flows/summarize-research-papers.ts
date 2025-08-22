@@ -44,7 +44,7 @@ Compile a summary report that highlights the most important information from all
 Documents:
 {{#each papers}}
 Document {{@index}}:
-{{media url=this}}
+{{this}}
 {{/each}}`,
 });
 
