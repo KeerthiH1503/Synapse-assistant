@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: '10mb',
       // Allow more time for long-running actions like video generation.
-      executionTimeout: 120,
+      maxDuration: 120,
     }
   }
 };
