@@ -386,11 +386,11 @@ export async function handleProjectReport(data: GenerateProjectReportInput) {
     return { success: true, data: demoResult };
   }
   try {
-        const result = await generateProjectReport(data);
-        return { success: true, data: result };
+    const result = await generateProjectReport(data);
+    return { success: true, data: result };
   } catch (error) {
-        console.error(error);
-        return { success: false, error: 'Failed to generate project report.' };
+    console.error(error);
+    return { success: false, error: 'Failed to generate project report.' };
   }
 }
 
