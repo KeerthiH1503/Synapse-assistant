@@ -63,7 +63,7 @@ export default function HomePage() {
           <Card className="text-left">
             <CardHeader className="flex flex-row items-center gap-3 pb-2">
               <Stethoscope className="w-8 h-8 text-primary" />
-              <CardTitle className="text-xl">For Medical Pros</CardTitle>
+              <CardTitle>For Medical Pros</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground">
@@ -75,7 +75,7 @@ export default function HomePage() {
           <Card className="text-left">
             <CardHeader className="flex flex-row items-center gap-3 pb-2">
               <Briefcase className="w-8 h-8 text-primary" />
-              <CardTitle className="text-xl">For Business</CardTitle>
+              <CardTitle>For Business</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground">
@@ -87,7 +87,7 @@ export default function HomePage() {
           <Card className="text-left">
             <CardHeader className="flex flex-row items-center gap-3 pb-2">
               <GraduationCap className="w-8 h-8 text-primary" />
-              <CardTitle className="text-xl">For Students</CardTitle>
+              <CardTitle>For Students</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground">

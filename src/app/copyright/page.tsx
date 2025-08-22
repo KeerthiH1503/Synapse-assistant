@@ -25,7 +25,7 @@ export default function CopyrightPage() {
       <main className="flex-1 container mx-auto px-4 py-8">
         <Card className="max-w-4xl mx-auto">
           <CardHeader>
-            <CardTitle className="text-3xl">Copyright and Terms of Use</CardTitle>
+            <CardTitle>Copyright and Terms of Use</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-muted-foreground">
             <p>
