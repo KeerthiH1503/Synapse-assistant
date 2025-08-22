@@ -83,19 +83,11 @@ import {
 import { ai } from '@/ai/genkit';
 
 
-const DEMO_MODE = false;
-const demoDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
-
 async function handleAction<T_in, T_out>(
   fn: (data: T_in) => Promise<T_out>,
   data: T_in,
-  errorMessage: string,
-  demoData?: T_out
+  errorMessage: string
 ): Promise<{ success: boolean; data?: T_out; error?: string }> {
-  if (DEMO_MODE && demoData) {
-    await demoDelay(1000);
-    return { success: true, data: demoData };
-  }
   try {
     const result = await fn(data);
     return { success: true, data: result };
