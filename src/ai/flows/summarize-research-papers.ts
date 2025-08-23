@@ -33,6 +33,7 @@ export async function summarizeResearchPapers(
 
 const prompt = ai.definePrompt({
   name: 'summarizeResearchPapersPrompt',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: SummarizeResearchPapersInputSchema},
   output: {schema: SummarizeResearchPapersOutputSchema},
   prompt: `You are an expert researcher capable of distilling complex documents into concise summaries.
@@ -44,7 +45,7 @@ Compile a summary report that highlights the most important information from all
 Documents:
 {{#each papers}}
 Document {{@index}}:
-{{this}}
+{{media url=this}}
 {{/each}}`,
 });
 

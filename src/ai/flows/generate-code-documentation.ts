@@ -28,6 +28,7 @@ export async function generateCodeDocumentation(input: GenerateCodeDocumentation
 
 const prompt = ai.definePrompt({
   name: 'generateCodeDocumentationPrompt',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: GenerateCodeDocumentationInputSchema},
   output: {schema: GenerateCodeDocumentationOutputSchema},
   prompt: `You are an expert technical writer specializing in creating clear, concise, and comprehensive software documentation.

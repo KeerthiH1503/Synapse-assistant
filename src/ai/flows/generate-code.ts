@@ -28,6 +28,7 @@ export async function generateCode(input: GenerateCodeInput): Promise<GenerateCo
 
 const prompt = ai.definePrompt({
   name: 'generateCodePrompt',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: GenerateCodeInputSchema},
   output: {schema: GenerateCodeOutputSchema},
   prompt: `You are an expert code generation assistant. You can generate code in any programming language based on the user's prompt.

@@ -61,6 +61,7 @@ export async function generateStudyNotes(input: GenerateStudyNotesInput): Promis
  */
 const generateStudyNotesPrompt = ai.definePrompt({
   name: 'generateStudyNotesPrompt',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: GenerateStudyNotesInputSchema},
   output: {schema: GenerateStudyNotesOutputSchema},
   prompt: `You are an expert study assistant. Generate concise study notes from the following lecture content, including key concepts, definitions, and examples.\n\nLecture Content: {{{lectureContent}}}`,

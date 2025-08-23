@@ -29,6 +29,7 @@ export async function jobApplicationAssistant(input: JobApplicationAssistantInpu
 
 const prompt = ai.definePrompt({
   name: 'jobApplicationAssistantPrompt',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: JobApplicationAssistantInputSchema},
   output: {schema: JobApplicationAssistantOutputSchema},
   prompt: `You are an expert career coach and professional writer. Your task is to assist a user with their job application based on the provided task.

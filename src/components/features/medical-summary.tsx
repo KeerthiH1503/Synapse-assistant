@@ -35,7 +35,7 @@ import { SummarizeResearchPapersOutput } from '@/ai/flows/summarize-research-pap
 import { useWorkflow } from '@/context/workflow-context';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ACCEPTED_FILE_TYPES = ['application/pdf', 'text/plain'];
+const ACCEPTED_FILE_TYPES = ['application/pdf', 'text/plain', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
 
 const formSchema = z.object({
   papers: z
@@ -147,7 +147,7 @@ export default function MedicalSummary() {
         <CardHeader>
           <CardTitle>Research Paper Summarizer</CardTitle>
           <CardDescription>
-            Upload one or more research papers (PDF, TXT) to get a summary.
+            Upload one or more research papers (PDF, TXT, DOCX) to get a summary.
           </CardDescription>
         </CardHeader>
         <Form {...form}>

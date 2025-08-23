@@ -37,6 +37,7 @@ export async function generatePresentationOutline(input: GeneratePresentationOut
 
 const prompt = ai.definePrompt({
   name: 'generatePresentationOutlinePrompt',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: GeneratePresentationOutlineInputSchema},
   output: {schema: GeneratePresentationOutlineOutputSchema},
   prompt: `You are an expert presentation creator known for crafting creative, engaging, and visually impressive presentations that captivate any audience.

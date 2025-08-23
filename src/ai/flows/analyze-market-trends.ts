@@ -51,6 +51,7 @@ export async function analyzeMarketTrends(
 
 const prompt = ai.definePrompt({
   name: 'analyzeMarketTrendsPrompt',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: AnalyzeMarketTrendsInputSchema},
   output: {schema: AnalyzeMarketTrendsOutputSchema},
   prompt: `You are an expert market analyst. Analyze the provided market data to identify trends, opportunities, and actionable insights.

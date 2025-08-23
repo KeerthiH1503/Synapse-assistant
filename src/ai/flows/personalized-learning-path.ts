@@ -48,6 +48,7 @@ export async function createPersonalizedLearningPath(
 
 const prompt = ai.definePrompt({
   name: 'personalizedLearningPathPrompt',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: PersonalizedLearningPathInputSchema},
   output: {schema: PersonalizedLearningPathOutputSchema},
   prompt: `You are an expert learning path creator. You take into account a student's learning goals, current level, topics of interest, and preferred learning style to create a personalized learning path that adapts to their progress and keeps them engaged.

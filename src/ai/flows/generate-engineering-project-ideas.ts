@@ -43,6 +43,7 @@ export async function generateEngineeringProjectIdeas(input: GenerateEngineering
 
 const prompt = ai.definePrompt({
   name: 'generateEngineeringProjectIdeasPrompt',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: GenerateEngineeringProjectIdeasInputSchema},
   output: {schema: GenerateEngineeringProjectIdeasOutputSchema},
   prompt: `

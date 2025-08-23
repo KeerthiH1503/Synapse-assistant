@@ -31,6 +31,7 @@ export async function translateText(input: TranslateTextInput): Promise<Translat
 
 const prompt = ai.definePrompt({
   name: 'translateTextPrompt',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: TranslateTextInputSchema},
   output: {schema: TranslateTextOutputSchema},
   prompt: `You are an expert translator and linguist. Your task is to translate the given text accurately.
