@@ -28,6 +28,7 @@ export async function generalQA(input: GeneralQAInput): Promise<GeneralQAOutput>
 
 const prompt = ai.definePrompt({
   name: 'generalQAPrompt',
+  model: 'googleai/gemini-pro',
   input: {schema: GeneralQAInputSchema},
   output: {schema: GeneralQAOutputSchema},
   prompt: `You are a helpful AI assistant. Answer the following question.
