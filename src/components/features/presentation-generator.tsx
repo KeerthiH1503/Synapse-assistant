@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Presentation, FileDown, Lightbulb, Image as ImageIcon, Download, Video, AlertCircle } from 'lucide-react';
+import { Presentation, FileDown, Lightbulb, Image as ImageIcon, Download } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { Document, Packer, Paragraph, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
@@ -31,19 +31,16 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { handlePresentationOutline, handleImageGeneration, handleVideoGeneration } from '@/lib/actions';
+import { handlePresentationOutline, handleImageGeneration } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GeneratePresentationOutlineOutput } from '@/ai/flows/generate-presentation-outline';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Badge } from '../ui/badge';
 import { Switch } from '../ui/switch';
-import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 type SlideWithMedia = GeneratePresentationOutlineOutput['slides'][0] & {
   imageUrl?: string;
   imageLoading: boolean;
-  videoUrl?: string;
-  videoLoading: boolean;
 };
 
 type ResultWithMedia = GeneratePresentationOutlineOutput & {
@@ -106,36 +103,6 @@ export default function PresentationGenerator() {
               }
             });
         }
-        // Generate Video
-        if (!slide.videoUrl && !slide.videoLoading) {
-            setResult(prev => {
-              if (!prev) return null;
-              const newSlides = [...prev.slides];
-              newSlides[index].videoLoading = true;
-              return { ...prev, slides: newSlides };
-            });
-  
-            handleVideoGeneration({ prompt: slide.slideImagePrompt })
-              .then(videoResponse => {
-                if (videoResponse.success && videoResponse.data) {
-                  setResult(prev => {
-                    if (!prev) return null;
-                    const newSlides = [...prev.slides];
-                    newSlides[index].videoUrl = videoResponse.data.videoDataUri;
-                    newSlides[index].videoLoading = false;
-                    return { ...prev, slides: newSlides };
-                  });
-                } else {
-                   setResult(prev => {
-                    if (!prev) return null;
-                    const newSlides = [...prev.slides];
-                    newSlides[index].videoLoading = false;
-                    return { ...prev, slides: newSlides };
-                  });
-                  toast({ variant: "destructive", title: "Video Generation Failed", description: `Could not generate video for slide ${index + 1}. This may be due to billing or model availability issues.` });
-                }
-              });
-          }
       });
     }
   }, [result, toast]);
@@ -152,7 +119,6 @@ export default function PresentationGenerator() {
         slides: response.data.slides.map(slide => ({
           ...slide,
           imageLoading: false,
-          videoLoading: false,
         })),
       });
       form.reset();
@@ -253,7 +219,7 @@ export default function PresentationGenerator() {
         <CardHeader>
           <CardTitle>AI Presentation Generator</CardTitle>
           <CardDescription>
-            Generate a slide-by-slide outline or full content, complete with AI images and video clips.
+            Generate a slide-by-slide outline or full content, complete with AI-generated images.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -329,13 +295,6 @@ export default function PresentationGenerator() {
                   </FormItem>
                 )}
               />
-              <Alert variant="default" className="bg-blue-50 border-blue-200 dark:bg-blue-950 dark:border-blue-800">
-                <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <AlertTitle className="text-blue-800 dark:text-blue-300">Experimental Feature</AlertTitle>
-                <AlertDescription className="text-blue-700 dark:text-blue-400">
-                    Video generation can take up to a minute per slide and may require a billing-enabled Google Cloud project.
-                </AlertDescription>
-            </Alert>
             </CardContent>
             <CardFooter>
               <Button type="submit" disabled={loading}>
@@ -372,9 +331,8 @@ export default function PresentationGenerator() {
                         <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
                             {slide.content}
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                          <div>
-                            <h4 className="font-semibold text-sm mb-2 flex items-center gap-2"><ImageIcon className="h-4 w-4" /> Static Image</h4>
+                        <div className="mt-4">
+                            <h4 className="font-semibold text-sm mb-2 flex items-center gap-2"><ImageIcon className="h-4 w-4" /> Suggested Image</h4>
                             {slide.imageLoading ? (
                               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                 <Loader className="h-4 w-4" />
@@ -388,23 +346,6 @@ export default function PresentationGenerator() {
                                   <span>Image failed to load.</span>
                               </div>
                             )}
-                          </div>
-                           <div>
-                            <h4 className="font-semibold text-sm mb-2 flex items-center gap-2"><Video className="h-4 w-4" /> Video Clip</h4>
-                            {slide.videoLoading ? (
-                              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                <Loader className="h-4 w-4" />
-                                <span>Generating video... (can take a minute)</span>
-                              </div>
-                            ) : slide.videoUrl ? (
-                                <video controls src={slide.videoUrl} className="rounded-lg shadow-md max-w-xs h-auto" />
-                            ) : (
-                              <div className="flex items-center gap-2 text-sm text-destructive">
-                                  <Video className="h-4 w-4" />
-                                  <span>Video failed to load.</span>
-                              </div>
-                            )}
-                          </div>
                         </div>
                       </AccordionContent>
                     </AccordionItem>
