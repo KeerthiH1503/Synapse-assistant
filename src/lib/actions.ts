@@ -1,9 +1,6 @@
 
 'use server';
 
-import type { Operation, MediaPart } from 'genkit';
-import fetch from 'node-fetch';
-
 import {
   analyzeMarketTrends,
   AnalyzeMarketTrendsInput,
