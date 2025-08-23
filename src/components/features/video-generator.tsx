@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Video, Download, Sparkles } from 'lucide-react';
+import { Video, Download, Sparkles, AlertCircle } from 'lucide-react';
 import { saveAs } from 'file-saver';
 
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,7 @@ import { useToast } from '@/hooks/use-toast';
 import { handleVideoGeneration } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GenerateVideoOutput } from '@/ai/flows/generate-video';
+import { Alert, AlertTitle, AlertDescription } from '../ui/alert';
 
 const formSchema = z.object({
   prompt: z.string().min(10, 'Please provide a more detailed description for the video.'),
@@ -58,7 +59,7 @@ export default function VideoGenerator() {
       toast({
         variant: 'destructive',
         title: 'Error Generating Video',
-        description: response.error || 'An unexpected error occurred. This feature is experimental and may fail.',
+        description: response.error || 'This may be due to billing or model availability issues.',
       });
     }
 
@@ -81,7 +82,7 @@ export default function VideoGenerator() {
         </CardHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <CardContent>
+            <CardContent className="space-y-4">
               <FormField
                 control={form.control}
                 name="prompt"
@@ -99,6 +100,13 @@ export default function VideoGenerator() {
                   </FormItem>
                 )}
               />
+               <Alert variant="default" className="bg-blue-50 border-blue-200 dark:bg-blue-950 dark:border-blue-800">
+                <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                <AlertTitle className="text-blue-800 dark:text-blue-300">Experimental Feature</AlertTitle>
+                <AlertDescription className="text-blue-700 dark:text-blue-400">
+                    Video generation can take up to a minute and may require a billing-enabled Google Cloud project.
+                </AlertDescription>
+            </Alert>
             </CardContent>
             <CardFooter>
               <Button type="submit" disabled={loading}>

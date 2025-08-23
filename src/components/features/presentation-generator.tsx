@@ -1,10 +1,11 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Presentation, FileDown, Lightbulb, Image as ImageIcon, Download, Video } from 'lucide-react';
+import { Presentation, FileDown, Lightbulb, Image as ImageIcon, Download, Video, AlertCircle } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { Document, Packer, Paragraph, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
@@ -36,6 +37,7 @@ import { GeneratePresentationOutlineOutput } from '@/ai/flows/generate-presentat
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Badge } from '../ui/badge';
 import { Switch } from '../ui/switch';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 type SlideWithMedia = GeneratePresentationOutlineOutput['slides'][0] & {
   imageUrl?: string;
@@ -130,7 +132,7 @@ export default function PresentationGenerator() {
                     newSlides[index].videoLoading = false;
                     return { ...prev, slides: newSlides };
                   });
-                  toast({ variant: "destructive", title: "Video Generation Failed", description: `Could not generate video for slide ${index + 1}. ${videoResponse.error}` });
+                  toast({ variant: "destructive", title: "Video Generation Failed", description: `Could not generate video for slide ${index + 1}. This may be due to billing or model availability issues.` });
                 }
               });
           }
@@ -327,6 +329,13 @@ export default function PresentationGenerator() {
                   </FormItem>
                 )}
               />
+              <Alert variant="default" className="bg-blue-50 border-blue-200 dark:bg-blue-950 dark:border-blue-800">
+                <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                <AlertTitle className="text-blue-800 dark:text-blue-300">Experimental Feature</AlertTitle>
+                <AlertDescription className="text-blue-700 dark:text-blue-400">
+                    Video generation can take up to a minute per slide and may require a billing-enabled Google Cloud project.
+                </AlertDescription>
+            </Alert>
             </CardContent>
             <CardFooter>
               <Button type="submit" disabled={loading}>
