@@ -33,8 +33,22 @@ export type PersonalizedLearningPathInput = z.infer<
   typeof PersonalizedLearningPathInputSchema
 >;
 
+const ResourceSchema = z.object({
+  type: z.string().describe("The type of resource (e.g., 'book', 'website', 'tutorial')."),
+  title: z.string().describe('The title of the resource.'),
+  url: z.string().url().describe('The URL to the resource.'),
+  author: z.string().optional().describe('The author of the resource, if applicable.'),
+});
+
+const LearningStepSchema = z.object({
+  step: z.number().describe('The step number in the learning path.'),
+  title: z.string().describe('A concise title for this learning step.'),
+  description: z.string().describe('A detailed description of what to learn in this step.'),
+  resources: z.array(ResourceSchema).describe('A list of recommended resources for this step.'),
+});
+
 const PersonalizedLearningPathOutputSchema = z.object({
-  learningPath: z.string().describe('The personalized learning path for the student.'),
+  learningPath: z.array(LearningStepSchema).describe('The personalized learning path for the student, broken down into structured steps.'),
 });
 export type PersonalizedLearningPathOutput = z.infer<
   typeof PersonalizedLearningPathOutputSchema
@@ -60,7 +74,8 @@ Preferred Learning Style: {{{preferredLearningStyle}}}
 
 Create a personalized learning path for the student. The learning path should be detailed, and include specific resources (e.g., books, websites, videos, tutorials). It should be broken into multiple steps.
 
-Output the learning path in a structured format.`,
+Your output must follow the structured format defined in the output schema.
+`,
 });
 
 const personalizedLearningPathFlow = ai.defineFlow(

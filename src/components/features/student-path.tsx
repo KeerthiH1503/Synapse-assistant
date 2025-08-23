@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { GraduationCap, FileDown } from 'lucide-react';
+import { GraduationCap, FileDown, Book, Link as LinkIcon, MonitorPlay } from 'lucide-react';
 import jsPDF from 'jspdf';
-import { Document, Packer, Paragraph, HeadingLevel } from 'docx';
+import { Document, Packer, Paragraph, HeadingLevel, TextRun } from 'docx';
 import { saveAs } from 'file-saver';
+import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -39,6 +40,7 @@ import { useToast } from '@/hooks/use-toast';
 import { handleStudentPath } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { PersonalizedLearningPathOutput } from '@/ai/flows/personalized-learning-path';
+import { Badge } from '../ui/badge';
 
 const formSchema = z.object({
   learningGoals: z
@@ -74,7 +76,7 @@ export default function StudentPath() {
 
     const response = await handleStudentPath(values);
 
-    if (response.success) {
+    if (response.success && response.data) {
       setResult(response.data);
       form.reset();
     } else {
@@ -90,15 +92,65 @@ export default function StudentPath() {
   const exportToPdf = () => {
     if (!result) return;
     const doc = new jsPDF();
-    doc.setFontSize(18);
-    doc.text('Personalized Learning Path', 14, 22);
-    doc.setFontSize(11);
-    doc.text(result.learningPath, 14, 32, { maxWidth: 180 });
+    let yPos = 20;
+
+    const addText = (text: string, size: number, isBold = false) => {
+        if (yPos > 280) { // Add new page if content overflows
+            doc.addPage();
+            yPos = 20;
+        }
+        doc.setFont(undefined, isBold ? 'bold' : 'normal');
+        doc.setFontSize(size);
+        const splitText = doc.splitTextToSize(text, 180);
+        doc.text(splitText, 15, yPos);
+        yPos += (splitText.length * (size / 2.5)) + 4;
+    }
+    
+    addText('Personalized Learning Path', 18, true);
+
+    result.learningPath.forEach(step => {
+        addText(`Step ${step.step}: ${step.title}`, 14, true);
+        addText(step.description, 11);
+        addText('Resources:', 12, true);
+        step.resources.forEach(resource => {
+            let resourceText = `- [${resource.type}] ${resource.title}`;
+            if(resource.author) resourceText += ` by ${resource.author}`;
+            addText(resourceText, 10);
+            doc.setTextColor(0, 0, 255);
+            addText(resource.url, 10);
+            doc.setTextColor(0, 0, 0);
+        });
+        yPos += 5; // Extra space between steps
+    });
+
     doc.save('learning-path.pdf');
   };
 
   const exportToDocx = () => {
     if (!result) return;
+    
+    const sections = result.learningPath.flatMap(step => {
+        return [
+            new Paragraph({
+                text: `Step ${step.step}: ${step.title}`,
+                heading: HeadingLevel.HEADING_2,
+            }),
+            new Paragraph(step.description),
+            new Paragraph({ text: "Resources:", style: "IntenseQuote" }),
+            ...step.resources.map(resource => 
+                new Paragraph({
+                    children: [
+                        new TextRun({ text: `[${resource.type}] ${resource.title}`, bold: true }),
+                        new TextRun(resource.author ? ` by ${resource.author}` : ''),
+                        new TextRun({ text: ` - ${resource.url}`, style: 'Hyperlink' }),
+                    ],
+                    bullet: { level: 0 }
+                })
+            ),
+             new Paragraph(""), // Spacer
+        ];
+    });
+
     const doc = new Document({
       sections: [{
         children: [
@@ -106,7 +158,7 @@ export default function StudentPath() {
             text: "Personalized Learning Path",
             heading: HeadingLevel.HEADING_1,
           }),
-          new Paragraph(result.learningPath),
+          ...sections
         ],
       }],
     });
@@ -115,6 +167,15 @@ export default function StudentPath() {
       saveAs(blob, "learning-path.docx");
     });
   };
+
+  const getResourceIcon = (type: string) => {
+    switch (type.toLowerCase()) {
+      case 'book': return <Book className="h-4 w-4 text-muted-foreground" />;
+      case 'website': return <LinkIcon className="h-4 w-4 text-muted-foreground" />;
+      case 'tutorial': return <MonitorPlay className="h-4 w-4 text-muted-foreground" />;
+      default: return <LinkIcon className="h-4 w-4 text-muted-foreground" />;
+    }
+  }
 
 
   return (
@@ -240,16 +301,47 @@ export default function StudentPath() {
               </div>
             ) : (
               result && (
-                <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
-                  {result.learningPath}
+                <div className="space-y-8">
+                  {result.learningPath.map((step) => (
+                    <div key={step.step} className="flex gap-4">
+                        <div className="flex flex-col items-center">
+                            <div className="flex items-center justify-center bg-primary text-primary-foreground rounded-full h-8 w-8 text-lg font-bold">{step.step}</div>
+                            {step.step < result.learningPath.length && <div className="w-px h-full bg-border my-2"></div>}
+                        </div>
+                        <div className="flex-1">
+                            <h3 className="font-semibold text-lg">{step.title}</h3>
+                            <p className="text-muted-foreground mt-1 mb-4">{step.description}</p>
+                            <h4 className="font-semibold mb-2">Recommended Resources:</h4>
+                            <ul className="space-y-3">
+                                {step.resources.map((resource, index) => (
+                                    <li key={index} className="flex items-start gap-3">
+                                        <div>{getResourceIcon(resource.type)}</div>
+                                        <div className="flex-1">
+                                            <Link href={resource.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                                                <span className="font-medium">{resource.title}</span>
+                                                {resource.author && <span className="text-muted-foreground text-sm"> by {resource.author}</span>}
+                                            </Link>
+                                            <div className="flex items-center gap-2">
+                                                <Badge variant="outline" className="capitalize">{resource.type}</Badge>
+                                                <Link href={resource.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline truncate">
+                                                    {resource.url}
+                                                </Link>
+                                            </div>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                  ))}
                 </div>
               )
             )}
           </CardContent>
           {result && (
              <CardFooter className="flex justify-end gap-2">
-              <Button variant="outline" onClick={exportToPdf}><FileDown /> Export as PDF</Button>
               <Button variant="outline" onClick={exportToDocx}><FileDown /> Export as DOCX</Button>
+              <Button variant="outline" onClick={exportToPdf}><FileDown /> Export as PDF</Button>
             </CardFooter>
           )}
         </Card>
