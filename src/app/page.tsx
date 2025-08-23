@@ -25,7 +25,7 @@ export default function HomePage() {
       <header className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-2">
           <BrainCircuit className="w-8 h-8 text-primary" />
-          <h1 className="text-xl font-bold tracking-tight">OmniAI Assistant</h1>
+          <h1 className="text-xl font-bold tracking-tight">Synapse AI</h1>
         </div>
         <Button asChild>
           <Link href="/dashboard">
@@ -39,7 +39,7 @@ export default function HomePage() {
           <BrainCircuit className="w-20 h-20 text-primary" />
           <div>
             <h2 className="text-5xl font-bold tracking-tight lg:text-6xl font-headline">
-              Welcome to OmniAI Assistant
+              Welcome to Synapse AI
             </h2>
             <p className="text-2xl text-muted-foreground mt-2">
               Your Universal Knowledge & Workflow Engine.
@@ -47,7 +47,7 @@ export default function HomePage() {
           </div>
         </div>
         <p className="max-w-3xl mx-auto my-8 text-lg text-foreground/80">
-          OmniAI adapts to your profession, becoming your customized researcher,
+          Synapse AI adapts to your profession, becoming your customized researcher,
           planner, and content creator. Whether you're in medicine, business, or
           academia, we have tools to streamline your workflow and unlock new
           levels of productivity.
@@ -100,7 +100,7 @@ export default function HomePage() {
       </main>
 
       <footer className="container mx-auto px-4 py-4 text-center text-muted-foreground text-sm">
-        © {currentYear} OmniAI Assistant. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
+        © {currentYear} Synapse AI. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
       </footer>
     </div>
   );

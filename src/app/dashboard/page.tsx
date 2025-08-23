@@ -324,7 +324,7 @@ function AppContent() {
          <OmniHeader showHomeButton={activeTool !== 'dashboard'} />
          <main className="flex-1">{renderTool()}</main>
          <footer className="container mx-auto px-4 py-4 text-center text-muted-foreground text-sm">
-          © {currentYear} OmniAI Assistant. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
+          © {currentYear} Synapse AI. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
         </footer>
       </div>
     </div>
