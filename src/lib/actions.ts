@@ -76,6 +76,11 @@ import {
   GenerateCodeDocumentationInput,
   GenerateCodeDocumentationOutput,
 } from '@/ai/flows/generate-code-documentation';
+import {
+  generateVideo,
+  GenerateVideoInput,
+  GenerateVideoOutput,
+} from '@/ai/flows/generate-video';
 
 type ServerActionResponse<T> = {
   success: boolean;
@@ -136,6 +141,10 @@ export async function handlePresentationOutline(data: GeneratePresentationOutlin
 
 export async function handleImageGeneration(data: GenerateImageInput): Promise<ServerActionResponse<GenerateImageOutput>> {
   return executeFlow(generateImage, data, 'Failed to generate image.');
+}
+
+export async function handleVideoGeneration(data: GenerateVideoInput): Promise<ServerActionResponse<GenerateVideoOutput>> {
+  return executeFlow(generateVideo, data, 'Failed to generate video.');
 }
 
 export async function handleJobApplication(data: JobApplicationAssistantInput): Promise<ServerActionResponse<JobApplicationAssistantOutput>> {
