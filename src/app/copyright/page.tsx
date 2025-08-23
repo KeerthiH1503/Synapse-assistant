@@ -19,7 +19,7 @@ export default function CopyrightPage() {
        <header className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-2">
           <BrainCircuit className="w-8 h-8 text-primary" />
-          <h1 className="text-xl font-bold tracking-tight">Synapse Assistant</h1>
+          <h1 className="text-xl font-bold tracking-tight">OmniAI Assistant</h1>
         </div>
       </header>
       <main className="flex-1 container mx-auto px-4 py-8">
@@ -29,10 +29,10 @@ export default function CopyrightPage() {
           </CardHeader>
           <CardContent className="space-y-4 text-muted-foreground">
             <p>
-              This web application, including its "look and feel," the branding "Synapse Assistant," all text, graphics, logos, and the underlying source code and server-side logic (collectively, "the Application"), is the exclusive property of the Application's creator and is protected by international copyright laws.
+              This web application, including its "look and feel," the branding "OmniAI Assistant," all text, graphics, logos, and the underlying source code and server-side logic (collectively, "the Application"), is the exclusive property of the Application's creator and is protected by international copyright laws.
             </p>
             <p>
-              <strong>Copyright © {currentYear} Synapse Assistant. All Rights Reserved.</strong>
+              <strong>Copyright © {currentYear} OmniAI Assistant. All Rights Reserved.</strong>
             </p>
             <h3 className="font-semibold text-lg text-foreground pt-4">1. Ownership of Content</h3>
             <p>
@@ -59,7 +59,7 @@ export default function CopyrightPage() {
         </Card>
       </main>
       <footer className="container mx-auto px-4 py-4 text-center text-muted-foreground text-sm">
-        © {currentYear} Synapse Assistant. All Rights Reserved.
+        © {currentYear} OmniAI Assistant. All Rights Reserved.
       </footer>
     </div>
   );

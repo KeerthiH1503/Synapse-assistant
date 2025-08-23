@@ -320,11 +320,11 @@ function AppContent() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-       <div className="has-radial-background">
+       <div className="has-radial-background flex-1 flex flex-col">
          <OmniHeader showHomeButton={activeTool !== 'dashboard'} />
          <main className="flex-1">{renderTool()}</main>
          <footer className="container mx-auto px-4 py-4 text-center text-muted-foreground text-sm">
-          © {currentYear} Synapse Assistant. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
+          © {currentYear} OmniAI Assistant. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
         </footer>
       </div>
     </div>

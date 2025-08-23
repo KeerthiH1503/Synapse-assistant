@@ -22,7 +22,7 @@ export function OmniHeader({
         <Button variant="ghost" className="p-2 justify-start h-auto" onClick={() => setActiveTool('dashboard')}>
             <div className="flex items-center gap-2">
                 <BrainCircuit className="w-6 h-6 text-primary" />
-                <h1 className="text-md font-bold tracking-tight">Synapse Assistant</h1>
+                <h1 className="text-md font-bold tracking-tight">OmniAI Assistant</h1>
             </div>
         </Button>
       </div>
