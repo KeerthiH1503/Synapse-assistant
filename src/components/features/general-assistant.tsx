@@ -71,7 +71,7 @@ export default function GeneralAssistant() {
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
       form.setValue('question', transcript);
-      setIsListening(false); // Turn off listening after getting a result
+      // DO NOT SUBMIT FORM AUTOMATICALLY
     };
     
     recognition.onerror = (event: any) => {
@@ -96,7 +96,9 @@ export default function GeneralAssistant() {
         recognitionRef.current.stop();
       }
     };
-  }, [form, toast]);
+    // Run this effect only once on component mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
 
   const handleToggleListen = async () => {
@@ -112,6 +114,7 @@ export default function GeneralAssistant() {
     
     if (isListening) {
       recognition.stop();
+      setIsListening(false);
     } else {
         try {
             // Check for permissions first
@@ -140,7 +143,8 @@ export default function GeneralAssistant() {
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (loading) return; // Hard gate to prevent multiple submissions
+    // Hard gate to prevent multiple submissions
+    if (loading) return; 
     setLoading(true);
     setResult(null);
 
@@ -164,7 +168,6 @@ export default function GeneralAssistant() {
           description: "Failed to fetch. Please check your connection and try again.",
         });
     }
-
 
     setLoading(false);
   }
