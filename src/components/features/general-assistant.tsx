@@ -57,8 +57,8 @@ export default function GeneralAssistant() {
 
   // Setup speech recognition once on component mount
   useEffect(() => {
-    // Ensure this only runs in the browser
-    if (typeof window === 'undefined') return;
+    // This effect should only run once to set up the recognition object.
+    if (typeof window === 'undefined' || recognitionRef.current) return;
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -76,7 +76,6 @@ export default function GeneralAssistant() {
     const handleResult = (event: any) => {
       const transcript = event.results[0][0].transcript;
       form.setValue('question', transcript);
-      setIsListening(false); // Turn off listening state after getting a result
     };
 
     const handleError = (event: any) => {
@@ -87,7 +86,6 @@ export default function GeneralAssistant() {
           description: `An error occurred: ${event.error}. Please ensure microphone access is allowed.`,
         });
       }
-      setIsListening(false);
     };
     
     const handleEnd = () => {
@@ -105,9 +103,6 @@ export default function GeneralAssistant() {
       recognition.removeEventListener('result', handleResult);
       recognition.removeEventListener('error', handleError);
       recognition.removeEventListener('end', handleEnd);
-      if (recognitionRef.current) {
-        recognitionRef.current.abort();
-      }
     };
     // The empty dependency array ensures this effect runs only ONCE on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -126,7 +121,6 @@ export default function GeneralAssistant() {
 
     if (isListening) {
       recognition.stop();
-      setIsListening(false);
       return;
     }
 
@@ -256,5 +250,3 @@ export default function GeneralAssistant() {
     </div>
   );
 }
-
-    
