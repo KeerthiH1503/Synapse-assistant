@@ -68,8 +68,6 @@ export default function GeneralAssistant() {
       recognition.onresult = (event: any) => {
         const transcript = event.results[0][0].transcript;
         form.setValue('question', transcript);
-        // Automatically submit the form after getting the transcript
-        form.handleSubmit(onSubmit)();
       };
 
       recognition.onerror = (event: any) => {
