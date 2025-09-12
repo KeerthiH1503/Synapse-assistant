@@ -53,24 +53,18 @@ export default function GeneralAssistant() {
     resolver: zodResolver(formSchema),
     defaultValues: { question: '' },
   });
-  
-  const stopListening = useCallback(() => {
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-    }
-  }, []);
 
   useEffect(() => {
-     if (typeof window === 'undefined') return;
-     
-     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-     
-     if (!SpeechRecognition) {
-        console.warn("Speech recognition not supported in this browser.");
-        return;
-     }
-     
-     if (recognitionRef.current === null) {
+    if (typeof window === 'undefined') return;
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      console.warn("Speech recognition not supported in this browser.");
+      return;
+    }
+
+    // Only create one instance of the recognition object.
+    if (!recognitionRef.current) {
         const recognition = new SpeechRecognition();
         recognition.continuous = false;
         recognition.interimResults = false;
@@ -94,17 +88,18 @@ export default function GeneralAssistant() {
         recognition.onend = () => {
           setIsListening(false);
         };
-
+        
         recognitionRef.current = recognition;
-     }
+    }
 
-     const recognitionInstance = recognitionRef.current;
-     // Cleanup function to abort on unmount
-     return () => {
-        if(recognitionInstance) {
-            recognitionInstance.abort();
-        }
-     };
+    const recognitionInstance = recognitionRef.current;
+    
+    // Cleanup function to ensure the instance is stopped on unmount.
+    return () => {
+      if (recognitionInstance) {
+        recognitionInstance.stop();
+      }
+    };
   }, [form, toast]);
 
 
@@ -117,29 +112,26 @@ export default function GeneralAssistant() {
         });
         return;
     }
+    
     if (isListening) {
-      stopListening();
+      recognitionRef.current.stop();
+      setIsListening(false);
     } else {
         try {
-            // Check for microphone permission
             await navigator.mediaDevices.getUserMedia({ audio: true });
             setIsListening(true);
             recognitionRef.current.start();
         } catch (err: any) {
             console.error("Microphone access denied:", err);
+            let description = "Could not start voice recognition.";
             if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-                 toast({
-                    variant: "destructive",
-                    title: "Microphone Access Denied",
-                    description: "Please enable microphone permissions in your browser settings.",
-                });
-            } else {
-                 toast({
-                    variant: "destructive",
-                    title: "Microphone Error",
-                    description: "Could not start voice recognition.",
-                });
+                 description = "Please enable microphone permissions in your browser settings to use this feature.";
             }
+            toast({
+                variant: "destructive",
+                title: "Microphone Access Denied",
+                description: description,
+            });
             setIsListening(false);
         }
     }
