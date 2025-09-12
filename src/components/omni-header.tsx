@@ -8,10 +8,8 @@ import { ThemeToggle } from './theme-toggle';
 import { useWorkflow } from '@/context/workflow-context';
 
 export function OmniHeader({ 
-  showHomeButton = false,
   children
 }: { 
-  showHomeButton?: boolean,
   children?: React.ReactNode 
 }) {
   const { setActiveTool } = useWorkflow();
@@ -37,3 +35,5 @@ export function OmniHeader({
     </header>
   );
 }
+
+    
