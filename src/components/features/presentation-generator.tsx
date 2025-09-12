@@ -72,40 +72,43 @@ export default function PresentationGenerator() {
   const watchGenerateSlides = form.watch('generateSlides');
 
   useEffect(() => {
+    // A flag to ensure we only start the image generation loop once.
+    let imagesStarted = false;
+
     const generateImagesSequentially = async () => {
-      if (!result) return;
+      if (!result || imagesStarted || result.slides.some(s => s.imageUrl || s.imageLoading)) {
+        return;
+      }
+      imagesStarted = true;
 
       for (let i = 0; i < result.slides.length; i++) {
-        const slide = result.slides[i];
-        if (!slide.imageUrl && !slide.imageLoading) {
-          // Set loading state for the current slide
-          setResult(prev => {
-            if (!prev) return null;
-            const newSlides = [...prev.slides];
-            newSlides[i].imageLoading = true;
-            return { ...prev, slides: newSlides };
-          });
+        // Set loading state for the current slide
+        setResult(prev => {
+          if (!prev) return null;
+          const newSlides = [...prev.slides];
+          newSlides[i].imageLoading = true;
+          return { ...prev, slides: newSlides };
+        });
 
-          // Await image generation for the current slide
-          const imageResponse = await handleImageGeneration({ prompt: slide.slideImagePrompt });
-          
-          // Update state with the result for the current slide
-          setResult(prev => {
-            if (!prev) return null;
-            const newSlides = [...prev.slides];
-            if (imageResponse.success && imageResponse.data) {
-              newSlides[i].imageUrl = imageResponse.data.imageDataUri;
-            }
-            newSlides[i].imageLoading = false;
-            return { ...prev, slides: newSlides };
-          });
-        }
+        // Await image generation for the current slide
+        const imageResponse = await handleImageGeneration({ prompt: result.slides[i].slideImagePrompt });
+        
+        // Update state with the result for the current slide
+        setResult(prev => {
+          if (!prev) return null;
+          const newSlides = [...prev.slides];
+          if (imageResponse.success && imageResponse.data) {
+            newSlides[i].imageUrl = imageResponse.data.imageDataUri;
+          }
+          newSlides[i].imageLoading = false;
+          return { ...prev, slides: newSlides };
+        });
       }
     };
     
     generateImagesSequentially();
 
-  }, [result?.slides.length]);
+  }, [result]);
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
