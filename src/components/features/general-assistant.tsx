@@ -58,38 +58,57 @@ export default function GeneralAssistant() {
   // Initialize SpeechRecognition
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      recognitionRef.current = new SpeechRecognition();
-      const recognition = recognitionRef.current;
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.lang = 'en-US';
-
-      recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        form.setValue('question', transcript);
-      };
-
-      recognition.onerror = (event: any) => {
-        if (event.error !== 'no-speech' && event.error !== 'aborted') {
-          toast({
-            variant: 'destructive',
-            title: 'Voice Error',
-            description: `An error occurred: ${event.error}. Please ensure microphone access is allowed.`,
-          });
-        }
-        setIsListening(false);
-      };
-      
-      recognition.onend = () => {
-        setIsListening(false);
-      };
+    if (!SpeechRecognition) {
+      console.warn("Speech recognition not supported");
+      return;
     }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+    
+    recognitionRef.current = recognition;
+
+    const handleResult = (event: any) => {
+      const transcript = event.results[0][0].transcript;
+      form.setValue('question', transcript);
+    };
+
+    const handleError = (event: any) => {
+      if (event.error !== 'no-speech' && event.error !== 'aborted') {
+        toast({
+          variant: 'destructive',
+          title: 'Voice Error',
+          description: `An error occurred: ${event.error}. Please ensure microphone access is allowed.`,
+        });
+      }
+      setIsListening(false);
+    };
+    
+    const handleEnd = () => {
+      setIsListening(false);
+    };
+
+    recognition.addEventListener('result', handleResult);
+    recognition.addEventListener('error', handleError);
+    recognition.addEventListener('end', handleEnd);
+
+    // Cleanup function
+    return () => {
+        recognition.removeEventListener('result', handleResult);
+        recognition.removeEventListener('error', handleError);
+        recognition.removeEventListener('end', handleEnd);
+        if (recognitionRef.current) {
+          recognitionRef.current.abort();
+        }
+    };
   }, [form, toast]);
 
 
   const handleToggleListen = async () => {
-    if (!recognitionRef.current) {
+    const recognition = recognitionRef.current;
+    if (!recognition) {
         toast({
             variant: 'destructive',
             title: 'Not Supported',
@@ -99,7 +118,7 @@ export default function GeneralAssistant() {
     }
 
     if (isListening) {
-      recognitionRef.current.stop();
+      recognition.stop();
       return;
     }
 
@@ -108,7 +127,7 @@ export default function GeneralAssistant() {
       try {
         await navigator.mediaDevices.getUserMedia({ audio: true });
         setHasMicPermission(true);
-        recognitionRef.current.start();
+        recognition.start();
         setIsListening(true);
       } catch (error) {
         setHasMicPermission(false);
@@ -120,7 +139,7 @@ export default function GeneralAssistant() {
         });
       }
     } else if (hasMicPermission) {
-       recognitionRef.current.start();
+       recognition.start();
        setIsListening(true);
     } else {
         // Permission was previously denied
