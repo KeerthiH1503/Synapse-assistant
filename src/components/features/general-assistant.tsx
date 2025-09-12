@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -56,6 +57,9 @@ export default function GeneralAssistant() {
 
   // Setup speech recognition once on component mount
   useEffect(() => {
+    // Ensure this only runs in the browser
+    if (typeof window === 'undefined') return;
+
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       console.warn("Speech recognition not supported in this browser.");
@@ -72,6 +76,7 @@ export default function GeneralAssistant() {
     const handleResult = (event: any) => {
       const transcript = event.results[0][0].transcript;
       form.setValue('question', transcript);
+      setIsListening(false); // Turn off listening state after getting a result
     };
 
     const handleError = (event: any) => {
@@ -82,10 +87,11 @@ export default function GeneralAssistant() {
           description: `An error occurred: ${event.error}. Please ensure microphone access is allowed.`,
         });
       }
-       setIsListening(false);
+      setIsListening(false);
     };
     
     const handleEnd = () => {
+      // This is called when recognition stops for any reason.
       setIsListening(false);
     };
 
@@ -94,7 +100,7 @@ export default function GeneralAssistant() {
     recognition.addEventListener('error', handleError);
     recognition.addEventListener('end', handleEnd);
 
-    // Cleanup function to remove listeners on unmount
+    // Cleanup function to remove listeners and abort on unmount
     return () => {
       recognition.removeEventListener('result', handleResult);
       recognition.removeEventListener('error', handleError);
@@ -103,8 +109,8 @@ export default function GeneralAssistant() {
         recognitionRef.current.abort();
       }
     };
-  // The empty dependency array ensures this effect runs only once on mount.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // The empty dependency array ensures this effect runs only ONCE on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleToggleListen = async () => {
@@ -120,14 +126,16 @@ export default function GeneralAssistant() {
 
     if (isListening) {
       recognition.stop();
+      setIsListening(false);
       return;
     }
 
-    // Check for permission if it hasn't been determined yet
+    // Check for permission if it hasn't been determined yet or was denied
     if (hasMicPermission === null || hasMicPermission === false) {
       try {
         await navigator.mediaDevices.getUserMedia({ audio: true });
         setHasMicPermission(true);
+        // We have permission, now we can start
         recognition.start();
         setIsListening(true);
       } catch (error) {
@@ -140,7 +148,7 @@ export default function GeneralAssistant() {
         });
       }
     } else {
-       // Permission was previously granted
+       // Permission was previously granted, just start
        recognition.start();
        setIsListening(true);
     }
@@ -153,9 +161,9 @@ export default function GeneralAssistant() {
 
     const response = await handleGeneralQA(values);
 
-    if (response.success) {
+    if (response.success && response.data) {
       setResult(response.data);
-      form.reset();
+      form.reset({ question: '' }); // Clear the form after success
     } else {
       toast({
         variant: 'destructive',
@@ -248,3 +256,5 @@ export default function GeneralAssistant() {
     </div>
   );
 }
+
+    
