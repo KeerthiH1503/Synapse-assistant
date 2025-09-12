@@ -32,8 +32,6 @@ const prompt = ai.definePrompt({
   input: {schema: GeneralQAInputSchema},
   output: {schema: GeneralQAOutputSchema},
   tools: [getCurrentWeather],
-  system: `You are a helpful AI assistant. Answer the following question.
-  If the user's question asks about the weather, use the getCurrentWeather tool to get the current conditions.`,
   config: {
     safetySettings: [
       {
@@ -50,7 +48,11 @@ const prompt = ai.definePrompt({
       },
     ],
   },
-  prompt: `User Question: {{{question}}}`,
+  prompt: `You are a helpful AI assistant. Answer the user's question.
+
+If the user's question is about the weather for a specific location, you MUST use the "getCurrentWeather" tool to get the current conditions. Do not answer from your own knowledge.
+
+User Question: {{{question}}}`,
 });
 
 const generalQAFlow = ai.defineFlow(
