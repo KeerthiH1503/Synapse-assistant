@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -57,33 +58,45 @@ export default function GeneralAssistant() {
 
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current.continuous = false;
-      recognitionRef.current.interimResults = false;
-      recognitionRef.current.lang = 'en-US';
-
-      recognitionRef.current.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        form.setValue('question', transcript);
-        handleToggleListen(); // Stop listening after getting a result
-        // Automatically submit the form
-        form.handleSubmit(onSubmit)();
-      };
-
-      recognitionRef.current.onerror = (event: any) => {
-        toast({
-            variant: 'destructive',
-            title: 'Voice Error',
-            description: `Error occurred in recognition: ${event.error}`,
-        });
-        setIsListening(false);
-      };
-      
-      recognitionRef.current.onend = () => {
-        setIsListening(false);
-      }
+    if (!SpeechRecognition) {
+      toast({
+        variant: 'destructive',
+        title: 'Not Supported',
+        description: "Sorry, your browser doesn't support voice recognition.",
+      });
+      return;
     }
+
+    recognitionRef.current = new SpeechRecognition();
+    const recognition = recognitionRef.current;
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+
+    recognition.onresult = (event: any) => {
+      const transcript = event.results[0][0].transcript;
+      form.setValue('question', transcript);
+      // Automatically submit the form after getting the transcript
+      form.handleSubmit(onSubmit)();
+    };
+
+    recognition.onerror = (event: any) => {
+      if (event.error !== 'no-speech') {
+        toast({
+          variant: 'destructive',
+          title: 'Voice Error',
+          description: `Error occurred in recognition: ${event.error}`,
+        });
+      }
+    };
+    
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    return () => {
+      recognition.stop();
+    };
   }, [form, toast]);
 
 
@@ -98,7 +111,6 @@ export default function GeneralAssistant() {
     }
     if (isListening) {
       recognitionRef.current.stop();
-      setIsListening(false);
     } else {
       recognitionRef.current.start();
       setIsListening(true);
