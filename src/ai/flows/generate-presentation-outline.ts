@@ -40,6 +40,22 @@ const prompt = ai.definePrompt({
   model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: GeneratePresentationOutlineInputSchema},
   output: {schema: GeneratePresentationOutlineOutputSchema},
+  config: {
+    safetySettings: [
+      {
+        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+      {
+        category: 'HARM_CATEGORY_HATE_SPEECH',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+      {
+        category: 'HARM_CATEGORY_HARASSMENT',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+    ]
+  },
   prompt: `You are an expert presentation creator known for crafting creative, engaging, and visually impressive presentations that captivate any audience.
 
 A user needs help creating a presentation. Your task is to generate a stunning presentation that will impress everyone.
