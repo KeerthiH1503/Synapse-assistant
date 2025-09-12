@@ -29,8 +29,6 @@ import { useToast } from '@/hooks/use-toast';
 import { handleGeneralQA } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GeneralQAOutput } from '@/ai/flows/general-qa';
-import { Badge } from '../ui/badge';
-
 
 const formSchema = z.object({
   question: z.string().min(2, 'Please ask a more detailed question.'),
@@ -48,6 +46,7 @@ export default function GeneralAssistant() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GeneralQAOutput | null>(null);
   const [isListening, setIsListening] = useState(false);
+  const [hasMicPermission, setHasMicPermission] = useState<boolean | null>(null);
   const { toast } = useToast();
   const recognitionRef = useRef<any>(null);
 
@@ -56,51 +55,42 @@ export default function GeneralAssistant() {
     defaultValues: { question: '' },
   });
 
+  // Initialize SpeechRecognition
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      toast({
-        variant: 'destructive',
-        title: 'Not Supported',
-        description: "Sorry, your browser doesn't support voice recognition.",
-      });
-      return;
+    if (SpeechRecognition) {
+      recognitionRef.current = new SpeechRecognition();
+      const recognition = recognitionRef.current;
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        form.setValue('question', transcript);
+        // Automatically submit the form after getting the transcript
+        form.handleSubmit(onSubmit)();
+      };
+
+      recognition.onerror = (event: any) => {
+        if (event.error !== 'no-speech' && event.error !== 'aborted') {
+          toast({
+            variant: 'destructive',
+            title: 'Voice Error',
+            description: `An error occurred: ${event.error}. Please ensure microphone access is allowed.`,
+          });
+        }
+        setIsListening(false);
+      };
+      
+      recognition.onend = () => {
+        setIsListening(false);
+      };
     }
-
-    recognitionRef.current = new SpeechRecognition();
-    const recognition = recognitionRef.current;
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.lang = 'en-US';
-
-    recognition.onresult = (event: any) => {
-      const transcript = event.results[0][0].transcript;
-      form.setValue('question', transcript);
-      // Automatically submit the form after getting the transcript
-      form.handleSubmit(onSubmit)();
-    };
-
-    recognition.onerror = (event: any) => {
-      if (event.error !== 'no-speech') {
-        toast({
-          variant: 'destructive',
-          title: 'Voice Error',
-          description: `Error occurred in recognition: ${event.error}`,
-        });
-      }
-    };
-    
-    recognition.onend = () => {
-      setIsListening(false);
-    };
-
-    return () => {
-      recognition.stop();
-    };
   }, [form, toast]);
 
 
-  const handleToggleListen = () => {
+  const handleToggleListen = async () => {
     if (!recognitionRef.current) {
         toast({
             variant: 'destructive',
@@ -109,11 +99,38 @@ export default function GeneralAssistant() {
         });
         return;
     }
+
     if (isListening) {
       recognitionRef.current.stop();
+      return;
+    }
+
+    // Check for permission if it hasn't been determined yet
+    if (hasMicPermission === null) {
+      try {
+        await navigator.mediaDevices.getUserMedia({ audio: true });
+        setHasMicPermission(true);
+        recognitionRef.current.start();
+        setIsListening(true);
+      } catch (error) {
+        setHasMicPermission(false);
+        console.error('Microphone access denied:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Microphone Access Denied',
+          description: 'Please enable microphone permissions in your browser settings to use this feature.',
+        });
+      }
+    } else if (hasMicPermission) {
+       recognitionRef.current.start();
+       setIsListening(true);
     } else {
-      recognitionRef.current.start();
-      setIsListening(true);
+        // Permission was previously denied
+        toast({
+          variant: 'destructive',
+          title: 'Microphone Access Denied',
+          description: 'Please enable microphone permissions in your browser settings to use this feature.',
+        });
     }
   };
 
@@ -172,7 +189,7 @@ export default function GeneralAssistant() {
                 <Send className="mr-2" />
                 Ask Question
               </Button>
-               <Button type="button" variant="outline" onClick={handleToggleListen} disabled={!recognitionRef.current}>
+               <Button type="button" variant="outline" onClick={handleToggleListen} disabled={!recognitionRef.current || loading}>
                 {isListening ? (
                   <>
                     <MicOff className="mr-2 text-destructive" />
