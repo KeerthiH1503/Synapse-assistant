@@ -1,8 +1,7 @@
-
 'use server';
 
 /**
- * @fileOverview A Genkit flow for answering general questions.
+ * @fileOverview A Genkit flow for answering general questions, with tool support.
  *
  * - generalQA - A function that takes a question and returns an answer.
  * - GeneralQAInput - The input type for the generalQA function.
@@ -10,10 +9,11 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {getCurrentWeather} from '@/ai/tools/weather';
 import {z} from 'genkit';
 
 const GeneralQAInputSchema = z.object({
-  question: z.string().describe('The user\'s question.'),
+  question: z.string().describe("The user's question."),
 });
 export type GeneralQAInput = z.infer<typeof GeneralQAInputSchema>;
 
@@ -31,6 +31,9 @@ const prompt = ai.definePrompt({
   model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: GeneralQAInputSchema},
   output: {schema: GeneralQAOutputSchema},
+  tools: [getCurrentWeather],
+  system: `You are a helpful AI assistant. Answer the following question.
+  If the user's question asks about the weather, use the getCurrentWeather tool to get the current conditions.`,
   config: {
     safetySettings: [
       {
@@ -45,12 +48,9 @@ const prompt = ai.definePrompt({
         category: 'HARM_CATEGORY_HARASSMENT',
         threshold: 'BLOCK_ONLY_HIGH',
       },
-    ]
+    ],
   },
-  prompt: `You are a helpful AI assistant. Answer the following question.
-
-User Question: {{{question}}}
-`,
+  prompt: `User Question: {{{question}}}`,
 });
 
 const generalQAFlow = ai.defineFlow(
@@ -59,7 +59,7 @@ const generalQAFlow = ai.defineFlow(
     inputSchema: GeneralQAInputSchema,
     outputSchema: GeneralQAOutputSchema,
   },
-  async (input) => {
+  async input => {
     const {output} = await prompt(input);
     return output!;
   }

@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Bot, Send } from 'lucide-react';
+import { Bot, Send, Mic, MicOff } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -28,20 +28,82 @@ import { useToast } from '@/hooks/use-toast';
 import { handleGeneralQA } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GeneralQAOutput } from '@/ai/flows/general-qa';
+import { Badge } from '../ui/badge';
+
 
 const formSchema = z.object({
   question: z.string().min(2, 'Please ask a more detailed question.'),
 });
 
+// Extend window type for SpeechRecognition
+declare global {
+  interface Window {
+    SpeechRecognition: any;
+    webkitSpeechRecognition: any;
+  }
+}
+
 export default function GeneralAssistant() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GeneralQAOutput | null>(null);
+  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
+  const recognitionRef = useRef<any>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { question: '' },
   });
+
+  useEffect(() => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.interimResults = false;
+      recognitionRef.current.lang = 'en-US';
+
+      recognitionRef.current.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        form.setValue('question', transcript);
+        handleToggleListen(); // Stop listening after getting a result
+        // Automatically submit the form
+        form.handleSubmit(onSubmit)();
+      };
+
+      recognitionRef.current.onerror = (event: any) => {
+        toast({
+            variant: 'destructive',
+            title: 'Voice Error',
+            description: `Error occurred in recognition: ${event.error}`,
+        });
+        setIsListening(false);
+      };
+      
+      recognitionRef.current.onend = () => {
+        setIsListening(false);
+      }
+    }
+  }, [form, toast]);
+
+
+  const handleToggleListen = () => {
+    if (!recognitionRef.current) {
+        toast({
+            variant: 'destructive',
+            title: 'Not Supported',
+            description: "Sorry, your browser doesn't support voice recognition.",
+        });
+        return;
+    }
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      recognitionRef.current.start();
+      setIsListening(true);
+    }
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
@@ -69,7 +131,7 @@ export default function GeneralAssistant() {
         <CardHeader>
           <CardTitle>AI Assistant</CardTitle>
           <CardDescription>
-            Ask me anything! I'm here to help you with your general questions.
+            Ask me anything! I can answer questions, use tools to get live data, and more.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -83,7 +145,7 @@ export default function GeneralAssistant() {
                     <FormLabel>Your Question</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="e.g., What is the capital of France?"
+                        placeholder="e.g., What is the weather like in London?"
                         {...field}
                         rows={3}
                       />
@@ -93,10 +155,23 @@ export default function GeneralAssistant() {
                 )}
               />
             </CardContent>
-            <CardFooter>
+            <CardFooter className="flex justify-between">
               <Button type="submit" disabled={loading}>
                 <Send className="mr-2" />
                 Ask Question
+              </Button>
+               <Button type="button" variant="outline" onClick={handleToggleListen} disabled={!recognitionRef.current}>
+                {isListening ? (
+                  <>
+                    <MicOff className="mr-2 text-destructive" />
+                    Listening...
+                  </>
+                ) : (
+                  <>
+                    <Mic className="mr-2" />
+                    Ask with Voice
+                  </>
+                )}
               </Button>
             </CardFooter>
           </form>
