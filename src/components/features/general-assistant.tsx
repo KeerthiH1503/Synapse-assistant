@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -63,48 +63,45 @@ export default function GeneralAssistant() {
       return;
     }
 
-    // Only create one instance of the recognition object.
-    if (!recognitionRef.current) {
-        const recognition = new SpeechRecognition();
-        recognition.continuous = false;
-        recognition.interimResults = false;
-        recognition.lang = 'en-US';
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
 
-        recognition.onresult = (event: any) => {
-            const transcript = event.results[0][0].transcript;
-            form.setValue('question', transcript);
-        };
-        
-        recognition.onerror = (event: any) => {
-            if (event.error !== 'no-speech' && event.error !== 'aborted') {
-              toast({
-                  variant: 'destructive',
-                  title: 'Voice Error',
-                  description: `An error occurred: ${event.error}.`,
-              });
-            }
-        };
-        
-        recognition.onend = () => {
-          setIsListening(false);
-        };
-        
-        recognitionRef.current = recognition;
-    }
-
-    const recognitionInstance = recognitionRef.current;
+    recognition.onresult = (event: any) => {
+      const transcript = event.results[0][0].transcript;
+      form.setValue('question', transcript);
+      setIsListening(false); // Turn off listening after getting a result
+    };
     
-    // Cleanup function to ensure the instance is stopped on unmount.
+    recognition.onerror = (event: any) => {
+      if (event.error !== 'no-speech' && event.error !== 'aborted') {
+        toast({
+            variant: 'destructive',
+            title: 'Voice Error',
+            description: `An error occurred: ${event.error}. Please ensure microphone permissions are enabled.`,
+        });
+      }
+       setIsListening(false);
+    };
+    
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+    
+    recognitionRef.current = recognition;
+
     return () => {
-      if (recognitionInstance) {
-        recognitionInstance.stop();
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
       }
     };
   }, [form, toast]);
 
 
   const handleToggleListen = async () => {
-    if (!recognitionRef.current) {
+    const recognition = recognitionRef.current;
+    if (!recognition) {
         toast({
             variant: 'destructive',
             title: 'Not Supported',
@@ -114,23 +111,28 @@ export default function GeneralAssistant() {
     }
     
     if (isListening) {
-      recognitionRef.current.stop();
-      setIsListening(false);
+      recognition.stop();
     } else {
         try {
-            await navigator.mediaDevices.getUserMedia({ audio: true });
-            setIsListening(true);
-            recognitionRef.current.start();
-        } catch (err: any) {
-            console.error("Microphone access denied:", err);
-            let description = "Could not start voice recognition.";
-            if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-                 description = "Please enable microphone permissions in your browser settings to use this feature.";
+            // Check for permissions first
+            const permissionStatus = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+            if (permissionStatus.state === 'denied') {
+                 toast({
+                    variant: "destructive",
+                    title: "Microphone Access Denied",
+                    description: "Please enable microphone permissions in your browser settings to use this feature.",
+                });
+                return;
             }
+            
+            setIsListening(true);
+            recognition.start();
+        } catch (err: any) {
+            console.error("Microphone access check failed:", err);
             toast({
                 variant: "destructive",
-                title: "Microphone Access Denied",
-                description: description,
+                title: "Microphone Error",
+                description: "Could not start voice recognition. Please ensure your microphone is connected and permissions are granted.",
             });
             setIsListening(false);
         }
@@ -138,22 +140,31 @@ export default function GeneralAssistant() {
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (loading) return; // Prevent multiple submissions
+    if (loading) return; // Hard gate to prevent multiple submissions
     setLoading(true);
     setResult(null);
 
-    const response = await handleGeneralQA(values);
+    try {
+      const response = await handleGeneralQA(values);
 
-    if (response.success && response.data) {
-      setResult(response.data);
-      form.reset({ question: '' }); // Clear the form after success
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: response.error,
-      });
+      if (response.success && response.data) {
+        setResult(response.data);
+        form.reset({ question: '' }); // Clear the form after success
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: response.error,
+        });
+      }
+    } catch (e: any) {
+       toast({
+          variant: 'destructive',
+          title: 'A Network Error Occurred',
+          description: "Failed to fetch. Please check your connection and try again.",
+        });
     }
+
 
     setLoading(false);
   }
