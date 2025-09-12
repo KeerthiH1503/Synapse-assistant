@@ -57,37 +57,8 @@ export default function GeneralAssistant() {
   const stopListening = useCallback(() => {
     if (recognitionRef.current) {
       recognitionRef.current.stop();
-      setIsListening(false);
     }
   }, []);
-
-  const startListening = useCallback(() => {
-    if (recognitionRef.current) {
-       form.setValue('question', ''); // Clear previous question
-       setResult(null); // Clear previous result
-      try {
-        recognitionRef.current.start();
-        setIsListening(true);
-      } catch (error: any) {
-        if (error.name === 'not-allowed') {
-          toast({
-            variant: 'destructive',
-            title: 'Microphone Access Denied',
-            description: 'Please enable microphone permissions in your browser settings to use this feature.',
-          });
-        } else {
-            console.error('Speech recognition error:', error);
-            toast({
-                variant: 'destructive',
-                title: 'Voice Error',
-                description: 'Could not start voice recognition.',
-            });
-        }
-        setIsListening(false);
-      }
-    }
-  }, [form, toast]);
-
 
   useEffect(() => {
      if (typeof window === 'undefined') return;
@@ -98,43 +69,43 @@ export default function GeneralAssistant() {
         console.warn("Speech recognition not supported in this browser.");
         return;
      }
-
-     const recognition = new SpeechRecognition();
-     recognition.continuous = false;
-     recognition.interimResults = false;
-     recognition.lang = 'en-US';
-
-     recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        form.setValue('question', transcript);
-        stopListening(); // Stop listening after a result
-     };
      
-     recognition.onerror = (event: any) => {
-        if (event.error !== 'no-speech' && event.error !== 'aborted') {
-          toast({
-              variant: 'destructive',
-              title: 'Voice Error',
-              description: `An error occurred: ${event.error}.`,
-          });
-        }
-        stopListening();
-     };
-     
-     recognition.onend = () => {
-       setIsListening(false);
-     };
+     if (recognitionRef.current === null) {
+        const recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
 
-     recognitionRef.current = recognition;
+        recognition.onresult = (event: any) => {
+            const transcript = event.results[0][0].transcript;
+            form.setValue('question', transcript);
+        };
+        
+        recognition.onerror = (event: any) => {
+            if (event.error !== 'no-speech' && event.error !== 'aborted') {
+              toast({
+                  variant: 'destructive',
+                  title: 'Voice Error',
+                  description: `An error occurred: ${event.error}.`,
+              });
+            }
+        };
+        
+        recognition.onend = () => {
+          setIsListening(false);
+        };
 
+        recognitionRef.current = recognition;
+     }
+
+     const recognitionInstance = recognitionRef.current;
      // Cleanup function to abort on unmount
      return () => {
-        if(recognitionRef.current) {
-            recognitionRef.current.abort();
+        if(recognitionInstance) {
+            recognitionInstance.abort();
         }
      };
-     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, stopListening, toast]);
+  }, [form, toast]);
 
 
   const handleToggleListen = async () => {
@@ -151,17 +122,25 @@ export default function GeneralAssistant() {
     } else {
         try {
             // Check for microphone permission
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            // We have permission, we can close the stream immediately as we only needed to check.
-            stream.getTracks().forEach(track => track.stop());
-            startListening();
-        } catch (err) {
+            await navigator.mediaDevices.getUserMedia({ audio: true });
+            setIsListening(true);
+            recognitionRef.current.start();
+        } catch (err: any) {
             console.error("Microphone access denied:", err);
-            toast({
-                variant: "destructive",
-                title: "Microphone Access Denied",
-                description: "Please enable microphone permissions in your browser settings.",
-            });
+            if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                 toast({
+                    variant: "destructive",
+                    title: "Microphone Access Denied",
+                    description: "Please enable microphone permissions in your browser settings.",
+                });
+            } else {
+                 toast({
+                    variant: "destructive",
+                    title: "Microphone Error",
+                    description: "Could not start voice recognition.",
+                });
+            }
+            setIsListening(false);
         }
     }
   };
