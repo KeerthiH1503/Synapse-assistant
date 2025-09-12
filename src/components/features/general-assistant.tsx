@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -55,11 +54,12 @@ export default function GeneralAssistant() {
     defaultValues: { question: '' },
   });
 
-  // Initialize SpeechRecognition
+  // Setup speech recognition once on component mount
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      console.warn("Speech recognition not supported");
+      console.warn("Speech recognition not supported in this browser.");
+      setHasMicPermission(false);
       return;
     }
 
@@ -67,7 +67,6 @@ export default function GeneralAssistant() {
     recognition.continuous = false;
     recognition.interimResults = false;
     recognition.lang = 'en-US';
-    
     recognitionRef.current = recognition;
 
     const handleResult = (event: any) => {
@@ -83,28 +82,30 @@ export default function GeneralAssistant() {
           description: `An error occurred: ${event.error}. Please ensure microphone access is allowed.`,
         });
       }
-      setIsListening(false);
+       setIsListening(false);
     };
     
     const handleEnd = () => {
       setIsListening(false);
     };
 
+    // Attach event listeners
     recognition.addEventListener('result', handleResult);
     recognition.addEventListener('error', handleError);
     recognition.addEventListener('end', handleEnd);
 
-    // Cleanup function
+    // Cleanup function to remove listeners on unmount
     return () => {
-        recognition.removeEventListener('result', handleResult);
-        recognition.removeEventListener('error', handleError);
-        recognition.removeEventListener('end', handleEnd);
-        if (recognitionRef.current) {
-          recognitionRef.current.abort();
-        }
+      recognition.removeEventListener('result', handleResult);
+      recognition.removeEventListener('error', handleError);
+      recognition.removeEventListener('end', handleEnd);
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+      }
     };
-  }, [form, toast]);
-
+  // The empty dependency array ensures this effect runs only once on mount.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleToggleListen = async () => {
     const recognition = recognitionRef.current;
@@ -123,7 +124,7 @@ export default function GeneralAssistant() {
     }
 
     // Check for permission if it hasn't been determined yet
-    if (hasMicPermission === null) {
+    if (hasMicPermission === null || hasMicPermission === false) {
       try {
         await navigator.mediaDevices.getUserMedia({ audio: true });
         setHasMicPermission(true);
@@ -138,20 +139,15 @@ export default function GeneralAssistant() {
           description: 'Please enable microphone permissions in your browser settings to use this feature.',
         });
       }
-    } else if (hasMicPermission) {
+    } else {
+       // Permission was previously granted
        recognition.start();
        setIsListening(true);
-    } else {
-        // Permission was previously denied
-        toast({
-          variant: 'destructive',
-          title: 'Microphone Access Denied',
-          description: 'Please enable microphone permissions in your browser settings to use this feature.',
-        });
     }
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (loading) return; // Prevent multiple submissions
     setLoading(true);
     setResult(null);
 
@@ -206,7 +202,7 @@ export default function GeneralAssistant() {
                 <Send className="mr-2" />
                 Ask Question
               </Button>
-               <Button type="button" variant="outline" onClick={handleToggleListen} disabled={!recognitionRef.current || loading}>
+               <Button type="button" variant="outline" onClick={handleToggleListen} disabled={loading}>
                 {isListening ? (
                   <>
                     <MicOff className="mr-2 text-destructive" />
