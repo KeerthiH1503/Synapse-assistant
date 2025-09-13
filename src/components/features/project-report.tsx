@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -36,7 +37,6 @@ import { GenerateProjectReportOutput } from '@/ai/flows/generate-project-report'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Badge } from '../ui/badge';
 import { useWorkflow } from '@/context/workflow-context';
-import VoiceInputButton from '../ui/voice-input-button';
 
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -71,7 +71,6 @@ export default function ProjectReport() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GenerateProjectReportOutput | null>(null);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
   const { stagedData, consumeStagedData } = useWorkflow();
 
@@ -181,10 +180,6 @@ export default function ProjectReport() {
     doc.save(`${result.reportTitle}.pdf`);
   };
 
-  const handleTranscript = (transcript: string) => {
-    form.setValue('projectDetails', form.getValues('projectDetails') + transcript);
-  };
-  
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       form.handleSubmit(onSubmit)();
@@ -242,7 +237,6 @@ export default function ProjectReport() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Project Details / Abstract</FormLabel>
-                    <div className="flex gap-2">
                         <FormControl>
                         <Textarea
                             placeholder="Provide a detailed summary of your project's objectives, methods, key findings, and conclusions..."
@@ -251,12 +245,6 @@ export default function ProjectReport() {
                             onKeyDown={handleKeyDown}
                         />
                         </FormControl>
-                        <VoiceInputButton
-                            onTranscript={handleTranscript}
-                            isListening={isListening}
-                            setIsListening={setIsListening}
-                        />
-                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

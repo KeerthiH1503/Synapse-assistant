@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -38,7 +39,6 @@ import { Loader } from '../ui/loader';
 import { SymptomCheckerOutput } from '@/ai/flows/symptom-checker';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Badge } from '../ui/badge';
-import VoiceInputButton from '../ui/voice-input-button';
 
 const formSchema = z.object({
   symptoms: z.string().min(10, 'Please describe your symptoms in more detail.'),
@@ -49,7 +49,6 @@ const formSchema = z.object({
 export default function SymptomChecker() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<SymptomCheckerOutput | null>(null);
-  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -88,10 +87,6 @@ export default function SymptomChecker() {
     }
   }
 
-  const handleTranscript = (transcript: string) => {
-    form.setValue('symptoms', form.getValues('symptoms') + transcript);
-  };
-  
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       form.handleSubmit(onSubmit)();
@@ -116,7 +111,6 @@ export default function SymptomChecker() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Describe your symptoms</FormLabel>
-                    <div className="flex gap-2">
                         <FormControl>
                         <Textarea
                             placeholder="e.g., I have a sharp headache, fever, and a sore throat."
@@ -125,12 +119,6 @@ export default function SymptomChecker() {
                             onKeyDown={handleKeyDown}
                         />
                         </FormControl>
-                        <VoiceInputButton
-                            onTranscript={handleTranscript}
-                            isListening={isListening}
-                            setIsListening={setIsListening}
-                        />
-                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

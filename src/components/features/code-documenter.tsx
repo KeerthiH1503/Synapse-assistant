@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -29,7 +30,6 @@ import { handleCodeDocumentation } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GenerateCodeDocumentationOutput } from '@/ai/flows/generate-code-documentation';
 import { Input } from '../ui/input';
-import VoiceInputButton from '../ui/voice-input-button';
 
 const formSchema = z.object({
   code: z.string().min(20, 'Please provide a more substantial code snippet.'),
@@ -40,7 +40,6 @@ export default function CodeDocumenter() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GenerateCodeDocumentationOutput | null>(null);
   const [copied, setCopied] = useState(false);
-  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -75,10 +74,6 @@ export default function CodeDocumenter() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleTranscript = (transcript: string) => {
-    form.setValue('code', form.getValues('code') + transcript);
-  };
-  
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       form.handleSubmit(onSubmit)();
@@ -103,7 +98,6 @@ export default function CodeDocumenter() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Code Snippet</FormLabel>
-                    <div className="flex gap-2">
                       <FormControl>
                         <Textarea
                           placeholder="Paste your code here..."
@@ -113,12 +107,6 @@ export default function CodeDocumenter() {
                           onKeyDown={handleKeyDown}
                         />
                       </FormControl>
-                      <VoiceInputButton
-                        onTranscript={handleTranscript}
-                        isListening={isListening}
-                        setIsListening={setIsListening}
-                      />
-                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

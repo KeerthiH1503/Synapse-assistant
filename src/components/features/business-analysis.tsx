@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -32,7 +33,6 @@ import { useToast } from '@/hooks/use-toast';
 import { handleBusinessAnalysis } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { AnalyzeMarketTrendsOutput } from '@/ai/flows/analyze-market-trends';
-import VoiceInputButton from '../ui/voice-input-button';
 
 const formSchema = z.object({
   marketData: z.string().min(10, 'Please provide more detailed market data.'),
@@ -42,7 +42,6 @@ const formSchema = z.object({
 export default function BusinessAnalysis() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AnalyzeMarketTrendsOutput | null>(null);
-  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -134,10 +133,6 @@ export default function BusinessAnalysis() {
     });
   };
 
-  const handleTranscript = (transcript: string) => {
-    form.setValue('marketData', form.getValues('marketData') + transcript);
-  };
-  
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       form.handleSubmit(onSubmit)();
@@ -163,7 +158,6 @@ export default function BusinessAnalysis() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Market Data</FormLabel>
-                    <div className="flex gap-2">
                       <FormControl>
                         <Textarea
                           placeholder="Paste your market data here (e.g., CSV, JSON, or a summary)."
@@ -172,12 +166,6 @@ export default function BusinessAnalysis() {
                           onKeyDown={handleKeyDown}
                         />
                       </FormControl>
-                      <VoiceInputButton
-                        onTranscript={handleTranscript}
-                        isListening={isListening}
-                        setIsListening={setIsListening}
-                      />
-                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

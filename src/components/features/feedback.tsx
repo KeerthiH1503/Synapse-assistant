@@ -16,12 +16,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '../ui/label';
 import { useState } from 'react';
-import VoiceInputButton from '../ui/voice-input-button';
 
 export default function Feedback() {
   const [state, handleSubmit] = useForm("mvoeynne");
   const [feedback, setFeedback] = useState('');
-  const [isListening, setIsListening] = useState(false);
 
   if (state.succeeded) {
     return (
@@ -37,10 +35,6 @@ export default function Feedback() {
         </div>
     );
   }
-  
-  const handleTranscript = (transcript: string) => {
-    setFeedback(prev => prev + transcript);
-  };
   
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
@@ -74,7 +68,6 @@ export default function Feedback() {
               </div>
               <div>
                 <Label htmlFor="feedback">Your Feedback</Label>
-                <div className="flex gap-2">
                     <Textarea 
                         id="feedback" 
                         name="feedback" 
@@ -84,12 +77,6 @@ export default function Feedback() {
                         onChange={(e) => setFeedback(e.target.value)}
                         onKeyDown={handleKeyDown}
                     />
-                    <VoiceInputButton 
-                        onTranscript={handleTranscript}
-                        isListening={isListening}
-                        setIsListening={setIsListening}
-                    />
-                </div>
                 <ValidationError prefix="Feedback" field="feedback" errors={state.errors} className="text-sm font-medium text-destructive" />
               </div>
             </CardContent>

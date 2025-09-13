@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -29,7 +30,6 @@ import { useToast } from '@/hooks/use-toast';
 import { handleImageGeneration } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GenerateImageOutput } from '@/ai/flows/generate-image';
-import VoiceInputButton from '../ui/voice-input-button';
 
 const formSchema = z.object({
   prompt: z.string().min(10, 'Please provide a more detailed description for the image.'),
@@ -38,7 +38,6 @@ const formSchema = z.object({
 export default function ImageGenerator() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GenerateImageOutput | null>(null);
-  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -71,10 +70,6 @@ export default function ImageGenerator() {
     saveAs(result.imageDataUri, 'generated-image.png');
   };
   
-  const handleTranscript = (transcript: string) => {
-    form.setValue('prompt', form.getValues('prompt') + transcript);
-  };
-  
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       form.handleSubmit(onSubmit)();
@@ -99,7 +94,6 @@ export default function ImageGenerator() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Image Description</FormLabel>
-                    <div className="flex gap-2">
                         <FormControl>
                         <Textarea
                             placeholder="e.g., A photorealistic image of an astronaut riding a horse on Mars"
@@ -108,12 +102,6 @@ export default function ImageGenerator() {
                             onKeyDown={handleKeyDown}
                         />
                         </FormControl>
-                        <VoiceInputButton
-                            onTranscript={handleTranscript}
-                            isListening={isListening}
-                            setIsListening={setIsListening}
-                        />
-                    </div>
                     <FormMessage />
                   </FormItem>
                 )}
