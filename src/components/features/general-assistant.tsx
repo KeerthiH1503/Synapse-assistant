@@ -48,6 +48,7 @@ export default function GeneralAssistant() {
   const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
   const recognitionRef = useRef<any>(null);
+  const isRequestPending = useRef(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -71,7 +72,6 @@ export default function GeneralAssistant() {
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
       form.setValue('question', transcript);
-      // DO NOT SUBMIT FORM AUTOMATICALLY
     };
     
     recognition.onerror = (event: any) => {
@@ -93,12 +93,10 @@ export default function GeneralAssistant() {
 
     return () => {
       if (recognitionRef.current) {
-        recognitionRef.current.stop();
+        recognitionRef.current.abort();
       }
     };
-    // Run this effect only once on component mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [form, toast]);
 
 
   const handleToggleListen = async () => {
@@ -117,7 +115,6 @@ export default function GeneralAssistant() {
       setIsListening(false);
     } else {
         try {
-            // Check for permissions first
             const permissionStatus = await navigator.permissions.query({ name: 'microphone' as PermissionName });
             if (permissionStatus.state === 'denied') {
                  toast({
@@ -143,8 +140,9 @@ export default function GeneralAssistant() {
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    // Hard gate to prevent multiple submissions
-    if (loading) return; 
+    if (isRequestPending.current) return;
+    
+    isRequestPending.current = true;
     setLoading(true);
     setResult(null);
 
@@ -153,7 +151,7 @@ export default function GeneralAssistant() {
 
       if (response.success && response.data) {
         setResult(response.data);
-        form.reset({ question: '' }); // Clear the form after success
+        form.reset({ question: '' });
       } else {
         toast({
           variant: 'destructive',
@@ -167,9 +165,10 @@ export default function GeneralAssistant() {
           title: 'A Network Error Occurred',
           description: "Failed to fetch. Please check your connection and try again.",
         });
+    } finally {
+        setLoading(false);
+        isRequestPending.current = false;
     }
-
-    setLoading(false);
   }
 
   return (
