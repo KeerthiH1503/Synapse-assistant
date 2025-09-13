@@ -39,11 +39,20 @@ export default function GeneralAssistant() {
       if (response.success && response.data) {
         setResult(response.data);
       } else {
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: response.error || 'Failed to get an answer.',
-        });
+        // Provide a more specific error message for 503 errors.
+        if (response.error?.includes('503')) {
+             toast({
+                variant: 'destructive',
+                title: 'AI Model Overloaded',
+                description: 'The service is currently busy. Please wait a moment and try again.',
+             });
+        } else {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: response.error || 'Failed to get an answer.',
+            });
+        }
       }
     } catch (error) {
       toast({
@@ -88,7 +97,7 @@ export default function GeneralAssistant() {
         </form>
       </Card>
 
-      {result && (
+      {result && !loading && (
         <Card>
           <CardHeader>
             <CardTitle>
