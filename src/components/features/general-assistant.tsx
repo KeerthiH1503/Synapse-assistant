@@ -25,8 +25,8 @@ export default function GeneralAssistant() {
   const [result, setResult] = useState<GeneralQAOutput | null>(null);
   const { toast } = useToast();
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     if (loading || !question.trim()) {
       return;
     }
@@ -38,7 +38,6 @@ export default function GeneralAssistant() {
       const response = await handleGeneralQA({ question });
       if (response.success && response.data) {
         setResult(response.data);
-        setQuestion('');
       } else {
         toast({
           variant: 'destructive',
@@ -46,7 +45,7 @@ export default function GeneralAssistant() {
           description: response.error || 'Failed to get an answer.',
         });
       }
-    } catch (e: any) {
+    } catch (error) {
       toast({
         variant: 'destructive',
         title: 'A Network Error Occurred',
@@ -55,7 +54,7 @@ export default function GeneralAssistant() {
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
@@ -89,7 +88,7 @@ export default function GeneralAssistant() {
         </form>
       </Card>
 
-      {(loading || result) && (
+      {result && (
         <Card>
           <CardHeader>
             <CardTitle>
@@ -100,17 +99,9 @@ export default function GeneralAssistant() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {loading ? (
-              <div className="flex justify-center items-center h-40">
-                <Loader />
-              </div>
-            ) : (
-              result && (
-                <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
-                  {result.answer}
-                </div>
-              )
-            )}
+            <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+                {result.answer}
+            </div>
           </CardContent>
         </Card>
       )}
