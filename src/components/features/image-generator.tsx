@@ -74,6 +74,12 @@ export default function ImageGenerator() {
   const handleTranscript = (transcript: string) => {
     form.setValue('prompt', form.getValues('prompt') + transcript);
   };
+  
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      form.handleSubmit(onSubmit)();
+    }
+  };
 
   return (
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
@@ -99,6 +105,7 @@ export default function ImageGenerator() {
                             placeholder="e.g., A photorealistic image of an astronaut riding a horse on Mars"
                             {...field}
                             rows={5}
+                            onKeyDown={handleKeyDown}
                         />
                         </FormControl>
                         <VoiceInputButton

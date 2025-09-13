@@ -78,6 +78,12 @@ export default function CodeGenerator() {
     form.setValue('prompt', form.getValues('prompt') + transcript);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      form.handleSubmit(onSubmit)();
+    }
+  };
+
   return (
     <div className="space-y-6  p-4 sm:p-6 lg:p-8">
       <Card>
@@ -102,6 +108,7 @@ export default function CodeGenerator() {
                           placeholder="e.g., Create a python function to calculate fibonacci..."
                           {...field}
                           rows={5}
+                          onKeyDown={handleKeyDown}
                         />
                       </FormControl>
                       <VoiceInputButton

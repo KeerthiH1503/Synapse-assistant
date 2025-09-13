@@ -78,6 +78,12 @@ export default function CodeDocumenter() {
   const handleTranscript = (transcript: string) => {
     form.setValue('code', form.getValues('code') + transcript);
   };
+  
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      form.handleSubmit(onSubmit)();
+    }
+  };
 
   return (
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
@@ -104,6 +110,7 @@ export default function CodeDocumenter() {
                           {...field}
                           rows={10}
                           className="font-mono"
+                          onKeyDown={handleKeyDown}
                         />
                       </FormControl>
                       <VoiceInputButton

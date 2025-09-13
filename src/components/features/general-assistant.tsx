@@ -27,8 +27,8 @@ export default function GeneralAssistant() {
   const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent<HTMLFormElement>) => {
+    if (e) e.preventDefault();
     if (loading || !question.trim()) {
       return;
     }
@@ -70,6 +70,13 @@ export default function GeneralAssistant() {
   const handleTranscript = (transcript: string) => {
     setQuestion(prev => prev + transcript);
   };
+  
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      handleSubmit();
+    }
+  };
 
   return (
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
@@ -90,6 +97,7 @@ export default function GeneralAssistant() {
                         placeholder="e.g., What is the weather like in London?"
                         value={question}
                         onChange={(e) => setQuestion(e.target.value)}
+                        onKeyDown={handleKeyDown}
                         rows={3}
                         disabled={loading}
                     />

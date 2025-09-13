@@ -41,6 +41,12 @@ export default function Feedback() {
   const handleTranscript = (transcript: string) => {
     setFeedback(prev => prev + transcript);
   };
+  
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      handleSubmit(e);
+    }
+  };
 
 
   return (
@@ -76,6 +82,7 @@ export default function Feedback() {
                         rows={6}
                         value={feedback}
                         onChange={(e) => setFeedback(e.target.value)}
+                        onKeyDown={handleKeyDown}
                     />
                     <VoiceInputButton 
                         onTranscript={handleTranscript}

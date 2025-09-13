@@ -183,6 +183,12 @@ export default function StudentPath() {
     form.setValue('learningGoals', form.getValues('learningGoals') + transcript);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      form.handleSubmit(onSubmit)();
+    }
+  };
+
 
   return (
     <div className="space-y-6  p-4 sm:p-6 lg:p-8">
@@ -208,6 +214,7 @@ export default function StudentPath() {
                         <Textarea
                             placeholder="e.g., I want to become a full-stack web developer in 6 months."
                             {...field}
+                            onKeyDown={handleKeyDown}
                         />
                         </FormControl>
                         <VoiceInputButton

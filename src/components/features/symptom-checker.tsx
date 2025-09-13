@@ -91,6 +91,12 @@ export default function SymptomChecker() {
   const handleTranscript = (transcript: string) => {
     form.setValue('symptoms', form.getValues('symptoms') + transcript);
   };
+  
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      form.handleSubmit(onSubmit)();
+    }
+  };
 
   return (
     <div className="space-y-6  p-4 sm:p-6 lg:p-8">
@@ -116,6 +122,7 @@ export default function SymptomChecker() {
                             placeholder="e.g., I have a sharp headache, fever, and a sore throat."
                             {...field}
                             rows={5}
+                            onKeyDown={handleKeyDown}
                         />
                         </FormControl>
                         <VoiceInputButton

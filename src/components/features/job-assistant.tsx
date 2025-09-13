@@ -92,6 +92,12 @@ export default function JobAssistant() {
     form.setValue('jobDescription', form.getValues('jobDescription') + transcript);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      form.handleSubmit(onSubmit)();
+    }
+  };
+
   return (
     <div className="space-y-6  p-4 sm:p-6 lg:p-8">
       <Card>
@@ -150,6 +156,7 @@ export default function JobAssistant() {
                             placeholder="Paste your full resume here."
                             {...field}
                             rows={10}
+                            onKeyDown={handleKeyDown}
                         />
                         </FormControl>
                         <VoiceInputButton 
@@ -174,6 +181,7 @@ export default function JobAssistant() {
                             placeholder="Paste the full job description here."
                             {...field}
                             rows={10}
+                            onKeyDown={handleKeyDown}
                         />
                         </FormControl>
                         <VoiceInputButton 

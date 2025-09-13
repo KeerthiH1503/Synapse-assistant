@@ -27,7 +27,7 @@ export default function VoiceInputButton({ onTranscript, isListening, setIsListe
 
     const recognition = new SpeechRecognition();
     recognition.continuous = true;
-    recognition.interimResults = true;
+    recognition.interimResults = false; // Changed to false for faster final results
     recognition.lang = 'en-US';
 
     recognition.onresult = (event) => {
@@ -38,9 +38,16 @@ export default function VoiceInputButton({ onTranscript, isListening, setIsListe
         }
       }
       if (finalTranscript) {
-        onTranscript(finalTranscript);
+        onTranscript(finalTranscript.trim() + ' ');
       }
     };
+    
+    recognition.onend = () => {
+        if (isListening) {
+           // If it stops unexpectedly, stop listening state
+           setIsListening(false);
+        }
+    }
 
     recognition.onerror = (event) => {
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
@@ -50,14 +57,17 @@ export default function VoiceInputButton({ onTranscript, isListening, setIsListe
                 description: 'Please allow microphone access in your browser settings to use voice input.',
             });
         }
+        setIsListening(false);
     };
 
     recognitionRef.current = recognition;
 
     return () => {
-      recognition.stop();
+      if(recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
     };
-  }, [onTranscript, toast]);
+  }, [onTranscript, toast, setIsListening, isListening]);
 
   const toggleListening = () => {
     if (!recognitionRef.current) {
@@ -72,8 +82,13 @@ export default function VoiceInputButton({ onTranscript, isListening, setIsListe
       recognitionRef.current.stop();
       setIsListening(false);
     } else {
-      recognitionRef.current.start();
-      setIsListening(true);
+      try {
+        recognitionRef.current.start();
+        setIsListening(true);
+      } catch (error) {
+        // This can happen if start() is called while it's already starting
+        setIsListening(false);
+      }
     }
   };
 
