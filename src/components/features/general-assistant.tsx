@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -39,7 +39,6 @@ export default function GeneralAssistant() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GeneralQAOutput | null>(null);
   const { toast } = useToast();
-  const isRequestPending = useRef(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -48,9 +47,8 @@ export default function GeneralAssistant() {
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (isRequestPending.current) return;
+    if (loading) return; // Prevent submission while loading
     
-    isRequestPending.current = true;
     setLoading(true);
     setResult(null);
 
@@ -75,7 +73,6 @@ export default function GeneralAssistant() {
         });
     } finally {
         setLoading(false);
-        isRequestPending.current = false;
     }
   }
 
