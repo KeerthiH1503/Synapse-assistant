@@ -48,9 +48,14 @@ const prompt = ai.definePrompt({
       },
     ],
   },
-  prompt: `You are a helpful AI assistant. Answer the user's question.
+  prompt: `You are a helpful AI assistant. Your primary goal is to answer the user's question.
 
-If the user's question is about the weather for a specific location, you MUST use the "getCurrentWeather" tool to get the current conditions. Do not answer from your own knowledge.
+You have access to a special tool: 'getCurrentWeather'.
+
+- If the user's question is about the weather, you MUST use the "getCurrentWeather" tool to get the current conditions.
+- Do not answer weather questions from your own knowledge.
+- If the user provides a broad location like a country (e.g., "India"), use the tool to get the weather for a major, recognizable city in that country (e.g., "New Delhi").
+- If the user provides a city name (e.g., "Bengaluru"), use the tool for that city. Do not ask for more specific information. Just use the tool with the location provided.
 
 User Question: {{{question}}}`,
 });
