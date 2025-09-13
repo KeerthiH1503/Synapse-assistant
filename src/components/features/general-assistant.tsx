@@ -48,7 +48,6 @@ export default function GeneralAssistant() {
   const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
   const recognitionRef = useRef<any>(null);
-  const isRequestPending = useRef(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -56,14 +55,14 @@ export default function GeneralAssistant() {
   });
 
   useEffect(() => {
-    // This effect runs only once on component mount.
     if (typeof window === 'undefined' || !('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
       console.warn("Speech recognition not supported in this browser.");
       return;
     }
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const recognition = new SpeechRecognition();
+    recognitionRef.current = new SpeechRecognition();
+    const recognition = recognitionRef.current;
     recognition.continuous = false;
     recognition.interimResults = false;
     recognition.lang = 'en-US';
@@ -71,7 +70,6 @@ export default function GeneralAssistant() {
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
       form.setValue('question', transcript);
-      setIsListening(false); // Turn off listening state after getting a result
     };
     
     recognition.onerror = (event: any) => {
@@ -82,29 +80,19 @@ export default function GeneralAssistant() {
             description: `An error occurred: ${event.error}. Please ensure microphone permissions are enabled.`,
         });
       }
-      setIsListening(false);
     };
     
     recognition.onend = () => {
-      // Check if it ended because of a successful result or just timed out
-      if (isListening) {
-          setIsListening(false);
-      }
+      setIsListening(false);
     };
     
-    recognitionRef.current = recognition;
-
+    // Return a cleanup function
     return () => {
-      // Cleanup: stop recognition and remove listeners if component unmounts
       if (recognitionRef.current) {
         recognitionRef.current.abort();
-        recognitionRef.current.onresult = null;
-        recognitionRef.current.onerror = null;
-        recognitionRef.current.onend = null;
-        recognitionRef.current = null;
       }
     };
-  }, [form, toast, isListening]);
+  }, [form, toast]);
 
 
   const handleToggleListen = async () => {
@@ -120,9 +108,9 @@ export default function GeneralAssistant() {
     
     if (isListening) {
       recognition.stop();
-      setIsListening(false);
     } else {
         try {
+            // Check for microphone permission
             const permissionStatus = await navigator.permissions.query({ name: 'microphone' as PermissionName });
             if (permissionStatus.state === 'denied') {
                  toast({
@@ -132,15 +120,14 @@ export default function GeneralAssistant() {
                 });
                 return;
             }
-            
             setIsListening(true);
             recognition.start();
         } catch (err: any) {
             console.error("Microphone access check failed:", err);
-            toast({
+             toast({
                 variant: "destructive",
                 title: "Microphone Error",
-                description: "Could not start voice recognition. Please ensure your microphone is connected and permissions are granted.",
+                description: "Could not start voice recognition. Please check your microphone and permissions.",
             });
             setIsListening(false);
         }
@@ -148,9 +135,8 @@ export default function GeneralAssistant() {
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (isRequestPending.current) return;
+    if (loading) return;
     
-    isRequestPending.current = true;
     setLoading(true);
     setResult(null);
 
@@ -175,7 +161,6 @@ export default function GeneralAssistant() {
         });
     } finally {
         setLoading(false);
-        isRequestPending.current = false;
     }
   }
 
