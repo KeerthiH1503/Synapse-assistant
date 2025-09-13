@@ -15,7 +15,7 @@ import {z} from 'genkit';
 export const getCurrentWeather = ai.defineTool(
   {
     name: 'getCurrentWeather',
-    description: 'Returns the current weather for a given location.',
+    description: 'Returns the current weather for a given location. IMPORTANT: This tool uses mocked data for demonstration purposes and does not provide real-time weather.',
     inputSchema: z.object({
       location: z.string().describe('The city and state, e.g., San Francisco, CA'),
     }),
@@ -23,22 +23,19 @@ export const getCurrentWeather = ai.defineTool(
       temperature: z.number().describe('The current temperature in Celsius.'),
       condition: z.string().describe('A brief description of the weather conditions (e.g., Sunny, Cloudy, Rainy).'),
       windSpeed: z.number().describe('The current wind speed in kilometers per hour.'),
+      disclaimer: z.string().describe('A disclaimer that this is not real weather data.'),
     }),
   },
   async ({location}) => {
     console.log(`Fetching weather for: ${location}`);
 
-    // In a real application, you would call a weather API here.
-    // For this example, we'll return mocked data.
-    const temp = Math.floor(Math.random() * (35 - -5 + 1) + -5);
-    const conditions = ['Sunny', 'Cloudy', 'Rainy', 'Partly Cloudy', 'Windy'];
-    const condition = conditions[Math.floor(Math.random() * conditions.length)];
-    const wind = Math.floor(Math.random() * 30);
-
+    // This tool returns mocked data for demonstration purposes.
+    // In a real application, you would call a live weather API here.
     return {
-      temperature: temp,
-      condition: condition,
-      windSpeed: wind,
+      temperature: 22,
+      condition: 'Partly Cloudy',
+      windSpeed: 15,
+      disclaimer: `This is mocked data for ${location}. In a real application, this would be live weather information.`,
     };
   }
 );
