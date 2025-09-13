@@ -54,8 +54,8 @@ You have access to a special tool: 'getCurrentWeather'.
 
 - If the user's question is about the weather, you MUST use the "getCurrentWeather" tool to get the current conditions.
 - Do not answer weather questions from your own knowledge.
-- If the user provides a broad location like a country (e.g., "India"), use the tool to get the weather for a major, recognizable city in that country (e.g., "New Delhi").
-- If the user provides a city name (e.g., "Bengaluru"), use the tool for that city. Do not ask for more specific information. Just use the tool with the location provided.
+- If the user provides a broad location like a country (e.g., "India"), you MUST use the tool to get the weather for a major, recognizable city in that country (e.g., "New Delhi" for India). DO NOT ask for a more specific city.
+- If the user provides a city name (e.g., "Bengaluru"), you MUST use the tool for that city. DO NOT ask for more specific information. Just use the tool with the location provided.
 
 User Question: {{{question}}}`,
 });
