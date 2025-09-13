@@ -27,8 +27,6 @@ export default function GeneralAssistant() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    
-    // Hard block to prevent any submission while a request is in progress.
     if (loading || !question.trim()) {
       return;
     }
@@ -40,12 +38,12 @@ export default function GeneralAssistant() {
       const response = await handleGeneralQA({ question });
       if (response.success && response.data) {
         setResult(response.data);
-        setQuestion(''); // Clear input after successful submission
+        setQuestion('');
       } else {
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: response.error,
+          description: response.error || 'Failed to get an answer.',
         });
       }
     } catch (e: any) {
@@ -55,7 +53,6 @@ export default function GeneralAssistant() {
         description: 'Failed to fetch. Please check your connection and try again.',
       });
     } finally {
-      // This guarantees the button will be re-enabled after the request is finished.
       setLoading(false);
     }
   }
