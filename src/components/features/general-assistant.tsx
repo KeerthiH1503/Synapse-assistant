@@ -1,11 +1,11 @@
 
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Bot, Send, Mic, MicOff } from 'lucide-react';
+import { Bot, Send } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -34,109 +34,23 @@ const formSchema = z.object({
   question: z.string().min(2, 'Please ask a more detailed question.'),
 });
 
-// Extend window type for SpeechRecognition
-declare global {
-  interface Window {
-    SpeechRecognition: any;
-    webkitSpeechRecognition: any;
-  }
-}
 
 export default function GeneralAssistant() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GeneralQAOutput | null>(null);
-  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
-  const recognitionRef = useRef<any>(null);
+  const isRequestPending = useRef(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { question: '' },
   });
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || !('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
-      console.warn("Speech recognition not supported in this browser.");
-      return;
-    }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    recognitionRef.current = new SpeechRecognition();
-    const recognition = recognitionRef.current;
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.lang = 'en-US';
-
-    recognition.onresult = (event: any) => {
-      const transcript = event.results[0][0].transcript;
-      form.setValue('question', transcript);
-    };
-    
-    recognition.onerror = (event: any) => {
-      if (event.error !== 'no-speech' && event.error !== 'aborted') {
-        toast({
-            variant: 'destructive',
-            title: 'Voice Error',
-            description: `An error occurred: ${event.error}. Please ensure microphone permissions are enabled.`,
-        });
-      }
-    };
-    
-    recognition.onend = () => {
-      setIsListening(false);
-    };
-    
-    // Return a cleanup function
-    return () => {
-      if (recognitionRef.current) {
-        recognitionRef.current.abort();
-      }
-    };
-  }, [form, toast]);
-
-
-  const handleToggleListen = async () => {
-    const recognition = recognitionRef.current;
-    if (!recognition) {
-        toast({
-            variant: 'destructive',
-            title: 'Not Supported',
-            description: "Sorry, your browser doesn't support voice recognition.",
-        });
-        return;
-    }
-    
-    if (isListening) {
-      recognition.stop();
-    } else {
-        try {
-            // Check for microphone permission
-            const permissionStatus = await navigator.permissions.query({ name: 'microphone' as PermissionName });
-            if (permissionStatus.state === 'denied') {
-                 toast({
-                    variant: "destructive",
-                    title: "Microphone Access Denied",
-                    description: "Please enable microphone permissions in your browser settings to use this feature.",
-                });
-                return;
-            }
-            setIsListening(true);
-            recognition.start();
-        } catch (err: any) {
-            console.error("Microphone access check failed:", err);
-             toast({
-                variant: "destructive",
-                title: "Microphone Error",
-                description: "Could not start voice recognition. Please check your microphone and permissions.",
-            });
-            setIsListening(false);
-        }
-    }
-  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (loading) return;
+    if (isRequestPending.current) return;
     
+    isRequestPending.current = true;
     setLoading(true);
     setResult(null);
 
@@ -161,6 +75,7 @@ export default function GeneralAssistant() {
         });
     } finally {
         setLoading(false);
+        isRequestPending.current = false;
     }
   }
 
@@ -194,23 +109,10 @@ export default function GeneralAssistant() {
                 )}
               />
             </CardContent>
-            <CardFooter className="flex justify-between">
+            <CardFooter className="flex justify-start">
               <Button type="submit" disabled={loading}>
                 <Send className="mr-2" />
                 Ask Question
-              </Button>
-               <Button type="button" variant="outline" onClick={handleToggleListen} disabled={loading}>
-                {isListening ? (
-                  <>
-                    <MicOff className="mr-2 text-destructive" />
-                    Listening...
-                  </>
-                ) : (
-                  <>
-                    <Mic className="mr-2" />
-                    Ask with Voice
-                  </>
-                )}
               </Button>
             </CardFooter>
           </form>
