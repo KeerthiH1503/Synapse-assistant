@@ -56,14 +56,13 @@ export default function GeneralAssistant() {
   });
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
+    // This effect runs only once on component mount.
+    if (typeof window === 'undefined' || !('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
       console.warn("Speech recognition not supported in this browser.");
       return;
     }
 
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
     recognition.continuous = false;
     recognition.interimResults = false;
@@ -72,6 +71,7 @@ export default function GeneralAssistant() {
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
       form.setValue('question', transcript);
+      setIsListening(false); // Turn off listening state after getting a result
     };
     
     recognition.onerror = (event: any) => {
@@ -82,21 +82,29 @@ export default function GeneralAssistant() {
             description: `An error occurred: ${event.error}. Please ensure microphone permissions are enabled.`,
         });
       }
-       setIsListening(false);
+      setIsListening(false);
     };
     
     recognition.onend = () => {
-      setIsListening(false);
+      // Check if it ended because of a successful result or just timed out
+      if (isListening) {
+          setIsListening(false);
+      }
     };
     
     recognitionRef.current = recognition;
 
     return () => {
+      // Cleanup: stop recognition and remove listeners if component unmounts
       if (recognitionRef.current) {
         recognitionRef.current.abort();
+        recognitionRef.current.onresult = null;
+        recognitionRef.current.onerror = null;
+        recognitionRef.current.onend = null;
+        recognitionRef.current = null;
       }
     };
-  }, [form, toast]);
+  }, [form, toast, isListening]);
 
 
   const handleToggleListen = async () => {
