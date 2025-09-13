@@ -78,7 +78,7 @@ export default function GeneralAssistant() {
         <CardHeader>
           <CardTitle>AI Assistant</CardTitle>
           <CardDescription>
-            Ask me anything! I can answer questions and use tools to get live data.
+            Ask me anything!
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
@@ -87,7 +87,7 @@ export default function GeneralAssistant() {
                 <Label htmlFor="question-input">Your Question</Label>
                     <Textarea
                         id="question-input"
-                        placeholder="e.g., What is the weather like in London?"
+                        placeholder="e.g., What is the capital of France?"
                         value={question}
                         onChange={(e) => setQuestion(e.target.value)}
                         onKeyDown={handleKeyDown}
