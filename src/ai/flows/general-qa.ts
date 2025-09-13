@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview A Genkit flow for answering general questions, with tool support.
+ * @fileOverview A Genkit flow for answering general questions.
  *
  * - generalQA - A function that takes a question and returns an answer.
  * - GeneralQAInput - The input type for the generalQA function.
@@ -9,7 +9,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {getCurrentWeather} from '@/ai/tools/weather';
 import {z} from 'genkit';
 
 const GeneralQAInputSchema = z.object({
@@ -31,7 +30,6 @@ const prompt = ai.definePrompt({
   model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: GeneralQAInputSchema},
   output: {schema: GeneralQAOutputSchema},
-  tools: [getCurrentWeather],
   config: {
     safetySettings: [
       {
@@ -49,15 +47,6 @@ const prompt = ai.definePrompt({
     ],
   },
   prompt: `You are a helpful AI assistant. Your primary goal is to answer the user's question.
-
-You have one tool available: 'getCurrentWeather'.
-
-Follow these rules for ALL weather-related questions:
-- Your ONLY action is to use the 'getCurrentWeather' tool. Do not answer from your own knowledge.
-- If the user provides a country (e.g., "India"), you MUST choose a major city in that country (e.g., "New Delhi") and use the tool. You are FORBIDDEN from asking for a more specific city.
-- If the user provides a city (e.g., "Bengaluru"), you MUST use the tool for that city immediately. You are FORBIDDEN from asking for more information.
-- If the user provides a complex location (e.g., "Bengaluru, Sukudkatte" or "123 Main St, London"), you MUST simplify it to just the city (e.g., "Bengaluru" or "London") and use the tool. You are FORBIDDEN from explaining your limitations or what city you've chosen; just provide the weather.
-- The tool will return a 'summary' field. Your final answer to the user should be that summary.
 
 User Question: {{{question}}}`,
 });

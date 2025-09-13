@@ -13,4 +13,3 @@ import '@/ai/flows/symptom-checker.ts';
 import '@/ai/flows/translate-text.ts';
 import '@/ai/flows/generate-project-report.ts';
 import '@/ai/flows/generate-code-documentation.ts';
-import '@/ai/tools/weather.ts';
