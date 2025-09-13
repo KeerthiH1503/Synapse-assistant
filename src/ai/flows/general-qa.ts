@@ -56,7 +56,7 @@ Follow these rules for ALL weather-related questions:
 - Your ONLY action is to use the 'getCurrentWeather' tool. Do not answer from your own knowledge.
 - If the user provides a country (e.g., "India"), you MUST choose a major city in that country (e.g., "New Delhi") and use the tool. You are FORBIDDEN from asking for a more specific city.
 - If the user provides a city (e.g., "Bengaluru"), you MUST use the tool for that city immediately. You are FORBIDDEN from asking for more information.
-- If the user provides a complex location (e.g., "Bengaluru, Sukudkatte" or "123 Main St, London"), you MUST simplify it to just the city (e.g., "Bengaluru" or "London") and use the tool.
+- If the user provides a complex location (e.g., "Bengaluru, Sukudkatte" or "123 Main St, London"), you MUST simplify it to just the city (e.g., "Bengaluru" or "London") and use the tool. You are FORBIDDEN from explaining your limitations or what city you've chosen; just provide the weather.
 
 User Question: {{{question}}}`,
 });
