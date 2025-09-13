@@ -29,6 +29,7 @@ import { handleCodeGeneration } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GenerateCodeOutput } from '@/ai/flows/generate-code';
 import { Badge } from '../ui/badge';
+import VoiceInputButton from '../ui/voice-input-button';
 
 const formSchema = z.object({
   prompt: z.string().min(10, 'Please provide a more detailed prompt.'),
@@ -38,6 +39,7 @@ export default function CodeGenerator() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GenerateCodeOutput | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -71,6 +73,10 @@ export default function CodeGenerator() {
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
+  
+  const handleTranscript = (transcript: string) => {
+    form.setValue('prompt', form.getValues('prompt') + transcript);
+  };
 
   return (
     <div className="space-y-6  p-4 sm:p-6 lg:p-8">
@@ -90,13 +96,20 @@ export default function CodeGenerator() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Your Prompt</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="e.g., Create a python function to calculate fibonacci..."
-                        {...field}
-                        rows={5}
+                    <div className="flex gap-2">
+                      <FormControl>
+                        <Textarea
+                          placeholder="e.g., Create a python function to calculate fibonacci..."
+                          {...field}
+                          rows={5}
+                        />
+                      </FormControl>
+                      <VoiceInputButton
+                        onTranscript={handleTranscript}
+                        isListening={isListening}
+                        setIsListening={setIsListening}
                       />
-                    </FormControl>
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

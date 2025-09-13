@@ -31,6 +31,7 @@ import { Loader } from '../ui/loader';
 import { TranslateTextOutput } from '@/ai/flows/translate-text';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
+import VoiceInputButton from '../ui/voice-input-button';
 
 const formSchema = z.object({
   textToTranslate: z.string().min(2, 'Please enter text to translate.'),
@@ -43,6 +44,7 @@ export default function Translator() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<TranslateTextOutput | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -83,6 +85,10 @@ export default function Translator() {
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
+  
+  const handleTranscript = (transcript: string) => {
+    form.setValue('textToTranslate', form.getValues('textToTranslate') + transcript);
+  };
 
   return (
     <div className="space-y-6  p-4 sm:p-6 lg:p-8">
@@ -102,13 +108,20 @@ export default function Translator() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Text to Translate</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Enter the text you want to translate..."
-                        {...field}
-                        rows={5}
-                      />
-                    </FormControl>
+                    <div className="flex gap-2">
+                        <FormControl>
+                        <Textarea
+                            placeholder="Enter the text you want to translate..."
+                            {...field}
+                            rows={5}
+                        />
+                        </FormControl>
+                        <VoiceInputButton
+                            onTranscript={handleTranscript}
+                            isListening={isListening}
+                            setIsListening={setIsListening}
+                        />
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

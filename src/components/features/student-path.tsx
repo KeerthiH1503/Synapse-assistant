@@ -41,6 +41,7 @@ import { handleStudentPath } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { PersonalizedLearningPathOutput } from '@/ai/flows/personalized-learning-path';
 import { Badge } from '../ui/badge';
+import VoiceInputButton from '../ui/voice-input-button';
 
 const formSchema = z.object({
   learningGoals: z
@@ -58,6 +59,7 @@ export default function StudentPath() {
   const [result, setResult] = useState<PersonalizedLearningPathOutput | null>(
     null
   );
+  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -177,6 +179,10 @@ export default function StudentPath() {
     }
   }
 
+  const handleTranscript = (transcript: string) => {
+    form.setValue('learningGoals', form.getValues('learningGoals') + transcript);
+  };
+
 
   return (
     <div className="space-y-6  p-4 sm:p-6 lg:p-8">
@@ -197,12 +203,19 @@ export default function StudentPath() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>What are your learning goals?</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="e.g., I want to become a full-stack web developer in 6 months."
-                        {...field}
-                      />
-                    </FormControl>
+                    <div className="flex gap-2">
+                        <FormControl>
+                        <Textarea
+                            placeholder="e.g., I want to become a full-stack web developer in 6 months."
+                            {...field}
+                        />
+                        </FormControl>
+                        <VoiceInputButton
+                            onTranscript={handleTranscript}
+                            isListening={isListening}
+                            setIsListening={setIsListening}
+                        />
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

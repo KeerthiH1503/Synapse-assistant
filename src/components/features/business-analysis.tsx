@@ -32,6 +32,7 @@ import { useToast } from '@/hooks/use-toast';
 import { handleBusinessAnalysis } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { AnalyzeMarketTrendsOutput } from '@/ai/flows/analyze-market-trends';
+import VoiceInputButton from '../ui/voice-input-button';
 
 const formSchema = z.object({
   marketData: z.string().min(10, 'Please provide more detailed market data.'),
@@ -41,6 +42,7 @@ const formSchema = z.object({
 export default function BusinessAnalysis() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AnalyzeMarketTrendsOutput | null>(null);
+  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -132,6 +134,10 @@ export default function BusinessAnalysis() {
     });
   };
 
+  const handleTranscript = (transcript: string) => {
+    form.setValue('marketData', form.getValues('marketData') + transcript);
+  };
+
   return (
     <div className="space-y-6  p-4 sm:p-6 lg:p-8">
       <Card>
@@ -151,13 +157,20 @@ export default function BusinessAnalysis() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Market Data</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Paste your market data here (e.g., CSV, JSON, or a summary)."
-                        {...field}
-                        rows={8}
+                    <div className="flex gap-2">
+                      <FormControl>
+                        <Textarea
+                          placeholder="Paste your market data here (e.g., CSV, JSON, or a summary)."
+                          {...field}
+                          rows={8}
+                        />
+                      </FormControl>
+                      <VoiceInputButton
+                        onTranscript={handleTranscript}
+                        isListening={isListening}
+                        setIsListening={setIsListening}
                       />
-                    </FormControl>
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

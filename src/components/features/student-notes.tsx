@@ -31,6 +31,7 @@ import { useToast } from '@/hooks/use-toast';
 import { handleStudentNotes } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GenerateStudyNotesOutput } from '@/ai/flows/generate-study-notes';
+import VoiceInputButton from '../ui/voice-input-button';
 
 const formSchema = z.object({
   lectureContent: z
@@ -41,6 +42,7 @@ const formSchema = z.object({
 export default function StudentNotes() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GenerateStudyNotesOutput | null>(null);
+  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -95,6 +97,10 @@ export default function StudentNotes() {
       saveAs(blob, "study-notes.docx");
     });
   };
+  
+  const handleTranscript = (transcript: string) => {
+    form.setValue('lectureContent', form.getValues('lectureContent') + transcript);
+  };
 
   return (
     <div className="space-y-6  p-4 sm:p-6 lg:p-8">
@@ -115,13 +121,20 @@ export default function StudentNotes() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Lecture Content</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Paste your notes or transcript here..."
-                        {...field}
-                        rows={10}
-                      />
-                    </FormControl>
+                    <div className="flex gap-2">
+                        <FormControl>
+                        <Textarea
+                            placeholder="Paste your notes or transcript here..."
+                            {...field}
+                            rows={10}
+                        />
+                        </FormControl>
+                        <VoiceInputButton
+                            onTranscript={handleTranscript}
+                            isListening={isListening}
+                            setIsListening={setIsListening}
+                        />
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

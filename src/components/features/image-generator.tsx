@@ -29,6 +29,7 @@ import { useToast } from '@/hooks/use-toast';
 import { handleImageGeneration } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GenerateImageOutput } from '@/ai/flows/generate-image';
+import VoiceInputButton from '../ui/voice-input-button';
 
 const formSchema = z.object({
   prompt: z.string().min(10, 'Please provide a more detailed description for the image.'),
@@ -37,6 +38,7 @@ const formSchema = z.object({
 export default function ImageGenerator() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GenerateImageOutput | null>(null);
+  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -68,6 +70,10 @@ export default function ImageGenerator() {
     if (!result?.imageDataUri) return;
     saveAs(result.imageDataUri, 'generated-image.png');
   };
+  
+  const handleTranscript = (transcript: string) => {
+    form.setValue('prompt', form.getValues('prompt') + transcript);
+  };
 
   return (
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
@@ -87,13 +93,20 @@ export default function ImageGenerator() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Image Description</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="e.g., A photorealistic image of an astronaut riding a horse on Mars"
-                        {...field}
-                        rows={5}
-                      />
-                    </FormControl>
+                    <div className="flex gap-2">
+                        <FormControl>
+                        <Textarea
+                            placeholder="e.g., A photorealistic image of an astronaut riding a horse on Mars"
+                            {...field}
+                            rows={5}
+                        />
+                        </FormControl>
+                        <VoiceInputButton
+                            onTranscript={handleTranscript}
+                            isListening={isListening}
+                            setIsListening={setIsListening}
+                        />
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

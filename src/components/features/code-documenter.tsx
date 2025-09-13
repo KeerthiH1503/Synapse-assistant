@@ -29,6 +29,7 @@ import { handleCodeDocumentation } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GenerateCodeDocumentationOutput } from '@/ai/flows/generate-code-documentation';
 import { Input } from '../ui/input';
+import VoiceInputButton from '../ui/voice-input-button';
 
 const formSchema = z.object({
   code: z.string().min(20, 'Please provide a more substantial code snippet.'),
@@ -39,6 +40,7 @@ export default function CodeDocumenter() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GenerateCodeDocumentationOutput | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -73,6 +75,10 @@ export default function CodeDocumenter() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleTranscript = (transcript: string) => {
+    form.setValue('code', form.getValues('code') + transcript);
+  };
+
   return (
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
       <Card>
@@ -91,14 +97,21 @@ export default function CodeDocumenter() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Code Snippet</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Paste your code here..."
-                        {...field}
-                        rows={10}
-                        className="font-mono"
+                    <div className="flex gap-2">
+                      <FormControl>
+                        <Textarea
+                          placeholder="Paste your code here..."
+                          {...field}
+                          rows={10}
+                          className="font-mono"
+                        />
+                      </FormControl>
+                      <VoiceInputButton
+                        onTranscript={handleTranscript}
+                        isListening={isListening}
+                        setIsListening={setIsListening}
                       />
-                    </FormControl>
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

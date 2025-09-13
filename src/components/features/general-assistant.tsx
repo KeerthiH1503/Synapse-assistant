@@ -18,11 +18,13 @@ import { handleGeneralQA } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GeneralQAOutput } from '@/ai/flows/general-qa';
 import { Label } from '../ui/label';
+import VoiceInputButton from '../ui/voice-input-button';
 
 export default function GeneralAssistant() {
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<GeneralQAOutput | null>(null);
+  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -65,6 +67,10 @@ export default function GeneralAssistant() {
     }
   };
 
+  const handleTranscript = (transcript: string) => {
+    setQuestion(prev => prev + transcript);
+  };
+
   return (
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
       <Card>
@@ -78,14 +84,21 @@ export default function GeneralAssistant() {
           <CardContent>
             <div className="space-y-2">
                 <Label htmlFor="question-input">Your Question</Label>
-                <Textarea
-                    id="question-input"
-                    placeholder="e.g., What is the weather like in London?"
-                    value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
-                    rows={3}
-                    disabled={loading}
-                />
+                <div className="flex gap-2">
+                    <Textarea
+                        id="question-input"
+                        placeholder="e.g., What is the weather like in London?"
+                        value={question}
+                        onChange={(e) => setQuestion(e.target.value)}
+                        rows={3}
+                        disabled={loading}
+                    />
+                    <VoiceInputButton 
+                        onTranscript={handleTranscript}
+                        isListening={isListening}
+                        setIsListening={setIsListening}
+                    />
+                </div>
             </div>
           </CardContent>
           <CardFooter className="flex justify-start">

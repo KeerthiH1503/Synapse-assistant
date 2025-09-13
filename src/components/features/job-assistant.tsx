@@ -29,6 +29,7 @@ import { handleJobApplication } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { JobApplicationAssistantOutput } from '@/ai/flows/job-application-assistant';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import VoiceInputButton from '../ui/voice-input-button';
 
 const formSchema = z.object({
   task: z.enum(['tailor_resume', 'generate_cover_letter'], {
@@ -42,6 +43,8 @@ export default function JobAssistant() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<JobApplicationAssistantOutput | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isListeningResume, setIsListeningResume] = useState(false);
+  const [isListeningJob, setIsListeningJob] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -79,6 +82,14 @@ export default function JobAssistant() {
     navigator.clipboard.writeText(result.result);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+  
+  const handleTranscriptResume = (transcript: string) => {
+    form.setValue('resume', form.getValues('resume') + transcript);
+  };
+  
+  const handleTranscriptJob = (transcript: string) => {
+    form.setValue('jobDescription', form.getValues('jobDescription') + transcript);
   };
 
   return (
@@ -133,13 +144,20 @@ export default function JobAssistant() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Your Resume</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Paste your full resume here."
-                        {...field}
-                        rows={10}
-                      />
-                    </FormControl>
+                    <div className="flex gap-2">
+                        <FormControl>
+                        <Textarea
+                            placeholder="Paste your full resume here."
+                            {...field}
+                            rows={10}
+                        />
+                        </FormControl>
+                        <VoiceInputButton 
+                            onTranscript={handleTranscriptResume}
+                            isListening={isListeningResume}
+                            setIsListening={setIsListeningResume}
+                        />
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -150,13 +168,20 @@ export default function JobAssistant() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Job Description</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Paste the full job description here."
-                        {...field}
-                        rows={10}
-                      />
-                    </FormControl>
+                     <div className="flex gap-2">
+                        <FormControl>
+                        <Textarea
+                            placeholder="Paste the full job description here."
+                            {...field}
+                            rows={10}
+                        />
+                        </FormControl>
+                        <VoiceInputButton 
+                            onTranscript={handleTranscriptJob}
+                            isListening={isListeningJob}
+                            setIsListening={setIsListeningJob}
+                        />
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}
