@@ -27,6 +27,8 @@ export default function GeneralAssistant() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    
+    // Hard block to prevent any submission while a request is in progress.
     if (loading || !question.trim()) {
       return;
     }
@@ -53,6 +55,7 @@ export default function GeneralAssistant() {
         description: 'Failed to fetch. Please check your connection and try again.',
       });
     } finally {
+      // This guarantees the button will be re-enabled after the request is finished.
       setLoading(false);
     }
   }
@@ -63,7 +66,7 @@ export default function GeneralAssistant() {
         <CardHeader>
           <CardTitle>AI Assistant</CardTitle>
           <CardDescription>
-            Ask me anything! I can answer questions, use tools to get live data, and more.
+            Ask me anything! I can answer questions and use tools to get live data.
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
@@ -82,8 +85,8 @@ export default function GeneralAssistant() {
           </CardContent>
           <CardFooter className="flex justify-start">
             <Button type="submit" disabled={loading || !question.trim()}>
-              <Send className="mr-2" />
-              Ask Question
+              {loading ? <Loader className="mr-2 h-4 w-4" /> : <Send className="mr-2" />}
+              {loading ? 'Thinking...' : 'Ask Question'}
             </Button>
           </CardFooter>
         </form>
