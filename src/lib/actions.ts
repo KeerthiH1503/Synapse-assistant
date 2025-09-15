@@ -83,19 +83,37 @@ type ServerActionResponse<T> = {
   error?: string;
 };
 
+const MAX_RETRIES = 3;
+const RETRY_DELAY_MS = 2000;
+
 async function executeFlow<T_in, T_out>(
   fn: (data: T_in) => Promise<T_out>,
   data: T_in,
   errorMessage: string
 ): Promise<ServerActionResponse<T_out>> {
-  try {
-    const result = await fn(data);
-    return { success: true, data: result };
-  } catch (error) {
-    console.error(errorMessage, error);
-    const message = error instanceof Error ? error.message : 'An unknown error occurred';
-    return { success: false, error: `${errorMessage}: ${message}` };
+  let attempts = 0;
+  while (attempts < MAX_RETRIES) {
+    try {
+      const result = await fn(data);
+      return { success: true, data: result };
+    } catch (error) {
+      attempts++;
+      const message = error instanceof Error ? error.message : 'An unknown error occurred';
+      
+      // Check if the error is a 503 service unavailable error, which indicates a retryable condition.
+      if (message.includes('503') && attempts < MAX_RETRIES) {
+        console.warn(`Attempt ${attempts} failed. Retrying in ${RETRY_DELAY_MS}ms...`, error);
+        await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
+        continue; // Retry the loop
+      }
+      
+      // If it's not a retryable error or retries have been exhausted, return the error.
+      console.error(errorMessage, error);
+      return { success: false, error: `${errorMessage}: ${message}` };
+    }
   }
+  // This line should theoretically not be reached, but it's a fallback.
+  return { success: false, error: 'Maximum retries exceeded.' };
 }
 
 export async function handleMedicalSummary(data: SummarizeResearchPapersInput): Promise<ServerActionResponse<SummarizeResearchPapersOutput>> {
