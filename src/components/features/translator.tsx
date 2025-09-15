@@ -69,11 +69,19 @@ export default function Translator() {
         textToTranslate: ''
       });
     } else {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: response.error || 'Failed to translate the text.',
-      });
+      if (response.error?.includes('503')) {
+        toast({
+           variant: 'destructive',
+           title: 'AI Model Overloaded',
+           description: 'The service is currently busy. Please wait a moment and try again.',
+        });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: response.error || 'Failed to translate the text.',
+        });
+      }
     }
     setLoading(false);
   }

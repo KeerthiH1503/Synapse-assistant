@@ -57,11 +57,19 @@ export default function CodeDocumenter() {
       setResult(response.data);
       form.reset();
     } else {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: response.error || 'Failed to generate documentation.',
-      });
+      if (response.error?.includes('503')) {
+        toast({
+           variant: 'destructive',
+           title: 'AI Model Overloaded',
+           description: 'The service is currently busy. Please wait a moment and try again.',
+        });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: response.error || 'Failed to generate documentation.',
+        });
+      }
     }
 
     setLoading(false);

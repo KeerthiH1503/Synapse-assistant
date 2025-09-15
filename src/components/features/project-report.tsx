@@ -109,11 +109,19 @@ export default function ProjectReport() {
         form.reset();
         setUploadedFile(null);
       } else {
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: response.error || 'Failed to generate the project report.',
-        });
+        if (response.error?.includes('503')) {
+          toast({
+             variant: 'destructive',
+             title: 'AI Model Overloaded',
+             description: 'The service is currently busy. Please wait a moment and try again.',
+          });
+        } else {
+          toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: response.error || 'Failed to generate the project report.',
+          });
+        }
       }
     } catch (error) {
        toast({
