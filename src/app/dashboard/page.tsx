@@ -23,11 +23,11 @@ import {
   MessageSquareHeart,
   Search,
   Star,
+  PanelLeft,
 } from 'lucide-react';
 
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -52,6 +52,20 @@ import { WorkflowProvider, useWorkflow } from '@/context/workflow-context';
 import CodeDocumenter from '@/components/features/code-documenter';
 import Feedback from '@/components/features/feedback';
 import Link from 'next/link';
+import { 
+  SidebarProvider, 
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+  SidebarTrigger,
+  SidebarInset
+} from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 
 export type Tool =
@@ -192,15 +206,16 @@ const toolConfig = [
 ];
 
 const categories = [
-  'Developers',
-  'Students',
-  'Engineering',
-  'Career',
-  'Medical',
-  'Business',
-  'Creative',
-  'Productivity',
-  'General',
+  { id: 'Featured', icon: Star },
+  { id: 'General', icon: BrainCircuit },
+  { id: 'Developers', icon: Code },
+  { id: 'Students', icon: GraduationCap },
+  { id: 'Engineering', icon: Wrench },
+  { id: 'Career', icon: Briefcase },
+  { id: 'Medical', icon: Stethoscope },
+  { id: 'Business', icon: TrendingUp },
+  { id: 'Creative', icon: Image },
+  { id: 'Productivity', icon: FileText },
 ];
 
 const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: (tool: (typeof toolConfig)[0]) => void }) => (
@@ -208,51 +223,52 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
         onClick={() => onSelect(tool)}
         className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-all group"
     >
-        <CardHeader className="flex flex-row items-start gap-4">
+        <CardHeader className="flex flex-row items-start gap-4 p-4">
             <tool.icon className="h-8 w-8 text-primary flex-shrink-0 mt-1 transition-transform group-hover:scale-110" />
             <div className="flex-1">
                 <CardTitle className="text-base">{tool.title}</CardTitle>
-                <CardDescription className="pt-1 text-xs">{tool.description}</CardDescription>
+                <CardDescription className="pt-1 text-xs line-clamp-2">{tool.description}</CardDescription>
             </div>
         </CardHeader>
     </Card>
 );
 
 function Dashboard() {
-  const { setActiveTool } = useWorkflow();
+  const { setActiveTool, activeCategory } = useWorkflow();
   const [searchQuery, setSearchQuery] = useState('');
-
-  const featuredTools = useMemo(() => toolConfig.filter(tool => tool.featured), []);
-  const filteredTools = useMemo(() => {
-    if (!searchQuery) return toolConfig.filter(tool => !tool.featured);
-    return toolConfig.filter(tool =>
-        (tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-         tool.description.toLowerCase().includes(searchQuery.toLowerCase()))
-    );
-  }, [searchQuery]);
-
-  const groupedTools = useMemo(() => {
-    if (searchQuery) return {}; // No grouping when searching
-    return filteredTools.reduce((acc, tool) => {
-        if (!acc[tool.category]) {
-            acc[tool.category] = [];
-        }
-        acc[tool.category].push(tool);
-        return acc;
-    }, {} as Record<string, typeof toolConfig>);
-  }, [filteredTools, searchQuery]);
 
   const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
     setActiveTool(tool.id as Tool);
   }
+
+  const filteredTools = useMemo(() => {
+    let tools = toolConfig;
+    
+    if (activeCategory !== 'All') {
+      if (activeCategory === 'Featured') {
+        tools = tools.filter(tool => tool.featured);
+      } else {
+        tools = tools.filter(tool => tool.category === activeCategory);
+      }
+    }
+
+    if (searchQuery) {
+        tools = tools.filter(tool =>
+            (tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+             tool.description.toLowerCase().includes(searchQuery.toLowerCase()))
+        );
+    }
+    
+    return tools;
+  }, [activeCategory, searchQuery]);
   
   return (
     <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
+            <h2 className="text-3xl font-bold tracking-tight">{activeCategory === 'All' ? 'All Tools' : activeCategory}</h2>
             <p className="text-muted-foreground mt-1">
-                Your universal knowledge and workflow engine.
+                Select a tool to get started.
             </p>
           </div>
           <div className="relative">
@@ -266,54 +282,23 @@ function Dashboard() {
           </div>
       </div>
       
-      {searchQuery ? (
-         <div className="space-y-4">
-            <h3 className="text-xl font-semibold tracking-tight">Search Results</h3>
-             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {filteredTools.map((tool) => (
-                    <ToolCard key={tool.id} tool={tool} onSelect={handleToolSelect} />
-                ))}
-             </div>
-             {filteredTools.length === 0 && (
-                <p className="text-muted-foreground text-center py-8">No tools found for "{searchQuery}"</p>
-             )}
-         </div>
-      ) : (
-        <>
-            <div className="space-y-4">
-                <h3 className="text-xl font-semibold tracking-tight flex items-center gap-2"><Star className="text-yellow-500 fill-yellow-400" /> Featured Tools</h3>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {featuredTools.map((tool) => (
-                        <ToolCard key={tool.id} tool={tool} onSelect={handleToolSelect} />
-                    ))}
-                </div>
-            </div>
-
-            {categories.map((category) => {
-                const toolsInCategory = groupedTools[category];
-                if (!toolsInCategory || toolsInCategory.length === 0) return null;
-                return (
-                    <div className="space-y-4" key={category}>
-                        <h3 className="text-xl font-semibold tracking-tight pt-4">{category}</h3>
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                            {toolsInCategory.map((tool) => (
-                                <ToolCard key={tool.id} tool={tool} onSelect={handleToolSelect} />
-                            ))}
-                        </div>
-                    </div>
-                )
-            })}
-        </>
-      )}
-
+       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
+          {filteredTools.map((tool) => (
+              <ToolCard key={tool.id} tool={tool} onSelect={handleToolSelect} />
+          ))}
+       </div>
+       {filteredTools.length === 0 && (
+          <p className="text-muted-foreground text-center py-8">No tools found for your criteria.</p>
+       )}
     </div>
   );
 }
 
 
 function AppContent() {
-  const { activeTool } = useWorkflow();
+  const { activeTool, activeCategory, setActiveCategory } = useWorkflow();
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     setCurrentYear(new Date().getFullYear());
@@ -360,16 +345,50 @@ function AppContent() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
-       <div className="has-radial-background flex-1 flex flex-col">
-         <OmniHeader />
-         <main className="flex-1">{renderTool()}</main>
-         <footer className="container mx-auto px-4 py-4 text-center text-muted-foreground text-sm">
-          © {currentYear} Synapse AI. All Rights Reserved. | <Link href="/copyright" className="underline">Copyright & Terms</Link>
-        </footer>
-      </div>
-    </div>
-  )
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <Button variant="ghost" className="p-2 justify-start h-auto" asChild>
+              <Link href="/">
+                <div className="flex items-center gap-2">
+                    <BrainCircuit className="w-6 h-6 text-primary" />
+                    <span className="text-md font-bold tracking-tight">Synapse AI</span>
+                </div>
+             </Link>
+          </Button>
+        </SidebarHeader>
+        <SidebarContent>
+           <SidebarMenu>
+              {categories.map((category) => (
+                <SidebarMenuItem key={category.id}>
+                    <SidebarMenuButton 
+                        onClick={() => setActiveCategory(category.id)}
+                        isActive={activeCategory === category.id}
+                        tooltip={category.id}
+                    >
+                        <category.icon />
+                        <span>{category.id}</span>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+           </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter>
+            <div className="text-center text-muted-foreground text-xs p-4 group-data-[collapsible=icon]:hidden">
+                © {currentYear} Synapse AI. All Rights Reserved. <br/> <Link href="/copyright" className="underline">Copyright & Terms</Link>
+            </div>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <div className="flex flex-col min-h-screen has-radial-background">
+          <OmniHeader>
+             {isMobile && <SidebarTrigger />}
+          </OmniHeader>
+          <main className="flex-1">{renderTool()}</main>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
+  );
 }
 
 export default function DashboardPage() {
