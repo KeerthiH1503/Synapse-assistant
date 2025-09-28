@@ -40,7 +40,6 @@ const prompt = ai.definePrompt({
   name: 'symptomCheckerPrompt',
   input: {schema: SymptomCheckerInputSchema},
   output: {schema: SymptomCheckerOutputSchema},
-  llm: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are a helpful AI medical assistant designed to provide preliminary symptom analysis. You are not a doctor and your analysis does not replace a professional medical diagnosis.
 
 IMPORTANT: Your primary goal is to be cautious and responsible.
@@ -64,7 +63,7 @@ const symptomCheckerFlow = ai.defineFlow(
     outputSchema: SymptomCheckerOutputSchema,
   },
   async (input) => {
-    const response = await prompt(input);
+    const response = await prompt(input, { model: googleAI.model('gemini-1.5-pro-latest') });
     return response.output!;
   }
 );
