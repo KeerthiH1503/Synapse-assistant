@@ -344,7 +344,9 @@ function AppContent() {
   };
 
   const categories = useMemo(() => {
-      return Array.from(new Set(toolConfig.map(t => t.category))).sort();
+      const allCategories: Category[] = ['General', 'Students', 'Developers', 'Engineering', 'Career', 'Business', 'Creative', 'Medical', 'Productivity'];
+      const availableCategories = new Set(toolConfig.map(t => t.category));
+      return allCategories.filter(c => availableCategories.has(c));
   }, []);
 
   return (
@@ -414,5 +416,3 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
-
-    
