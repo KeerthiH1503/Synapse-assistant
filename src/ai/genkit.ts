@@ -13,7 +13,6 @@ export const ai = genkit({
   plugins: [
     googleAI({
       apiKey: geminiApiKey,
-      useInsecureLlamaRpc: false,
     }),
   ],
 });

@@ -47,7 +47,7 @@ const prompt = ai.definePrompt({
   name: 'generateEngineeringProjectIdeasPrompt',
   input: {schema: GenerateEngineeringProjectIdeasInputSchema},
   output: {schema: GenerateEngineeringProjectIdeasOutputSchema},
-  model: googleAI.model('gemini-1.5-flash-001'),
+  model: googleAI.model('gemini-1.0-pro-001'),
   config: {
     safetySettings: [
       {
