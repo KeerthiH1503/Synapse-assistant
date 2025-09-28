@@ -36,7 +36,9 @@ import {
 
 import {
   Card,
+  CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -95,7 +97,7 @@ export type Tool =
   | 'welcome'
   | 'search';
 
-export type Category = 'General' | 'Developers' | 'Productivity' | 'Medical' | 'Business' | 'Students' | 'Creative' | 'Engineering' | 'Career';
+export type Category = 'General' | 'Students' | 'Developers' | 'Engineering' | 'Career' | 'Business' | 'Creative' | 'Medical' | 'Productivity';
 
 const toolConfig: Array<{id: Tool, title: string, description: string, icon: React.ElementType, category: Category}> = [
     {
@@ -221,15 +223,22 @@ const categoryIcons: Record<Category, React.ElementType> = {
 const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: (tool: Tool) => void }) => (
     <Card
         onClick={() => onSelect(tool.id)}
-        className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-all group"
+        className="cursor-pointer group relative flex flex-col justify-between overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 hover:border-primary"
     >
-        <CardHeader className="flex flex-row items-start gap-4">
-            <tool.icon className="h-6 w-6 text-primary flex-shrink-0 mt-1 transition-transform group-hover:scale-110" />
-            <div>
-                <CardTitle className="text-base">{tool.title}</CardTitle>
-                <CardDescription className="pt-1 text-xs">{tool.description}</CardDescription>
+        <CardHeader>
+             <div className="mb-4 flex justify-center">
+                <div className="p-4 bg-primary/10 rounded-full">
+                   <tool.icon className="h-8 w-8 text-primary transition-transform group-hover:scale-125" />
+                </div>
             </div>
+            <CardTitle className="text-center text-lg">{tool.title}</CardTitle>
+            <CardDescription className="text-center pt-1 text-sm">{tool.description}</CardDescription>
         </CardHeader>
+        <CardFooter className="p-4 justify-center">
+             <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
+                <ArrowRight className="h-6 w-6 text-primary" />
+            </div>
+        </CardFooter>
     </Card>
 );
 
@@ -265,7 +274,7 @@ function CategoryContent({ category, onToolSelect }: { category: Category, onToo
           </div>
       </div>
       
-       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredTools.map((tool) => (
               <ToolCard key={tool.id} tool={tool} onSelect={onToolSelect} />
           ))}
@@ -451,5 +460,7 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
+
+    
 
     
