@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GenerateCodeDocumentationInputSchema = z.object({
@@ -29,7 +30,7 @@ export async function generateCodeDocumentation(input: GenerateCodeDocumentation
 
 const prompt = ai.definePrompt({
   name: 'generateCodeDocumentationPrompt',
-  model: 'googleai/gemini-pro',
+  model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
   input: {schema: GenerateCodeDocumentationInputSchema},
   output: {schema: GenerateCodeDocumentationOutputSchema},
   config: {

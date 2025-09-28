@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GeneralQAInputSchema = z.object({
@@ -28,7 +29,7 @@ export async function generalQA(input: GeneralQAInput): Promise<GeneralQAOutput>
 
 const prompt = ai.definePrompt({
   name: 'generalQAPrompt',
-  model: 'googleai/gemini-pro',
+  model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
   input: {schema: GeneralQAInputSchema},
   output: {schema: GeneralQAOutputSchema},
   config: {

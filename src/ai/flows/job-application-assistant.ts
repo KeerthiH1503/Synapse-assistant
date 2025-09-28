@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const JobApplicationAssistantInputSchema = z.object({
@@ -30,7 +31,7 @@ export async function jobApplicationAssistant(input: JobApplicationAssistantInpu
 
 const prompt = ai.definePrompt({
   name: 'jobApplicationAssistantPrompt',
-  model: 'googleai/gemini-pro',
+  model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
   input: {schema: JobApplicationAssistantInputSchema},
   output: {schema: JobApplicationAssistantOutputSchema},
   config: {

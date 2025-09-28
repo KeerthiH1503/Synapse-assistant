@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GeneratePatientEducationMaterialInputSchema = z.object({
@@ -43,7 +44,7 @@ export async function generatePatientEducationMaterial(
 
 const prompt = ai.definePrompt({
   name: 'generatePatientEducationMaterialPrompt',
-  model: 'googleai/gemini-pro',
+  model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
   input: {schema: GeneratePatientEducationMaterialInputSchema},
   output: {schema: GeneratePatientEducationMaterialOutputSchema},
   config: {

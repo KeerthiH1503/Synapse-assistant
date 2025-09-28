@@ -18,6 +18,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 /**
@@ -62,7 +63,7 @@ export async function generateStudyNotes(input: GenerateStudyNotesInput): Promis
  */
 const generateStudyNotesPrompt = ai.definePrompt({
   name: 'generateStudyNotesPrompt',
-  model: 'googleai/gemini-pro',
+  model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
   input: {schema: GenerateStudyNotesInputSchema},
   output: {schema: GenerateStudyNotesOutputSchema},
   config: {

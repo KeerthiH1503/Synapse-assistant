@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const SummarizeResearchPapersInputSchema = z.object({
@@ -34,7 +35,7 @@ export async function summarizeResearchPapers(
 
 const prompt = ai.definePrompt({
   name: 'summarizeResearchPapersPrompt',
-  model: 'googleai/gemini-pro',
+  model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
   input: {schema: SummarizeResearchPapersInputSchema},
   output: {schema: SummarizeResearchPapersOutputSchema},
   config: {
