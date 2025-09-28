@@ -22,6 +22,7 @@ import {
   MessageSquareHeart,
   Search,
   LayoutGrid,
+  ArrowRight,
 } from 'lucide-react';
 
 import {
@@ -84,7 +85,8 @@ export type Tool =
   | 'project-report'
   | 'code-documenter'
   | 'feedback'
-  | 'dashboard';
+  | 'dashboard'
+  | 'welcome';
 
 const toolConfig = [
     {
@@ -209,6 +211,29 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
     </Card>
 );
 
+function WelcomeContent({ onGetStarted }: { onGetStarted: () => void }) {
+  return (
+    <div className="flex-1 flex items-center justify-center p-8">
+      <div className="max-w-3xl text-center">
+        <BrainCircuit className="mx-auto h-16 w-16 text-primary" />
+        <h1 className="mt-6 text-4xl font-bold tracking-tight sm:text-5xl">
+          Welcome to Synapse AI
+        </h1>
+        <p className="mt-6 text-lg text-muted-foreground">
+          Your universal knowledge and workflow engine. Synapse AI integrates a powerful suite of tools to streamline your tasks in business, education, development, and more. Explore the sidebar to discover how our AI can assist you, or jump right in.
+        </p>
+        <div className="mt-10">
+          <Button size="lg" onClick={onGetStarted}>
+            Get Started
+            <ArrowRight className="ml-2 h-5 w-5" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
 function DashboardContent() {
   const { setActiveTool } = useWorkflow();
   const [searchQuery, setSearchQuery] = useState('');
@@ -299,8 +324,10 @@ function AppContent() {
       case 'general-assistant':
         return <GeneralAssistant />;
       case 'dashboard':
-      default:
         return <DashboardContent />;
+      case 'welcome':
+      default:
+        return <WelcomeContent onGetStarted={() => setActiveTool('dashboard')} />;
     }
   };
   
@@ -323,7 +350,7 @@ function AppContent() {
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-            <Button variant="ghost" className="p-2 justify-start h-auto" onClick={() => setActiveTool('dashboard')} asChild>
+            <Button variant="ghost" className="p-2 justify-start h-auto" onClick={() => setActiveTool('welcome')} asChild>
               <Link href="/">
                 <div className="flex items-center gap-2">
                     <BrainCircuit className="w-6 h-6 text-primary" />
@@ -388,3 +415,5 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
+
+    
