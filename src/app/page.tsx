@@ -250,7 +250,7 @@ function DashboardOverview() {
     );
 }
 
-function Dashboard() {
+function DashboardContent() {
   const { setActiveTool, activeCategory } = useWorkflow();
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -274,10 +274,6 @@ function Dashboard() {
     
     return tools;
   }, [activeCategory, searchQuery]);
-
-  if (!activeCategory) {
-    return <DashboardOverview />;
-  }
   
   return (
     <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
@@ -360,7 +356,7 @@ function AppContent() {
         return <GeneralAssistant />;
       case 'dashboard':
       default:
-        return <Dashboard />;
+        return activeCategory ? <DashboardContent /> : <DashboardOverview />;
     }
   };
 
@@ -395,7 +391,7 @@ function AppContent() {
         </SidebarContent>
         <SidebarFooter>
             <div className="text-center text-muted-foreground text-xs p-4 group-data-[collapsible=icon]:hidden">
-                © {currentYear} Synapse AI. All Rights Reserved. <br/> <Link href="/copyright" className="underline">Copyright & Terms</Link>
+                © {currentYear} Synapse AI. All Rights Reserved. <br/> <Link href="/copyright" className="underline">Copyright &amp; Terms</Link>
             </div>
         </SidebarFooter>
       </Sidebar>
@@ -418,3 +414,5 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
+
+    
