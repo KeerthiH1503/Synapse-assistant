@@ -10,8 +10,6 @@ interface WorkflowContextType {
   stagedData: string | null;
   stageDataForTool: (data: string, targetTool: Tool) => void;
   consumeStagedData: () => void;
-  activeCategory: string | null;
-  setActiveCategory: (category: string | null) => void;
 }
 
 const WorkflowContext = createContext<WorkflowContextType | undefined>(undefined);
@@ -19,7 +17,6 @@ const WorkflowContext = createContext<WorkflowContextType | undefined>(undefined
 export const WorkflowProvider = ({ children }: { children: ReactNode }) => {
   const [activeTool, setActiveTool] = useState<Tool>('dashboard');
   const [stagedData, setStagedData] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   const stageDataForTool = useCallback((data: string, targetTool: Tool) => {
     setStagedData(data);
@@ -29,11 +26,6 @@ export const WorkflowProvider = ({ children }: { children: ReactNode }) => {
   const consumeStagedData = useCallback(() => {
     setStagedData(null);
   }, []);
-  
-  const handleSetActiveCategory = (category: string | null) => {
-    setActiveCategory(category);
-    setActiveTool('dashboard');
-  }
 
   return (
     <WorkflowContext.Provider value={{ 
@@ -42,8 +34,6 @@ export const WorkflowProvider = ({ children }: { children: ReactNode }) => {
         stagedData, 
         stageDataForTool, 
         consumeStagedData,
-        activeCategory,
-        setActiveCategory: handleSetActiveCategory,
     }}>
       {children}
     </WorkflowContext.Provider>
@@ -57,3 +47,5 @@ export const useWorkflow = (): WorkflowContextType => {
   }
   return context;
 };
+
+    

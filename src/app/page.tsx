@@ -53,9 +53,6 @@ import {
   Sidebar,
   SidebarHeader,
   SidebarContent,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
   SidebarFooter,
   SidebarTrigger,
   SidebarInset
@@ -190,42 +187,6 @@ const toolConfig = [
     },
 ];
 
-const categories = [
-  { id: 'General', icon: BrainCircuit },
-  { id: 'Developers', icon: Code },
-  { id: 'Students', icon: GraduationCap },
-  { id: 'Engineering', icon: Wrench },
-  { id: 'Career', icon: Briefcase },
-  { id: 'Medical', icon: Stethoscope },
-  { id: 'Business', icon: TrendingUp },
-  { id: 'Creative', icon: Image },
-  { id: 'Productivity', icon: FileText },
-];
-
-function DashboardWelcome() {
-    const { setActiveTool } = useWorkflow();
-    const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
-        setActiveTool(tool.id as Tool);
-    }
-    return (
-        <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-            <div className="text-center p-4 sm:p-6 lg:p-8">
-                <div className="max-w-4xl mx-auto">
-                    <div className="p-4 bg-background/50 border rounded-full shadow-sm inline-block mb-6">
-                        <BrainCircuit className="h-10 w-10 text-primary" />
-                    </div>
-                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-br from-foreground to-muted-foreground bg-clip-text text-transparent">
-                        The Universal Knowledge & Workflow Engine
-                    </h1>
-                    <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">
-                        Welcome to Synapse AI. Your intelligent partner for a wide range of tasks. Explore our powerful suite of AI tools by selecting a category from the sidebar to get started.
-                    </p>
-                </div>
-            </div>
-        </div>
-    );
-}
-
 const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: (tool: (typeof toolConfig)[0]) => void }) => (
     <Card
         onClick={() => onSelect(tool)}
@@ -242,7 +203,7 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
 );
 
 function DashboardContent() {
-  const { setActiveTool, activeCategory, setActiveCategory } = useWorkflow();
+  const { setActiveTool } = useWorkflow();
   const [searchQuery, setSearchQuery] = useState('');
   
   const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
@@ -250,35 +211,22 @@ function DashboardContent() {
   }
 
   const filteredTools = useMemo(() => {
-    if (!activeCategory && !searchQuery) return [];
+    if (!searchQuery) return toolConfig;
 
-    let tools = toolConfig;
-    
-    if (activeCategory) {
-        tools = tools.filter(tool => tool.category === activeCategory);
-    }
-
-    if (searchQuery) {
-        tools = tools.filter(tool =>
-            (tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-             tool.description.toLowerCase().includes(searchQuery.toLowerCase()))
-        );
-    }
-    
-    return tools;
-  }, [activeCategory, searchQuery]);
-
-  if (!activeCategory && !searchQuery) {
-      return <DashboardWelcome />;
-  }
+    return toolConfig.filter(tool =>
+        (tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+         tool.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+         tool.category.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+  }, [searchQuery]);
   
   return (
     <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight">{activeCategory || 'Search Results'}</h2>
+            <h2 className="text-3xl font-bold tracking-tight">All Tools</h2>
             <p className="text-muted-foreground mt-1">
-                Select a tool from the "{activeCategory || 'Search Results'}" category.
+                Select a tool to get started.
             </p>
           </div>
           <div className="relative">
@@ -298,7 +246,7 @@ function DashboardContent() {
           ))}
        </div>
        {filteredTools.length === 0 && (
-          <p className="text-muted-foreground text-center py-8">No tools found for your criteria.</p>
+          <p className="text-muted-foreground text-center py-8">No tools found for your search.</p>
        )}
     </div>
   );
@@ -306,9 +254,10 @@ function DashboardContent() {
 
 
 function AppContent() {
-  const { activeTool, activeCategory, setActiveCategory } = useWorkflow();
+  const { activeTool, setActiveTool } = useWorkflow();
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const isMobile = useIsMobile();
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     setCurrentYear(new Date().getFullYear());
@@ -351,12 +300,28 @@ function AppContent() {
         return <DashboardContent />;
     }
   };
+  
+  const filteredTools = useMemo(() => {
+    if (!searchQuery) {
+      return toolConfig;
+    }
+    return toolConfig.filter(
+      (tool) =>
+        tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        tool.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        tool.category.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery]);
+
+  const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
+    setActiveTool(tool.id as Tool);
+  };
 
   return (
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-          <Button variant="ghost" className="p-2 justify-start h-auto" asChild>
+            <Button variant="ghost" className="p-2 justify-start h-auto" onClick={() => setActiveTool('dashboard')} asChild>
               <Link href="/">
                 <div className="flex items-center gap-2">
                     <BrainCircuit className="w-6 h-6 text-primary" />
@@ -366,30 +331,39 @@ function AppContent() {
           </Button>
         </SidebarHeader>
         <SidebarContent>
-           <SidebarMenu>
-               <SidebarMenuItem>
-                    <SidebarMenuButton 
-                        onClick={() => setActiveCategory(null)}
-                        isActive={activeCategory === null}
-                        tooltip="All Tools"
+           <div className="p-2">
+              <div className="relative">
+                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                 <Input 
+                    placeholder="Search tools..."
+                    className="w-full pl-10"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                 />
+              </div>
+           </div>
+            {searchQuery && (
+              <div className="p-2 space-y-2">
+                <p className="text-xs text-muted-foreground px-2">Results</p>
+                {filteredTools.length > 0 ? (
+                  filteredTools.map((tool) => (
+                    <Button
+                      key={tool.id}
+                      variant="ghost"
+                      className="w-full justify-start gap-2"
+                      onClick={() => handleToolSelect(tool)}
                     >
-                        <BrainCircuit />
-                        <span>All Tools</span>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-              {categories.map((category) => (
-                <SidebarMenuItem key={category.id}>
-                    <SidebarMenuButton 
-                        onClick={() => setActiveCategory(category.id)}
-                        isActive={activeCategory === category.id}
-                        tooltip={category.id}
-                    >
-                        <category.icon />
-                        <span>{category.id}</span>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-           </SidebarMenu>
+                      <tool.icon className="h-4 w-4" />
+                      <span>{tool.title}</span>
+                    </Button>
+                  ))
+                ) : (
+                  <p className="text-xs text-muted-foreground p-2">
+                    No tools found.
+                  </p>
+                )}
+              </div>
+            )}
         </SidebarContent>
         <SidebarFooter>
             <div className="text-center text-muted-foreground text-xs p-4 group-data-[collapsible=icon]:hidden">
@@ -416,3 +390,5 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
+
+    
