@@ -259,11 +259,9 @@ function DashboardContent() {
   }
 
   const filteredTools = useMemo(() => {
-    let tools = toolConfig;
+    if (!activeCategory) return []; // Don't show anything if no category is selected
     
-    if (activeCategory) {
-        tools = tools.filter(tool => tool.category === activeCategory);
-    }
+    let tools = toolConfig.filter(tool => tool.category === activeCategory);
 
     if (searchQuery) {
         tools = tools.filter(tool =>
@@ -275,6 +273,8 @@ function DashboardContent() {
     return tools;
   }, [activeCategory, searchQuery]);
   
+  if (!activeCategory) return null; // Important: Return null if no category is selected
+
   return (
     <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
