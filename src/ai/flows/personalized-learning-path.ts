@@ -62,11 +62,18 @@ export async function createPersonalizedLearningPath(
   return personalizedLearningPathFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'personalizedLearningPathPrompt',
-  input: {schema: PersonalizedLearningPathInputSchema},
-  output: {schema: PersonalizedLearningPathOutputSchema},
-  prompt: `You are an expert learning path creator. You take into account a student's learning goals, current level, topics of interest, and preferred learning style to create a personalized learning path that adapts to their progress and keeps them engaged.
+const personalizedLearningPathFlow = ai.defineFlow(
+  {
+    name: 'personalizedLearningPathFlow',
+    inputSchema: PersonalizedLearningPathInputSchema,
+    outputSchema: PersonalizedLearningPathOutputSchema,
+  },
+  async input => {
+    const response = await ai.generate({
+      model: googleAI.model('gemini-1.5-pro-latest'),
+      output: { schema: PersonalizedLearningPathOutputSchema },
+      prompt: {
+        prompt: `You are an expert learning path creator. You take into account a student's learning goals, current level, topics of interest, and preferred learning style to create a personalized learning path that adapts to their progress and keeps them engaged.
 
 Learning Goals: {{{learningGoals}}}
 Current Level: {{{currentLevel}}}
@@ -77,17 +84,9 @@ Create a personalized learning path for the student. The learning path should be
 
 Your output must follow the structured format defined in the output schema.
 `,
-});
-
-const personalizedLearningPathFlow = ai.defineFlow(
-  {
-    name: 'personalizedLearningPathFlow',
-    inputSchema: PersonalizedLearningPathInputSchema,
-    outputSchema: PersonalizedLearningPathOutputSchema,
-    llm: googleAI.model('gemini-1.5-pro-latest'),
-  },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+        input,
+      },
+    });
+    return response.output!;
   }
 );

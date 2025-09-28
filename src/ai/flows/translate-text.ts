@@ -31,11 +31,18 @@ export async function translateText(input: TranslateTextInput): Promise<Translat
   return translateTextFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'translateTextPrompt',
-  input: {schema: TranslateTextInputSchema},
-  output: {schema: TranslateTextOutputSchema},
-  prompt: `You are an expert linguist and translator. Your task is to translate the provided text into the target language.
+const translateTextFlow = ai.defineFlow(
+  {
+    name: 'translateTextFlow',
+    inputSchema: TranslateTextInputSchema,
+    outputSchema: TranslateTextOutputSchema,
+  },
+  async (input) => {
+    const response = await ai.generate({
+      model: googleAI.model('gemini-1.5-pro-latest'),
+      output: { schema: TranslateTextOutputSchema },
+      prompt: {
+        prompt: `You are an expert linguist and translator. Your task is to translate the provided text into the target language.
 
 Text to Translate:
 "{{{textToTranslate}}}"
@@ -54,17 +61,9 @@ First, provide the direct translation.
 After the translation, provide a detailed explanation of the translation's grammar, key vocabulary, and any cultural or contextual nuances. This explanation should act as a mini-lesson for a language learner.
 {{/if}}
 `,
-});
-
-const translateTextFlow = ai.defineFlow(
-  {
-    name: 'translateTextFlow',
-    inputSchema: TranslateTextInputSchema,
-    outputSchema: TranslateTextOutputSchema,
-    llm: googleAI.model('gemini-1.5-pro-latest'),
-  },
-  async (input) => {
-    const {output} = await prompt(input);
-    return output!;
+        input,
+      },
+    });
+    return response.output!;
   }
 );
