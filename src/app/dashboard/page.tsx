@@ -218,8 +218,12 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
 );
 
 function Dashboard() {
-  const { setActiveTool, activeCategory } = useWorkflow();
+  const { setActiveTool, activeCategory, setActiveCategory } = useWorkflow();
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    setActiveCategory('General');
+  }, [setActiveCategory]);
 
   const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
     setActiveTool(tool.id as Tool);
