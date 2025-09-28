@@ -219,48 +219,41 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
 );
 
 function DashboardWelcome() {
-    const { setActiveTool, setActiveCategory } = useWorkflow();
-
-    const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
-        setActiveTool(tool.id as Tool);
-    }
-    
-    const handleCategorySelect = (category: string) => {
-        setActiveCategory(category);
-    }
+    const { setActiveCategory } = useWorkflow();
 
     return (
         <div className="flex flex-col items-center justify-center min-h-full text-center p-4 sm:p-6 lg:p-8">
             <div className="max-w-4xl mx-auto">
                 <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-br from-primary via-primary/80 to-accent bg-clip-text text-transparent">
-                    Welcome to Synapse AI
+                    The Universal Knowledge & Workflow Engine
                 </h1>
                 <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-                    The Universal Knowledge & Workflow Engine. Explore our suite of AI-powered tools or select a category to get started.
+                    Welcome to Synapse AI. Select a category to explore our powerful suite of AI-powered tools and begin your journey.
                 </p>
             </div>
             
-            <div className="relative mt-12 w-full max-w-5xl">
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4 p-4">
-                    {toolConfig.map((tool) => (
+            <div className="relative mt-12 w-full max-w-4xl">
+                <div className="absolute inset-0 h-full w-full bg-gradient-to-r from-primary/10 to-accent/10 transform scale-[0.85] rounded-full blur-3xl" />
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 p-4 rounded-xl bg-background/50 border backdrop-blur-sm">
+                    {categories.map((category) => (
                         <div
-                            key={tool.id}
-                            onClick={() => handleToolSelect(tool)}
-                            className="relative group flex flex-col items-center justify-center gap-2 p-4 aspect-square rounded-lg bg-card/50 border border-transparent hover:border-primary/50 hover:bg-card cursor-pointer transition-all duration-300 transform hover:scale-105"
+                            key={category.id}
+                            onClick={() => setActiveCategory(category.id)}
+                            className="group flex flex-col items-center justify-center gap-2 p-6 rounded-lg cursor-pointer transition-all duration-300 hover:bg-accent/10"
                         >
-                            <tool.icon className="h-10 w-10 text-primary transition-transform duration-300 group-hover:-translate-y-2" />
-                            <span className="text-xs font-medium text-center transition-opacity duration-300 opacity-0 group-hover:opacity-100 -translate-y-4 group-hover:translate-y-0">
-                                {tool.title}
+                            <div className="p-4 bg-background rounded-full border shadow-sm transition-all duration-300 group-hover:scale-110 group-hover:bg-accent/20">
+                                <category.icon className="h-8 w-8 text-primary" />
+                            </div>
+                            <span className="text-sm font-medium text-center">
+                                {category.id}
                             </span>
                         </div>
                     ))}
                 </div>
             </div>
 
-            <p className="mt-12 text-muted-foreground">
-                Or, <button onClick={() => handleCategorySelect('General')} className="text-primary font-semibold hover:underline">
-                explore a category
-                </button> to begin.
+            <p className="mt-12 text-muted-foreground text-sm">
+                Choose a category above to start.
             </p>
         </div>
     );
