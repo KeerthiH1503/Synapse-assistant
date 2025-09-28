@@ -313,13 +313,18 @@ function Dashboard() {
 
 
 function AppContent() {
-  const { activeTool, activeCategory, setActiveCategory } = useWorkflow();
+  const { activeTool, activeCategory, setActiveCategory, setActiveTool } = useWorkflow();
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const isMobile = useIsMobile();
 
   useEffect(() => {
     setCurrentYear(new Date().getFullYear());
   }, []);
+  
+  const handleCategorySelect = (category: string | null) => {
+    setActiveCategory(category);
+    setActiveTool('dashboard');
+  };
   
   const renderTool = () => {
     switch (activeTool) {
@@ -377,7 +382,7 @@ function AppContent() {
               {categories.map((category) => (
                 <SidebarMenuItem key={category.id}>
                     <SidebarMenuButton 
-                        onClick={() => setActiveCategory(category.id)}
+                        onClick={() => handleCategorySelect(category.id)}
                         isActive={activeCategory === category.id}
                         tooltip={category.id}
                     >
