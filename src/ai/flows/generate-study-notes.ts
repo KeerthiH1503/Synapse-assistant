@@ -70,9 +70,9 @@ const generateStudyNotesFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      input: input,
       output: { schema: GenerateStudyNotesOutputSchema },
       prompt: `You are an expert study assistant. Generate concise study notes from the following lecture content, including key concepts, definitions, and examples.\n\nLecture Content: {{{lectureContent}}}`,
+      input: input,
     });
     return response.output!;
   }
