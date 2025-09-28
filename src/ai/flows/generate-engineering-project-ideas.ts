@@ -45,25 +45,8 @@ export async function generateEngineeringProjectIdeas(input: GenerateEngineering
 
 const prompt = ai.definePrompt({
   name: 'generateEngineeringProjectIdeasPrompt',
-  model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
   input: {schema: GenerateEngineeringProjectIdeasInputSchema},
   output: {schema: GenerateEngineeringProjectIdeasOutputSchema},
-  config: {
-    safetySettings: [
-      {
-        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_HATE_SPEECH',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_HARASSMENT',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-    ]
-  },
   prompt: `
 You are an expert career mentor who provides students with highly detailed and actionable project roadmaps. For UI/UX projects, suggest tools like Figma, Adobe XD, etc.
 
@@ -88,6 +71,23 @@ const generateEngineeringProjectIdeasFlow = ai.defineFlow(
     name: 'generateEngineeringProjectIdeasFlow',
     inputSchema: GenerateEngineeringProjectIdeasInputSchema,
     outputSchema: GenerateEngineeringProjectIdeasOutputSchema,
+    model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
+    config: {
+      safetySettings: [
+        {
+          category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
+          threshold: 'BLOCK_ONLY_HIGH',
+        },
+        {
+          category: 'HARM_CATEGORY_HATE_SPEECH',
+          threshold: 'BLOCK_ONLY_HIGH',
+        },
+        {
+          category: 'HARM_CATEGORY_HARASSMENT',
+          threshold: 'BLOCK_ONLY_HIGH',
+        },
+      ]
+    },
   },
   async (input) => {
     const {output} = await prompt(input);

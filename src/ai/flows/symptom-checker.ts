@@ -38,29 +38,8 @@ export async function symptomChecker(input: SymptomCheckerInput): Promise<Sympto
 
 const prompt = ai.definePrompt({
   name: 'symptomCheckerPrompt',
-  model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
   input: {schema: SymptomCheckerInputSchema},
   output: {schema: SymptomCheckerOutputSchema},
-  config: {
-    safetySettings: [
-      {
-        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_HATE_SPEECH',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_HARASSMENT',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
-        threshold: 'BLOCK_NONE',
-      },
-    ]
-  },
   prompt: `You are a helpful AI medical assistant designed to provide preliminary symptom analysis. You are not a doctor and your analysis does not replace a professional medical diagnosis.
 
 IMPORTANT: Your primary goal is to be cautious and responsible.
@@ -82,6 +61,27 @@ const symptomCheckerFlow = ai.defineFlow(
     name: 'symptomCheckerFlow',
     inputSchema: SymptomCheckerInputSchema,
     outputSchema: SymptomCheckerOutputSchema,
+    model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
+    config: {
+      safetySettings: [
+        {
+          category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
+          threshold: 'BLOCK_ONLY_HIGH',
+        },
+        {
+          category: 'HARM_CATEGORY_HATE_SPEECH',
+          threshold: 'BLOCK_ONLY_HIGH',
+        },
+        {
+          category: 'HARM_CATEGORY_HARASSMENT',
+          threshold: 'BLOCK_ONLY_HIGH',
+        },
+        {
+          category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
+          threshold: 'BLOCK_NONE',
+        },
+      ]
+    },
   },
   async (input) => {
     const {output} = await prompt(input);

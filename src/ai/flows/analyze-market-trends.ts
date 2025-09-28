@@ -53,25 +53,8 @@ export async function analyzeMarketTrends(
 
 const prompt = ai.definePrompt({
   name: 'analyzeMarketTrendsPrompt',
-  model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
   input: {schema: AnalyzeMarketTrendsInputSchema},
   output: {schema: AnalyzeMarketTrendsOutputSchema},
-  config: {
-    safetySettings: [
-      {
-        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_HATE_SPEECH',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_HARASSMENT',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-    ]
-  },
   prompt: `You are an expert market analyst. Analyze the provided market data to identify trends, opportunities, and actionable insights.
 
 Market Data: {{{marketData}}}
@@ -95,6 +78,23 @@ const analyzeMarketTrendsFlow = ai.defineFlow(
     name: 'analyzeMarketTrendsFlow',
     inputSchema: AnalyzeMarketTrendsInputSchema,
     outputSchema: AnalyzeMarketTrendsOutputSchema,
+    model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
+    config: {
+      safetySettings: [
+        {
+          category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
+          threshold: 'BLOCK_ONLY_HIGH',
+        },
+        {
+          category: 'HARM_CATEGORY_HATE_SPEECH',
+          threshold: 'BLOCK_ONLY_HIGH',
+        },
+        {
+          category: 'HARM_CATEGORY_HARASSMENT',
+          threshold: 'BLOCK_ONLY_HIGH',
+        },
+      ]
+    },
   },
   async input => {
     const {output} = await prompt(input);

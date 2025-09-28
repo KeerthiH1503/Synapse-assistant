@@ -33,25 +33,8 @@ export async function translateText(input: TranslateTextInput): Promise<Translat
 
 const prompt = ai.definePrompt({
   name: 'translateTextPrompt',
-  model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
   input: {schema: TranslateTextInputSchema},
   output: {schema: TranslateTextOutputSchema},
-  config: {
-    safetySettings: [
-      {
-        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_HATE_SPEECH',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_HARASSMENT',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-    ]
-  },
   prompt: `You are an expert linguist and translator. Your task is to translate the provided text into the target language.
 
 Text to Translate:
@@ -78,6 +61,23 @@ const translateTextFlow = ai.defineFlow(
     name: 'translateTextFlow',
     inputSchema: TranslateTextInputSchema,
     outputSchema: TranslateTextOutputSchema,
+    model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
+    config: {
+      safetySettings: [
+        {
+          category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
+          threshold: 'BLOCK_ONLY_HIGH',
+        },
+        {
+          category: 'HARM_CATEGORY_HATE_SPEECH',
+          threshold: 'BLOCK_ONLY_HIGH',
+        },
+        {
+          category: 'HARM_CATEGORY_HARASSMENT',
+          threshold: 'BLOCK_ONLY_HIGH',
+        },
+      ]
+    },
   },
   async (input) => {
     const {output} = await prompt(input);
