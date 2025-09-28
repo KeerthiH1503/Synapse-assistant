@@ -10,7 +10,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GeneratePatientEducationMaterialInputSchema = z.object({
@@ -46,7 +45,7 @@ const prompt = ai.definePrompt({
   name: 'generatePatientEducationMaterialPrompt',
   input: {schema: GeneratePatientEducationMaterialInputSchema},
   output: {schema: GeneratePatientEducationMaterialOutputSchema},
-  model: googleAI.model('gemini-1.0-pro-001'),
+  model: 'gemini-1.0-pro-001',
   config: {
     safetySettings: [
       {

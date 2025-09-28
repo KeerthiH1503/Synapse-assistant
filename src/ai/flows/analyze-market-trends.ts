@@ -10,7 +10,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const AnalyzeMarketTrendsInputSchema = z.object({
@@ -55,7 +54,7 @@ const prompt = ai.definePrompt({
   name: 'analyzeMarketTrendsPrompt',
   input: {schema: AnalyzeMarketTrendsInputSchema},
   output: {schema: AnalyzeMarketTrendsOutputSchema},
-  model: googleAI.model('gemini-1.0-pro-001'),
+  model: 'gemini-1.0-pro-001',
   config: {
     safetySettings: [
       {

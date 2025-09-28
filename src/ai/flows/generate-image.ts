@@ -9,7 +9,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GenerateImageInputSchema = z.object({
@@ -34,7 +33,7 @@ const generateImageFlow = ai.defineFlow(
   },
   async ({ prompt }) => {
     const {media} = await ai.generate({
-      model: googleAI.model('imagen-2'),
+      model: 'imagen-2',
       prompt: prompt,
       config: {
         safetySettings: [
