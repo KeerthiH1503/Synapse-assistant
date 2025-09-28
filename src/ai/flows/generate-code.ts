@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -29,7 +28,7 @@ export async function generateCode(input: GenerateCodeInput): Promise<GenerateCo
 
 const prompt = ai.definePrompt({
   name: 'generateCodePrompt',
-  model: 'googleai/gemini-1.5-pro',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: GenerateCodeInputSchema},
   output: {schema: GenerateCodeOutputSchema},
   config: {

@@ -62,7 +62,7 @@ export async function generateStudyNotes(input: GenerateStudyNotesInput): Promis
  */
 const generateStudyNotesPrompt = ai.definePrompt({
   name: 'generateStudyNotesPrompt',
-  model: 'googleai/gemini-1.5-pro',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: GenerateStudyNotesInputSchema},
   output: {schema: GenerateStudyNotesOutputSchema},
   config: {
@@ -94,7 +94,7 @@ const generateStudyNotesFlow = ai.defineFlow(
     outputSchema: GenerateStudyNotesOutputSchema,
   },
   async input => {
-    const {output} = await generateStudyNotesPrompt(input);
+    const {output} = await prompt(input);
     return output!;
   }
 );

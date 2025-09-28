@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -34,7 +33,7 @@ export async function summarizeResearchPapers(
 
 const prompt = ai.definePrompt({
   name: 'summarizeResearchPapersPrompt',
-  model: 'googleai/gemini-1.5-pro',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: SummarizeResearchPapersInputSchema},
   output: {schema: SummarizeResearchPapersOutputSchema},
   config: {
