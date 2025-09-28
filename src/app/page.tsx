@@ -218,6 +218,8 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
 );
 
 function DashboardWelcome() {
+    const { setActiveCategory } = useWorkflow();
+
     return (
         <div className="flex flex-col items-center justify-center min-h-full text-center p-4 sm:p-6 lg:p-8">
             <div className="max-w-4xl mx-auto">
@@ -228,8 +230,24 @@ function DashboardWelcome() {
                     The Universal Knowledge & Workflow Engine
                 </h1>
                 <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">
-                   Welcome to Synapse AI. Your intelligent partner for a wide range of professional, academic, and creative tasks. Explore our powerful suite of AI tools by selecting a category from the sidebar to begin.
+                   Welcome to Synapse AI. Your intelligent partner for a wide range of tasks. Explore our powerful suite of AI tools by selecting a category from the sidebar to begin.
                 </p>
+                 <div className="mt-8">
+                    <p className="text-sm font-semibold text-muted-foreground mb-4">GET STARTED</p>
+                    <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+                         {categories.map((category) => (
+                            <Button 
+                                key={category.id} 
+                                variant="outline"
+                                className="bg-background/50 backdrop-blur-sm"
+                                onClick={() => setActiveCategory(category.id)}
+                            >
+                                <category.icon className="mr-2 h-4 w-4" />
+                                {category.id}
+                            </Button>
+                         ))}
+                    </div>
+                </div>
             </div>
         </div>
     );
@@ -396,5 +414,7 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
+
+    
 
     
