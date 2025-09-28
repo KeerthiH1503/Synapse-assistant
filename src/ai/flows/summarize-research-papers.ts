@@ -10,7 +10,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const SummarizeResearchPapersInputSchema = z.object({
@@ -37,7 +36,7 @@ const prompt = ai.definePrompt({
   name: 'summarizeResearchPapersPrompt',
   input: {schema: SummarizeResearchPapersInputSchema},
   output: {schema: SummarizeResearchPapersOutputSchema},
-  model: googleAI({model: 'gemini-pro', apiVersion: 'v1'}),
+  model: 'gemini-pro',
   config: {
     safetySettings: [
       {

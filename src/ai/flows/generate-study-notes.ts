@@ -18,7 +18,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 /**
@@ -65,7 +64,7 @@ const generateStudyNotesPrompt = ai.definePrompt({
   name: 'generateStudyNotesPrompt',
   input: {schema: GenerateStudyNotesInputSchema},
   output: {schema: GenerateStudyNotesOutputSchema},
-  model: googleAI({model: 'gemini-pro', apiVersion: 'v1'}),
+  model: 'gemini-pro',
   config: {
     safetySettings: [
       {

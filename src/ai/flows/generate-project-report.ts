@@ -10,7 +10,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GenerateProjectReportInputSchema = z.object({
@@ -38,7 +37,7 @@ const prompt = ai.definePrompt({
   name: 'generateProjectReportPrompt',
   input: {schema: GenerateProjectReportInputSchema},
   output: {schema: GenerateProjectReportOutputSchema},
-  model: googleAI({model: 'gemini-pro', apiVersion: 'v1'}),
+  model: 'gemini-pro',
   config: {
     safetySettings: [
       {
