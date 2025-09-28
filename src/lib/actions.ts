@@ -42,11 +42,6 @@ import {
   GenerateEngineeringProjectIdeasOutput,
 } from '@/ai/flows/generate-engineering-project-ideas';
 import {
-  generatePresentationOutline,
-  GeneratePresentationOutlineInput,
-  GeneratePresentationOutlineOutput,
-} from '@/ai/flows/generate-presentation-outline';
-import {
   generateImage,
   GenerateImageInput,
   GenerateImageOutput,
@@ -146,10 +141,6 @@ export async function handleGeneralQA(data: GeneralQAInput): Promise<ServerActio
 
 export async function handleEngineeringProjectIdeas(data: GenerateEngineeringProjectIdeasInput): Promise<ServerActionResponse<GenerateEngineeringProjectIdeasOutput>> {
   return executeFlow(generateEngineeringProjectIdeas, data, 'Failed to generate project ideas.');
-}
-
-export async function handlePresentationOutline(data: GeneratePresentationOutlineInput): Promise<ServerActionResponse<GeneratePresentationOutlineOutput>> {
-  return executeFlow(generatePresentationOutline, data, 'Failed to generate presentation.');
 }
 
 export async function handleImageGeneration(data: GenerateImageInput): Promise<ServerActionResponse<GenerateImageOutput>> {

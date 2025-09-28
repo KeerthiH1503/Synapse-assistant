@@ -13,7 +13,6 @@ import {
   Code,
   Bot,
   Wrench,
-  Presentation,
   Image,
   ClipboardList,
   HeartPulse,
@@ -23,7 +22,6 @@ import {
   MessageSquareHeart,
   Search,
   Star,
-  PanelLeft,
 } from 'lucide-react';
 
 import {
@@ -42,7 +40,6 @@ import StudentPath from '@/components/features/student-path';
 import CodeGenerator from '@/components/features/code-generator';
 import GeneralAssistant from '@/components/features/general-assistant';
 import EngineeringProjectIdeas from '@/components/features/engineering-project-ideas';
-import PresentationGenerator from '@/components/features/presentation-generator';
 import ImageGenerator from '@/components/features/image-generator';
 import JobAssistant from '@/components/features/job-assistant';
 import SymptomChecker from '@/components/features/symptom-checker';
@@ -77,7 +74,6 @@ export type Tool =
   | 'code-generator'
   | 'general-assistant'
   | 'engineering-project-ideas'
-  | 'presentation-generator'
   | 'image-generator'
   | 'job-assistant'
   | 'symptom-checker'
@@ -116,14 +112,6 @@ const toolConfig = [
         description: 'Automatically create documentation for your code.',
         icon: BookMarked,
         category: 'Developers',
-    },
-    {
-        id: 'presentation-generator',
-        title: 'Presentation Generator',
-        description: 'Create engaging presentations from a single prompt.',
-        icon: Presentation,
-        category: 'Productivity',
-        featured: true,
     },
     {
         id: 'translator',
@@ -181,6 +169,7 @@ const toolConfig = [
         description: 'Create a custom, step-by-step learning plan.',
         icon: GraduationCap,
         category: 'Students',
+        featured: true,
     },
     {
         id: 'image-generator',
@@ -320,8 +309,6 @@ function AppContent() {
         return <CodeGenerator />;
       case 'engineering-project-ideas':
         return <EngineeringProjectIdeas />;
-      case 'presentation-generator':
-        return <PresentationGenerator />;
       case 'image-generator':
         return <ImageGenerator />;
       case 'job-assistant':
@@ -398,5 +385,3 @@ export default function DashboardPage() {
     </WorkflowProvider>
   )
 }
-
-    
