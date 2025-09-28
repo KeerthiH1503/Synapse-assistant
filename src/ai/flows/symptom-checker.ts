@@ -36,7 +36,7 @@ export async function symptomChecker(input: SymptomCheckerInput): Promise<Sympto
 
 const prompt = ai.definePrompt({
   name: 'symptomCheckerPrompt',
-  model: 'googleai/gemini-1.5-flash-latest',
+  model: 'googleai/gemini-1.5-pro-latest',
   input: {schema: SymptomCheckerInputSchema},
   output: {schema: SymptomCheckerOutputSchema},
   config: {
