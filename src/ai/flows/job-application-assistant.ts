@@ -33,7 +33,6 @@ const prompt = ai.definePrompt({
   name: 'jobApplicationAssistantPrompt',
   input: {schema: JobApplicationAssistantInputSchema},
   output: {schema: JobApplicationAssistantOutputSchema},
-  model: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are an expert career coach and professional writer. Your task is to assist a user with their job application based on the provided task.
 
 The user wants to perform the following task: {{{task}}}
@@ -57,7 +56,7 @@ const jobApplicationAssistantFlow = ai.defineFlow(
     outputSchema: JobApplicationAssistantOutputSchema,
   },
   async (input) => {
-    const {output} = await prompt(input);
-    return output!;
+    const response = await prompt(input, { model: googleAI.model('gemini-1.5-pro-latest') });
+    return response.output!;
   }
 );

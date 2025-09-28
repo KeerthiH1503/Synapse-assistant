@@ -46,7 +46,6 @@ const prompt = ai.definePrompt({
   name: 'generatePatientEducationMaterialPrompt',
   input: {schema: GeneratePatientEducationMaterialInputSchema},
   output: {schema: GeneratePatientEducationMaterialOutputSchema},
-  model: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are a medical expert specializing in creating patient-friendly educational materials.
 
 You will use the following information to generate educational material about a specific medical condition for a patient.
@@ -67,7 +66,7 @@ const generatePatientEducationMaterialFlow = ai.defineFlow(
     outputSchema: GeneratePatientEducationMaterialOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    const response = await prompt(input, { model: googleAI.model('gemini-1.5-pro-latest') });
+    return response.output!;
   }
 );

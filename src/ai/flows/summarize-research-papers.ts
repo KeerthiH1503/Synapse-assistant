@@ -37,7 +37,6 @@ const prompt = ai.definePrompt({
   name: 'summarizeResearchPapersPrompt',
   input: {schema: SummarizeResearchPapersInputSchema},
   output: {schema: SummarizeResearchPapersOutputSchema},
-  model: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are an expert researcher capable of distilling complex documents into concise summaries.
 
 You will receive a list of documents. For each one, identify the key findings and conclusions.
@@ -58,7 +57,7 @@ const summarizeResearchPapersFlow = ai.defineFlow(
     outputSchema: SummarizeResearchPapersOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    const response = await prompt(input, { model: googleAI.model('gemini-1.5-pro-latest') });
+    return response.output!;
   }
 );
