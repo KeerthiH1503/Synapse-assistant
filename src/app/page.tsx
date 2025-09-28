@@ -89,6 +89,7 @@ const toolConfig = [
         description: 'Get instant answers to any question.',
         icon: Bot,
         category: 'General',
+        featured: true,
     },
     {
         id: 'feedback',
@@ -124,6 +125,7 @@ const toolConfig = [
         description: 'Extract key insights from research papers and reports.',
         icon: FileText,
         category: 'Productivity',
+        featured: true,
     },
     {
         id: 'symptom-checker',
@@ -166,6 +168,7 @@ const toolConfig = [
         description: 'Create a custom, step-by-step learning plan.',
         icon: GraduationCap,
         category: 'Students',
+        featured: true,
     },
     {
         id: 'image-generator',
@@ -217,6 +220,36 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
     </Card>
 );
 
+function DashboardOverview() {
+    const { setActiveTool } = useWorkflow();
+
+    const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
+        setActiveTool(tool.id as Tool);
+    }
+    
+    const featuredTools = toolConfig.filter(t => t.featured);
+
+    return (
+        <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
+            <div className="text-center">
+                <h2 className="text-3xl font-bold tracking-tight">Synapse AI Assistant</h2>
+                <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">
+                    Welcome to your universal knowledge and workflow engine. Select a tool category from the sidebar to get started, or try one of our featured tools below.
+                </p>
+            </div>
+
+            <div className="space-y-4 max-w-4xl mx-auto">
+                <h3 className="text-xl font-semibold tracking-tight text-center">Featured Tools</h3>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {featuredTools.map((tool) => (
+                        <ToolCard key={tool.id} tool={tool} onSelect={handleToolSelect} />
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function Dashboard() {
   const { setActiveTool, activeCategory } = useWorkflow();
   const [searchQuery, setSearchQuery] = useState('');
@@ -241,6 +274,10 @@ function Dashboard() {
     
     return tools;
   }, [activeCategory, searchQuery]);
+
+  if (!activeCategory) {
+    return <DashboardOverview />;
+  }
   
   return (
     <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
@@ -376,3 +413,5 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
+
+    
