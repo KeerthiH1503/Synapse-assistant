@@ -21,6 +21,7 @@ import {
   BookMarked,
   MessageSquareHeart,
   Search,
+  ArrowRight,
 } from 'lucide-react';
 
 import {
@@ -89,7 +90,6 @@ const toolConfig = [
         description: 'Get instant answers to any question.',
         icon: Bot,
         category: 'General',
-        featured: true,
     },
     {
         id: 'feedback',
@@ -125,7 +125,6 @@ const toolConfig = [
         description: 'Extract key insights from research papers and reports.',
         icon: FileText,
         category: 'Productivity',
-        featured: true,
     },
     {
         id: 'symptom-checker',
@@ -168,7 +167,6 @@ const toolConfig = [
         description: 'Create a custom, step-by-step learning plan.',
         icon: GraduationCap,
         category: 'Students',
-        featured: true,
     },
     {
         id: 'image-generator',
@@ -221,29 +219,49 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
 );
 
 function DashboardWelcome() {
-    const { setActiveTool } = useWorkflow();
-    const featuredTools = toolConfig.filter(t => t.featured);
+    const { setActiveTool, setActiveCategory } = useWorkflow();
 
     const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
         setActiveTool(tool.id as Tool);
     }
+    
+    const handleCategorySelect = (category: string) => {
+        setActiveCategory(category);
+    }
 
     return (
-        <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-            <div className="text-center">
-                <h2 className="text-3xl font-bold tracking-tight">Welcome to Synapse AI</h2>
-                <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">
-                    Your universal knowledge and workflow engine. Select a tool to get started or explore a category from the sidebar.
+        <div className="flex flex-col items-center justify-center min-h-full text-center p-4 sm:p-6 lg:p-8">
+            <div className="max-w-4xl mx-auto">
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-br from-primary via-primary/80 to-accent bg-clip-text text-transparent">
+                    Welcome to Synapse AI
+                </h1>
+                <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+                    The Universal Knowledge & Workflow Engine. Explore our suite of AI-powered tools or select a category to get started.
                 </p>
             </div>
-            <div className="max-w-4xl mx-auto">
-                <h3 className="text-xl font-semibold tracking-tight mb-4">Featured Tools</h3>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {featuredTools.map((tool) => (
-                        <ToolCard key={tool.id} tool={tool} onSelect={handleToolSelect} />
+            
+            <div className="relative mt-12 w-full max-w-5xl">
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4 p-4">
+                    {toolConfig.map((tool) => (
+                        <div
+                            key={tool.id}
+                            onClick={() => handleToolSelect(tool)}
+                            className="relative group flex flex-col items-center justify-center gap-2 p-4 aspect-square rounded-lg bg-card/50 border border-transparent hover:border-primary/50 hover:bg-card cursor-pointer transition-all duration-300 transform hover:scale-105"
+                        >
+                            <tool.icon className="h-10 w-10 text-primary transition-transform duration-300 group-hover:-translate-y-2" />
+                            <span className="text-xs font-medium text-center transition-opacity duration-300 opacity-0 group-hover:opacity-100 -translate-y-4 group-hover:translate-y-0">
+                                {tool.title}
+                            </span>
+                        </div>
                     ))}
                 </div>
             </div>
+
+            <p className="mt-12 text-muted-foreground">
+                Or, <button onClick={() => handleCategorySelect('General')} className="text-primary font-semibold hover:underline">
+                explore a category
+                </button> to begin.
+            </p>
         </div>
     );
 }
@@ -407,5 +425,3 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
-
-    
