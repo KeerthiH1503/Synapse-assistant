@@ -21,7 +21,6 @@ import {
   BookMarked,
   MessageSquareHeart,
   Search,
-  ArrowRight,
 } from 'lucide-react';
 
 import {
@@ -398,7 +397,3 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
-
-    
-
-    
