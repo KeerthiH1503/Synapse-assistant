@@ -3,29 +3,10 @@
 
 import { useState, useEffect } from 'react';
 import {
-  GraduationCap,
   BrainCircuit,
-  Code,
-  Briefcase,
-  Stethoscope,
-  TrendingUp,
-  Image,
-  FileText,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-
-const categories = [
-  { id: 'General', icon: BrainCircuit },
-  { id: 'Developers', icon: Code },
-  { id: 'Students', icon: GraduationCap },
-  { id: 'Engineering', icon: 'Wrench' }, // Placeholder for now
-  { id: 'Career', icon: Briefcase },
-  { id: 'Medical', icon: Stethoscope },
-  { id: 'Business', icon: TrendingUp },
-  { id: 'Creative', icon: Image },
-  { id: 'Productivity', icon: FileText },
-];
 
 export default function HomePage() {
     const [currentYear, setCurrentYear] = useState(new Date().getFullYear());

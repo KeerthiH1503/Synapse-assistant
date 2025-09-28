@@ -221,11 +221,6 @@ function Dashboard() {
   const { setActiveTool, activeCategory, setActiveCategory } = useWorkflow();
   const [searchQuery, setSearchQuery] = useState('');
 
-  useEffect(() => {
-    // By default, show all tools in the dashboard
-    setActiveCategory(null);
-  }, [setActiveCategory]);
-
   const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
     setActiveTool(tool.id as Tool);
   }
@@ -246,6 +241,8 @@ function Dashboard() {
     
     return tools;
   }, [activeCategory, searchQuery]);
+
+  const showDashboardWelcome = !activeCategory && !searchQuery;
   
   return (
     <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
@@ -253,7 +250,7 @@ function Dashboard() {
           <div>
             <h2 className="text-3xl font-bold tracking-tight">{activeCategory || 'All Tools'}</h2>
             <p className="text-muted-foreground mt-1">
-                Select a tool to get started.
+                {showDashboardWelcome ? 'Welcome! Select a category or search to get started.' : `Select a tool from the "${activeCategory}" category.`}
             </p>
           </div>
           <div className="relative">
