@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const JobApplicationAssistantInputSchema = z.object({
@@ -32,7 +33,7 @@ const prompt = ai.definePrompt({
   name: 'jobApplicationAssistantPrompt',
   input: {schema: JobApplicationAssistantInputSchema},
   output: {schema: JobApplicationAssistantOutputSchema},
-  model: 'gemini-1.5-flash-latest',
+  model: googleAI.model('gemini-1.5-flash-latest'),
   config: {
     safetySettings: [
       {
@@ -50,7 +51,7 @@ const prompt = ai.definePrompt({
       {
         category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
         threshold: 'BLOCK_ONLY_HIGH',
-      }
+      },
     ],
   },
   prompt: `You are an expert career coach and professional writer. Your task is to assist a user with their job application based on the provided task.

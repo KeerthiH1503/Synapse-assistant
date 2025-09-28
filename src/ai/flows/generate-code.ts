@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GenerateCodeInputSchema = z.object({
@@ -31,7 +32,7 @@ const prompt = ai.definePrompt({
   name: 'generateCodePrompt',
   input: {schema: GenerateCodeInputSchema},
   output: {schema: GenerateCodeOutputSchema},
-  model: 'gemini-1.5-flash-latest',
+  model: googleAI.model('gemini-1.5-flash-latest'),
   config: {
     safetySettings: [
       {
@@ -49,7 +50,7 @@ const prompt = ai.definePrompt({
       {
         category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
         threshold: 'BLOCK_ONLY_HIGH',
-      }
+      },
     ],
   },
   prompt: `You are an expert code generation assistant. You can generate code in any programming language based on the user's prompt.

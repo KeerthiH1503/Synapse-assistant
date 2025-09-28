@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GenerateImageInputSchema = z.object({
@@ -33,7 +34,7 @@ const generateImageFlow = ai.defineFlow(
   },
   async ({ prompt }) => {
     const {media} = await ai.generate({
-      model: 'imagen-2',
+      model: googleAI.model('imagen-2'),
       prompt: prompt,
       config: {
         safetySettings: [
@@ -52,8 +53,8 @@ const generateImageFlow = ai.defineFlow(
           {
             category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
             threshold: 'BLOCK_ONLY_HIGH',
-          }
-        ]
+          },
+        ],
       },
     });
 
