@@ -391,5 +391,3 @@ export default function DashboardPage() {
     </WorkflowProvider>
   )
 }
-
-    
