@@ -28,17 +28,9 @@ export async function generateCodeDocumentation(input: GenerateCodeDocumentation
   return generateCodeDocumentationFlow(input);
 }
 
-const generateCodeDocumentationFlow = ai.defineFlow(
-  {
-    name: 'generateCodeDocumentationFlow',
-    inputSchema: GenerateCodeDocumentationInputSchema,
-    outputSchema: GenerateCodeDocumentationOutputSchema,
-  },
-  async (input) => {
-    const response = await ai.generate({
-      model: googleAI.model('gemini-1.5-pro-latest'),
-      output: { schema: GenerateCodeDocumentationOutputSchema },
-      prompt: `You are an expert technical writer specializing in creating clear, concise, and comprehensive software documentation.
+const codeDocumentationPrompt = ai.definePrompt({
+    name: 'codeDocumentationPrompt',
+    prompt: `You are an expert technical writer specializing in creating clear, concise, and comprehensive software documentation.
 
 Your task is to analyze the provided code snippet and generate professional-grade documentation for it.
 
@@ -59,7 +51,23 @@ Please generate documentation that includes the following sections:
 
 The final output should be well-formatted, easy to read, and ready to be included in a project's README or documentation files. Use Markdown for formatting.
 `,
-      input: input,
+});
+
+
+const generateCodeDocumentationFlow = ai.defineFlow(
+  {
+    name: 'generateCodeDocumentationFlow',
+    inputSchema: GenerateCodeDocumentationInputSchema,
+    outputSchema: GenerateCodeDocumentationOutputSchema,
+  },
+  async (input) => {
+    const response = await ai.generate({
+      model: googleAI.model('gemini-1.5-pro-latest'),
+      prompt: {
+        prompt: codeDocumentationPrompt,
+        input: input,
+      },
+      output: { schema: GenerateCodeDocumentationOutputSchema },
     });
     return response.output!;
   }

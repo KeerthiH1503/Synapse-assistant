@@ -58,6 +58,11 @@ export async function generateStudyNotes(input: GenerateStudyNotesInput): Promis
   return generateStudyNotesFlow(input);
 }
 
+const studyNotesPrompt = ai.definePrompt({
+    name: 'studyNotesPrompt',
+    prompt: `You are an expert study assistant. Generate concise study notes from the following lecture content, including key concepts, definitions, and examples.\n\nLecture Content: {{{lectureContent}}}`,
+});
+
 /**
  * Genkit flow definition for generating study notes.
  */
@@ -70,9 +75,11 @@ const generateStudyNotesFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
+      prompt: {
+        prompt: studyNotesPrompt,
+        input: input
+      },
       output: { schema: GenerateStudyNotesOutputSchema },
-      prompt: `You are an expert study assistant. Generate concise study notes from the following lecture content, including key concepts, definitions, and examples.\n\nLecture Content: {{{lectureContent}}}`,
-      input: input,
     });
     return response.output!;
   }
