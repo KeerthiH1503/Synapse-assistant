@@ -211,7 +211,7 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
     </Card>
 );
 
-function WelcomeContent({ onGetStarted }: { onGetStarted: () => void }) {
+function WelcomeContent() {
   return (
     <div className="flex-1 flex items-center justify-center p-8">
       <div className="max-w-3xl text-center">
@@ -220,14 +220,8 @@ function WelcomeContent({ onGetStarted }: { onGetStarted: () => void }) {
           Welcome to Synapse AI
         </h1>
         <p className="mt-6 text-lg text-muted-foreground">
-          Your universal knowledge and workflow engine. Synapse AI integrates a powerful suite of tools to streamline your tasks in business, education, development, and more. Explore the sidebar to discover how our AI can assist you, or jump right in.
+          Your universal knowledge and workflow engine. Synapse AI integrates a powerful suite of tools to streamline your tasks in business, education, development, and more. Explore the sidebar to discover how our AI can assist you.
         </p>
-        <div className="mt-10">
-          <Button size="lg" onClick={onGetStarted}>
-            Get Started
-            <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
-        </div>
       </div>
     </div>
   );
@@ -327,7 +321,7 @@ function AppContent() {
         return <DashboardContent />;
       case 'welcome':
       default:
-        return <WelcomeContent onGetStarted={() => setActiveTool('dashboard')} />;
+        return <WelcomeContent />;
     }
   };
   
@@ -360,18 +354,6 @@ function AppContent() {
           </Button>
         </SidebarHeader>
         <SidebarContent>
-             <SidebarGroup>
-                <SidebarGroupContent>
-                    <SidebarMenu>
-                       <SidebarMenuItem>
-                           <SidebarMenuButton onClick={() => handleToolSelect('dashboard')} isActive={activeTool === 'dashboard'}>
-                               <LayoutGrid />
-                               <span>All Tools</span>
-                           </SidebarMenuButton>
-                       </SidebarMenuItem>
-                    </SidebarMenu>
-                </SidebarGroupContent>
-             </SidebarGroup>
             {categories.map(([category, tools]) => (
                 <SidebarGroup key={category}>
                     <SidebarGroupLabel>{category}</SidebarGroupLabel>
@@ -415,5 +397,3 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
-
-    
