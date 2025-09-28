@@ -33,7 +33,7 @@ const prompt = ai.definePrompt({
   name: 'jobApplicationAssistantPrompt',
   input: {schema: JobApplicationAssistantInputSchema},
   output: {schema: JobApplicationAssistantOutputSchema},
-  model: googleAI.model('gemini-1.5-flash-latest'),
+  model: googleAI.model('gemini-1.5-flash-001'),
   config: {
     safetySettings: [
       {

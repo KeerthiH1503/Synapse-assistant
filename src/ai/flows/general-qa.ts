@@ -31,7 +31,7 @@ const prompt = ai.definePrompt({
   name: 'generalQAPrompt',
   input: {schema: GeneralQAInputSchema},
   output: {schema: GeneralQAOutputSchema},
-  model: googleAI.model('gemini-1.5-flash-latest'),
+  model: googleAI.model('gemini-1.5-flash-001'),
   config: {
     safetySettings: [
       {

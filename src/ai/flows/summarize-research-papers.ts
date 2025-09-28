@@ -37,7 +37,7 @@ const prompt = ai.definePrompt({
   name: 'summarizeResearchPapersPrompt',
   input: {schema: SummarizeResearchPapersInputSchema},
   output: {schema: SummarizeResearchPapersOutputSchema},
-  model: googleAI.model('gemini-1.5-flash-latest'),
+  model: googleAI.model('gemini-1.5-flash-001'),
   config: {
     safetySettings: [
       {
