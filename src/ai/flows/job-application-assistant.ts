@@ -56,10 +56,8 @@ const jobApplicationAssistantFlow = ai.defineFlow(
   async (input) => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: {
-        prompt: jobApplicationPrompt,
-        input: input,
-      },
+      prompt: jobApplicationPrompt,
+      input: input,
       output: { schema: JobApplicationAssistantOutputSchema },
     });
     return response.output!;

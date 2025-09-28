@@ -51,10 +51,8 @@ const generateCodeFlow = ai.defineFlow(
   async (input) => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: {
-        prompt: generateCodePrompt,
-        input: input,
-      },
+      prompt: generateCodePrompt,
+      input: input,
       output: { schema: GenerateCodeOutputSchema },
     });
     return response.output!;

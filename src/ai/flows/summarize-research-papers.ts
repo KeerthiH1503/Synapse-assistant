@@ -57,10 +57,8 @@ const summarizeResearchPapersFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: {
-        prompt: summarizePapersPrompt,
-        input: input,
-      },
+      prompt: summarizePapersPrompt,
+      input: input,
       output: { schema: SummarizeResearchPapersOutputSchema },
     });
     return response.output!;

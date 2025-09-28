@@ -66,10 +66,8 @@ const generatePatientEducationMaterialFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: {
-        prompt: patientEducationPrompt,
-        input: input,
-      },
+      prompt: patientEducationPrompt,
+      input: input,
       output: { schema: GeneratePatientEducationMaterialOutputSchema },
     });
     return response.output!;

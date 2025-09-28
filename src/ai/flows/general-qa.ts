@@ -43,10 +43,8 @@ const generalQAFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: {
-          prompt: generalQAPrompt,
-          input: input
-      },
+      prompt: generalQAPrompt,
+      input: input,
       output: { schema: GeneralQAOutputSchema },
     });
     return response.output!;

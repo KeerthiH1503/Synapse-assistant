@@ -63,10 +63,8 @@ const symptomCheckerFlow = ai.defineFlow(
   async (input) => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: {
-        prompt: symptomCheckerPrompt,
-        input: input,
-      },
+      prompt: symptomCheckerPrompt,
+      input: input,
       output: { schema: SymptomCheckerOutputSchema },
     });
     return response.output!;

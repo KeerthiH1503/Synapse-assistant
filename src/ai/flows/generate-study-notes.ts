@@ -75,10 +75,8 @@ const generateStudyNotesFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: {
-        prompt: studyNotesPrompt,
-        input: input
-      },
+      prompt: studyNotesPrompt,
+      input: input,
       output: { schema: GenerateStudyNotesOutputSchema },
     });
     return response.output!;

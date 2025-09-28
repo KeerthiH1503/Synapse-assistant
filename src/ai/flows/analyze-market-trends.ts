@@ -80,10 +80,8 @@ const analyzeMarketTrendsFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: {
-        prompt: marketTrendsPrompt,
-        input: input,
-      },
+      prompt: marketTrendsPrompt,
+      input: input,
       output: { schema: AnalyzeMarketTrendsOutputSchema },
     });
     return response.output!;

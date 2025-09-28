@@ -86,10 +86,8 @@ const personalizedLearningPathFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: {
-        prompt: learningPathPrompt,
-        input: input,
-      },
+      prompt: learningPathPrompt,
+      input: input,
       output: { schema: PersonalizedLearningPathOutputSchema },
     });
     return response.output!;

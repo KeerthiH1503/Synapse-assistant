@@ -42,8 +42,6 @@ Target Language: {{{targetLanguage}}}
 
 {{#if sourceLanguage}}
 Source Language: {{{sourceLanguage}}}
-{{else}}
-The source language should be auto-detected.
 {{/if}}
 
 First, provide the direct translation.
@@ -63,10 +61,8 @@ const translateTextFlow = ai.defineFlow(
   async (input) => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: {
-        prompt: translateTextPrompt,
-        input: input,
-      },
+      prompt: translateTextPrompt,
+      input: input,
       output: { schema: TranslateTextOutputSchema },
     });
     return response.output!;

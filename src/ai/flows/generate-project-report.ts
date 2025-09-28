@@ -65,10 +65,8 @@ const generateProjectReportFlow = ai.defineFlow(
   async (input) => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: {
-        prompt: projectReportPrompt,
-        input: input,
-      },
+      prompt: projectReportPrompt,
+      input: input,
       output: { schema: GenerateProjectReportOutputSchema },
     });
     return response.output!;

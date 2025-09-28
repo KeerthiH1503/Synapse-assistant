@@ -73,10 +73,8 @@ const generateEngineeringProjectIdeasFlow = ai.defineFlow(
   async (input) => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: {
-        prompt: engineeringProjectIdeasPrompt,
-        input: input,
-      },
+      prompt: engineeringProjectIdeasPrompt,
+      input: input,
       output: { schema: GenerateEngineeringProjectIdeasOutputSchema },
     });
     return response.output!;
