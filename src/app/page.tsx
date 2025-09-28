@@ -23,6 +23,15 @@ import {
   Search,
   LayoutGrid,
   ArrowRight,
+  Home,
+  Package,
+  Heart,
+  BriefcaseBusiness,
+  GraduationCapIcon,
+  Sparkles,
+  FlaskConical,
+  User,
+  Monitor,
 } from 'lucide-react';
 
 import {
@@ -58,12 +67,9 @@ import {
   SidebarFooter,
   SidebarTrigger,
   SidebarInset,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarGroupContent,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarMenuButton
+  SidebarMenuButton,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -198,13 +204,26 @@ const toolConfig: Array<{id: Tool, title: string, description: string, icon: Rea
     },
 ];
 
+const categoryIcons: Record<Category, React.ElementType> = {
+    'General': Package,
+    'Developers': Monitor,
+    'Productivity': Briefcase,
+    'Medical': Heart,
+    'Business': BriefcaseBusiness,
+    'Students': GraduationCapIcon,
+    'Creative': Sparkles,
+    'Engineering': FlaskConical,
+    'Career': User,
+}
+
+
 const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: (tool: Tool) => void }) => (
     <Card
         onClick={() => onSelect(tool.id)}
-        className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-all"
+        className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-all group"
     >
         <CardHeader className="flex flex-row items-start gap-4">
-            <tool.icon className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+            <tool.icon className="h-6 w-6 text-primary flex-shrink-0 mt-1 transition-transform group-hover:scale-110" />
             <div>
                 <CardTitle className="text-base">{tool.title}</CardTitle>
                 <CardDescription className="pt-1 text-xs">{tool.description}</CardDescription>
@@ -213,7 +232,7 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
     </Card>
 );
 
-function WelcomeContent({ onGetStarted }: { onGetStarted: () => void }) {
+function WelcomeContent() {
   return (
     <div className="flex-1 flex items-center justify-center p-8">
       <div className="max-w-3xl text-center">
@@ -225,54 +244,6 @@ function WelcomeContent({ onGetStarted }: { onGetStarted: () => void }) {
           Your universal knowledge and workflow engine. Synapse AI integrates a powerful suite of tools to streamline your tasks in business, education, development, and more. Explore the sidebar to discover how our AI can assist you.
         </p>
       </div>
-    </div>
-  );
-}
-
-
-function DashboardContent() {
-  const { setActiveTool } = useWorkflow();
-  const [searchQuery, setSearchQuery] = useState('');
-  
-  const handleToolSelect = (toolId: Tool) => {
-    setActiveTool(toolId);
-  }
-
-  const filteredTools = useMemo(() => {
-    if (!searchQuery) return toolConfig;
-
-    return toolConfig.filter(tool =>
-        (tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-         tool.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-         tool.category.toLowerCase().includes(searchQuery.toLowerCase()))
-    );
-  }, [searchQuery]);
-  
-  return (
-    <div className="flex-1 space-y-6 p-8">
-      <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight">All Tools</h2>
-            <p className="text-muted-foreground mt-1">
-                Select a tool to get started.
-            </p>
-          </div>
-          <div className="relative">
-             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-             <Input 
-                placeholder="Search tools..."
-                className="w-64 pl-10"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-             />
-          </div>
-      </div>
-      
-       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredTools.map((tool) => (
-              <ToolCard key={tool.id} tool={tool} onSelect={handleToolSelect} />
-          ))}
-       </div>
     </div>
   );
 }
@@ -289,7 +260,7 @@ function CategoryContent({ category, onToolSelect }: { category: Category, onToo
   }, [searchQuery, category]);
   
   return (
-    <div className="flex-1 space-y-6 p-8">
+    <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8 animate-in fade-in-50 duration-300">
       <div className="flex items-center justify-between">
           <div>
             <h2 className="text-3xl font-bold tracking-tight">{category} Tools</h2>
@@ -330,7 +301,7 @@ function AppContent() {
 
   const handleCategorySelect = (category: Category) => {
     setActiveCategory(category);
-    setActiveTool('dashboard'); // A generic view state
+    setActiveTool('dashboard'); 
   };
   
   const handleShowWelcome = () => {
@@ -364,7 +335,7 @@ function AppContent() {
         return <CategoryContent category={activeCategory} onToolSelect={setActiveTool} />;
     }
     
-    return <WelcomeContent onGetStarted={() => setActiveCategory(null)} />;
+    return <WelcomeContent />;
   };
   
   const handleToolSelect = (toolId: Tool) => {
@@ -373,7 +344,7 @@ function AppContent() {
   };
 
   const categories = useMemo(() => {
-      return Array.from(new Set(toolConfig.map(t => t.category)));
+      return Array.from(new Set(toolConfig.map(t => t.category))).sort();
   }, []);
 
   return (
@@ -391,16 +362,31 @@ function AppContent() {
         </SidebarHeader>
         <SidebarContent>
             <SidebarMenu>
-                 {categories.map((category) => (
-                    <SidebarMenuItem key={category}>
-                        <SidebarMenuButton 
-                            onClick={() => handleCategorySelect(category)} 
-                            isActive={activeCategory === category && activeTool === 'dashboard'}
-                        >
-                            <span>{category}</span>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                ))}
+                 <SidebarMenuItem>
+                    <SidebarMenuButton 
+                        onClick={handleShowWelcome}
+                        isActive={!activeCategory}
+                        className="justify-start gap-2"
+                    >
+                        <Home />
+                        <span>Home</span>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                 {categories.map((category) => {
+                    const Icon = categoryIcons[category] || Package;
+                    return (
+                        <SidebarMenuItem key={category}>
+                            <SidebarMenuButton 
+                                onClick={() => handleCategorySelect(category)} 
+                                isActive={activeCategory === category}
+                                className="justify-start gap-2"
+                            >
+                                <Icon />
+                                <span>{category}</span>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    )
+                 })}
             </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
@@ -428,3 +414,5 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
+
+    
