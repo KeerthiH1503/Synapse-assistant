@@ -92,7 +92,8 @@ export type Tool =
   | 'code-documenter'
   | 'feedback'
   | 'dashboard'
-  | 'welcome';
+  | 'welcome'
+  | 'search';
 
 export type Category = 'General' | 'Developers' | 'Productivity' | 'Medical' | 'Business' | 'Students' | 'Creative' | 'Engineering' | 'Career';
 
@@ -249,15 +250,9 @@ function WelcomeContent() {
 }
 
 function CategoryContent({ category, onToolSelect }: { category: Category, onToolSelect: (tool: Tool) => void }) {
-  const [searchQuery, setSearchQuery] = useState('');
-
   const filteredTools = useMemo(() => {
-    return toolConfig.filter(tool =>
-        tool.category === category &&
-        (tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-         tool.description.toLowerCase().includes(searchQuery.toLowerCase()))
-    );
-  }, [searchQuery, category]);
+    return toolConfig.filter(tool => tool.category === category);
+  }, [category]);
   
   return (
     <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8 animate-in fade-in-50 duration-300">
@@ -267,15 +262,6 @@ function CategoryContent({ category, onToolSelect }: { category: Category, onToo
             <p className="text-muted-foreground mt-1">
                 Select a tool to get started.
             </p>
-          </div>
-          <div className="relative">
-             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-             <Input 
-                placeholder={`Search ${category} tools...`}
-                className="w-64 pl-10"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-             />
           </div>
       </div>
       
@@ -293,6 +279,7 @@ function AppContent() {
   const { activeTool, setActiveTool } = useWorkflow();
   const [activeCategory, setActiveCategory] = useState<Category | null>(null);
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+  const [searchQuery, setSearchQuery] = useState('');
   const isMobile = useIsMobile();
   
   useEffect(() => {
@@ -302,14 +289,52 @@ function AppContent() {
   const handleCategorySelect = (category: Category) => {
     setActiveCategory(category);
     setActiveTool('dashboard'); 
+    setSearchQuery('');
   };
   
   const handleShowWelcome = () => {
     setActiveTool('welcome');
     setActiveCategory(null);
+    setSearchQuery('');
   };
   
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+    if (query) {
+      setActiveTool('search');
+      setActiveCategory(null);
+    } else {
+      handleShowWelcome();
+    }
+  };
+
+  const searchedTools = useMemo(() => {
+    if (!searchQuery) return [];
+    return toolConfig.filter(tool =>
+        tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        tool.description.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery]);
+
   const renderTool = () => {
+    if (activeTool === 'search') {
+        return (
+            <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8 animate-in fade-in-50 duration-300">
+                <h2 className="text-3xl font-bold tracking-tight">Search Results for "{searchQuery}"</h2>
+                {searchedTools.length > 0 ? (
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {searchedTools.map((tool) => (
+                            <ToolCard key={tool.id} tool={tool} onSelect={setActiveTool} />
+                        ))}
+                    </div>
+                ) : (
+                    <p className="text-muted-foreground">No tools found matching your search.</p>
+                )}
+            </div>
+        );
+    }
+
     if (activeTool !== 'welcome' && activeTool !== 'dashboard') {
         switch (activeTool) {
             case 'medical-summary': return <MedicalSummary />;
@@ -345,8 +370,7 @@ function AppContent() {
 
   const categories = useMemo(() => {
       const allCategories: Category[] = ['General', 'Students', 'Developers', 'Engineering', 'Career', 'Business', 'Creative', 'Medical', 'Productivity'];
-      const availableCategories = new Set(toolConfig.map(t => t.category));
-      return allCategories.filter(c => availableCategories.has(c));
+      return allCategories;
   }, []);
 
   return (
@@ -363,11 +387,22 @@ function AppContent() {
           </Button>
         </SidebarHeader>
         <SidebarContent>
+            <div className="p-2">
+                <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                        placeholder="Search tools..."
+                        className="w-full pl-10"
+                        value={searchQuery}
+                        onChange={handleSearchChange}
+                    />
+                </div>
+            </div>
             <SidebarMenu>
                  <SidebarMenuItem>
                     <SidebarMenuButton 
                         onClick={handleShowWelcome}
-                        isActive={!activeCategory}
+                        isActive={!activeCategory && activeTool === 'welcome'}
                         className="justify-start gap-2"
                     >
                         <Home />
@@ -416,3 +451,5 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
+
+    
