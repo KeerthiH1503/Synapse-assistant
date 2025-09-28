@@ -29,7 +29,7 @@ export async function generateCode(input: GenerateCodeInput): Promise<GenerateCo
 
 const prompt = ai.definePrompt({
   name: 'generateCodePrompt',
-  model: 'gemini-pro',
+  model: 'googleai/gemini-pro',
   input: {schema: GenerateCodeInputSchema},
   output: {schema: GenerateCodeOutputSchema},
   config: {

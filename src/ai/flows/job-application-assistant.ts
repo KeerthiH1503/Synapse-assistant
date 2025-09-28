@@ -30,7 +30,7 @@ export async function jobApplicationAssistant(input: JobApplicationAssistantInpu
 
 const prompt = ai.definePrompt({
   name: 'jobApplicationAssistantPrompt',
-  model: 'gemini-pro',
+  model: 'googleai/gemini-pro',
   input: {schema: JobApplicationAssistantInputSchema},
   output: {schema: JobApplicationAssistantOutputSchema},
   config: {

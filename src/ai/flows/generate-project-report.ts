@@ -35,7 +35,7 @@ export async function generateProjectReport(input: GenerateProjectReportInput): 
 
 const prompt = ai.definePrompt({
   name: 'generateProjectReportPrompt',
-  model: 'gemini-pro',
+  model: 'googleai/gemini-pro',
   input: {schema: GenerateProjectReportInputSchema},
   output: {schema: GenerateProjectReportOutputSchema},
   config: {

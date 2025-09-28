@@ -29,7 +29,7 @@ export async function generateCodeDocumentation(input: GenerateCodeDocumentation
 
 const prompt = ai.definePrompt({
   name: 'generateCodeDocumentationPrompt',
-  model: 'gemini-pro',
+  model: 'googleai/gemini-pro',
   input: {schema: GenerateCodeDocumentationInputSchema},
   output: {schema: GenerateCodeDocumentationOutputSchema},
   config: {
