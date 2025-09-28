@@ -289,10 +289,7 @@ function ApiKeyWarning() {
     const [isVisible, setIsVisible] = useState(false);
     
     useEffect(() => {
-        // This check runs on the client-side after hydration.
-        // It checks for an environment variable that is ONLY set if the API key is missing.
-        // This avoids needing to expose the API key to the client.
-        if (process.env.NEXT_PUBLIC_SHOW_BANNER_API_KEY_MISSING) {
+        if (process.env.NEXT_PUBLIC_SHOW_BANNER_API_KEY_MISSING === "true") {
             setIsVisible(true);
         }
     }, []);
