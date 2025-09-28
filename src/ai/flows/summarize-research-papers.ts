@@ -33,9 +33,18 @@ export async function summarizeResearchPapers(
   return summarizeResearchPapersFlow(input);
 }
 
-const summarizePapersPrompt = ai.definePrompt({
-    name: 'summarizePapersPrompt',
-    prompt: `You are an expert researcher capable of distilling complex documents into concise summaries.
+const summarizeResearchPapersFlow = ai.defineFlow(
+  {
+    name: 'summarizeResearchPapersFlow',
+    inputSchema: SummarizeResearchPapersInputSchema,
+    outputSchema: SummarizeResearchPapersOutputSchema,
+  },
+  async input => {
+    const response = await ai.generate({
+      model: googleAI.model('gemini-1.5-pro-latest'),
+      input: input,
+      output: { schema: SummarizeResearchPapersOutputSchema },
+      prompt: `You are an expert researcher capable of distilling complex documents into concise summaries.
 
 You will receive a list of documents. For each one, identify the key findings and conclusions.
 
@@ -46,20 +55,6 @@ Documents:
 Document {{@index}}:
 {{media url=this}}
 {{/each}}`,
-});
-
-const summarizeResearchPapersFlow = ai.defineFlow(
-  {
-    name: 'summarizeResearchPapersFlow',
-    inputSchema: SummarizeResearchPapersInputSchema,
-    outputSchema: SummarizeResearchPapersOutputSchema,
-  },
-  async input => {
-    const response = await ai.generate({
-      model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: summarizePapersPrompt,
-      input: input,
-      output: { schema: SummarizeResearchPapersOutputSchema },
     });
     return response.output!;
   }

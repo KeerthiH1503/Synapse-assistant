@@ -36,9 +36,18 @@ export async function symptomChecker(input: SymptomCheckerInput): Promise<Sympto
   return symptomCheckerFlow(input);
 }
 
-const symptomCheckerPrompt = ai.definePrompt({
-    name: 'symptomCheckerPrompt',
-    prompt: `You are a helpful AI medical assistant designed to provide preliminary symptom analysis. You are not a doctor and your analysis does not replace a professional medical diagnosis.
+const symptomCheckerFlow = ai.defineFlow(
+  {
+    name: 'symptomCheckerFlow',
+    inputSchema: SymptomCheckerInputSchema,
+    outputSchema: SymptomCheckerOutputSchema,
+  },
+  async (input) => {
+    const response = await ai.generate({
+      model: googleAI.model('gemini-1.5-pro-latest'),
+      input: input,
+      output: { schema: SymptomCheckerOutputSchema },
+      prompt: `You are a helpful AI medical assistant designed to provide preliminary symptom analysis. You are not a doctor and your analysis does not replace a professional medical diagnosis.
 
 IMPORTANT: Your primary goal is to be cautious and responsible.
 
@@ -52,20 +61,6 @@ Based on this information, perform the following tasks:
 2.  Generate a standard disclaimer stating that this is an AI-powered tool, not a substitute for professional medical advice, diagnosis, or treatment, and the user should always consult with a qualified healthcare provider for any medical concerns.
 
 Analyze the symptoms carefully and provide a safe, responsible, and helpful response.`,
-});
-
-const symptomCheckerFlow = ai.defineFlow(
-  {
-    name: 'symptomCheckerFlow',
-    inputSchema: SymptomCheckerInputSchema,
-    outputSchema: SymptomCheckerOutputSchema,
-  },
-  async (input) => {
-    const response = await ai.generate({
-      model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: symptomCheckerPrompt,
-      input: input,
-      output: { schema: SymptomCheckerOutputSchema },
     });
     return response.output!;
   }

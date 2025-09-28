@@ -27,13 +27,6 @@ export async function generalQA(input: GeneralQAInput): Promise<GeneralQAOutput>
   return generalQAFlow(input);
 }
 
-const generalQAPrompt = ai.definePrompt({
-    name: 'generalQAPrompt',
-    prompt: `You are a helpful AI assistant. Your primary goal is to answer the user's question.
-
-User Question: {{{question}}}`,
-});
-
 const generalQAFlow = ai.defineFlow(
   {
     name: 'generalQAFlow',
@@ -43,9 +36,11 @@ const generalQAFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: generalQAPrompt,
       input: input,
       output: { schema: GeneralQAOutputSchema },
+      prompt: `You are a helpful AI assistant. Your primary goal is to answer the user's question.
+
+User Question: {{{question}}}`,
     });
     return response.output!;
   }

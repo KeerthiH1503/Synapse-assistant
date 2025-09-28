@@ -43,9 +43,18 @@ export async function generateEngineeringProjectIdeas(input: GenerateEngineering
   return generateEngineeringProjectIdeasFlow(input);
 }
 
-const engineeringProjectIdeasPrompt = ai.definePrompt({
-    name: 'engineeringProjectIdeasPrompt',
-    prompt: `
+const generateEngineeringProjectIdeasFlow = ai.defineFlow(
+  {
+    name: 'generateEngineeringProjectIdeasFlow',
+    inputSchema: GenerateEngineeringProjectIdeasInputSchema,
+    outputSchema: GenerateEngineeringProjectIdeasOutputSchema,
+  },
+  async (input) => {
+    const response = await ai.generate({
+      model: googleAI.model('gemini-1.5-pro-latest'),
+      input: input,
+      output: { schema: GenerateEngineeringProjectIdeasOutputSchema },
+      prompt: `
 You are an expert career mentor who provides students with highly detailed and actionable project roadmaps. For UI/UX projects, suggest tools like Figma, Adobe XD, etc.
 
 A student has provided the following information:
@@ -62,20 +71,6 @@ Based on this, generate 3 distinct and innovative project ideas. For each idea, 
 6.  **potentialChallenges**: A brief, realistic summary of potential challenges the student might face.
 
 Ensure all fields are populated with detailed, high-quality information tailored to the specified discipline, interests, and complexity level.`,
-});
-
-const generateEngineeringProjectIdeasFlow = ai.defineFlow(
-  {
-    name: 'generateEngineeringProjectIdeasFlow',
-    inputSchema: GenerateEngineeringProjectIdeasInputSchema,
-    outputSchema: GenerateEngineeringProjectIdeasOutputSchema,
-  },
-  async (input) => {
-    const response = await ai.generate({
-      model: googleAI.model('gemini-1.5-pro-latest'),
-      prompt: engineeringProjectIdeasPrompt,
-      input: input,
-      output: { schema: GenerateEngineeringProjectIdeasOutputSchema },
     });
     return response.output!;
   }
