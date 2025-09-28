@@ -39,7 +39,7 @@ const prompt = ai.definePrompt({
   name: 'symptomCheckerPrompt',
   input: {schema: SymptomCheckerInputSchema},
   output: {schema: SymptomCheckerOutputSchema},
-  model: 'gemini-1.0-pro-001',
+  model: 'gemini-pro',
   prompt: `You are a helpful AI medical assistant designed to provide preliminary symptom analysis. You are not a doctor and your analysis does not replace a professional medical diagnosis.
 
 IMPORTANT: Your primary goal is to be cautious and responsible.

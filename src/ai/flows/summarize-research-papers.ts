@@ -36,7 +36,7 @@ const prompt = ai.definePrompt({
   name: 'summarizeResearchPapersPrompt',
   input: {schema: SummarizeResearchPapersInputSchema},
   output: {schema: SummarizeResearchPapersOutputSchema},
-  model: 'gemini-1.0-pro-001',
+  model: 'gemini-pro',
   prompt: `You are an expert researcher capable of distilling complex documents into concise summaries.
 
 You will receive a list of documents. For each one, identify the key findings and conclusions.

@@ -31,7 +31,7 @@ const prompt = ai.definePrompt({
   name: 'generateCodePrompt',
   input: {schema: GenerateCodeInputSchema},
   output: {schema: GenerateCodeOutputSchema},
-  model: 'gemini-1.0-pro-001',
+  model: 'gemini-pro',
   prompt: `You are an expert code generation assistant. You can generate code in any programming language based on the user's prompt.
 
 Your task is to analyze the user's prompt and generate the corresponding code. You should also identify the programming language of the generated code.

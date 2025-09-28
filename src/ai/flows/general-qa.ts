@@ -30,7 +30,7 @@ const prompt = ai.definePrompt({
   name: 'generalQAPrompt',
   input: {schema: GeneralQAInputSchema},
   output: {schema: GeneralQAOutputSchema},
-  model: 'gemini-1.0-pro-001',
+  model: 'gemini-pro',
   prompt: `You are a helpful AI assistant. Your primary goal is to answer the user's question.
 
 User Question: {{{question}}}`,

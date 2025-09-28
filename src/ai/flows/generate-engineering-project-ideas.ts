@@ -46,7 +46,7 @@ const prompt = ai.definePrompt({
   name: 'generateEngineeringProjectIdeasPrompt',
   input: {schema: GenerateEngineeringProjectIdeasInputSchema},
   output: {schema: GenerateEngineeringProjectIdeasOutputSchema},
-  model: 'gemini-1.0-pro-001',
+  model: 'gemini-pro',
   prompt: `
 You are an expert career mentor who provides students with highly detailed and actionable project roadmaps. For UI/UX projects, suggest tools like Figma, Adobe XD, etc.
 
