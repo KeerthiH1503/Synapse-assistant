@@ -32,6 +32,7 @@ import {
   FlaskConical,
   User,
   Monitor,
+  AlertTriangle,
 } from 'lucide-react';
 
 import {
@@ -75,6 +76,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 
 export type Tool =
@@ -274,13 +276,50 @@ function CategoryContent({ category, onToolSelect }: { category: Category, onToo
           </div>
       </div>
       
-       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredTools.map((tool) => (
               <ToolCard key={tool.id} tool={tool} onSelect={onToolSelect} />
           ))}
        </div>
     </div>
   );
+}
+
+function ApiKeyWarning() {
+    // A simple client-side check. The real check is on the server.
+    // This state is just to allow the user to dismiss the banner.
+    const [isVisible, setIsVisible] = useState(true);
+
+    if (!isVisible) return null;
+    
+    // We render this only on the client after mount to avoid hydration mismatches.
+    const [isClient, setIsClient] = useState(false);
+    useEffect(() => setIsClient(true), []);
+
+    if (!isClient) return null;
+
+    // This is a placeholder check. In a real app, you might have a different way 
+    // to know if the key is missing on the client, but for this demo,
+    // we will rely on the server warning and show this banner as a helper.
+    // We'll show it if a certain env var is NOT set during the build.
+    if (process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+        return null;
+    }
+
+    return (
+        <div className="p-4">
+            <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Configuration Error: API Key is Missing</AlertTitle>
+                <AlertDescription>
+                    The application cannot connect to the AI service. Please add your `GEMINI_API_KEY` to the `.env` file in the project's root directory and restart the server.
+                </AlertDescription>
+                <button onClick={() => setIsVisible(false)} className="absolute top-2 right-2 text-destructive/70 hover:text-destructive">
+                    <X className="h-5 w-5" />
+                </button>
+            </Alert>
+        </div>
+    )
 }
 
 
@@ -446,6 +485,7 @@ function AppContent() {
           <OmniHeader>
              {isMobile && <SidebarTrigger />}
           </OmniHeader>
+          <ApiKeyWarning />
           <main className="flex-1 flex flex-col">{renderTool()}</main>
         </div>
       </SidebarInset>
@@ -460,9 +500,3 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
-
-    
-
-    
-
-    
