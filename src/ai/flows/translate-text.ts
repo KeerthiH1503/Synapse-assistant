@@ -34,7 +34,7 @@ const prompt = ai.definePrompt({
   name: 'translateTextPrompt',
   input: {schema: TranslateTextInputSchema},
   output: {schema: TranslateTextOutputSchema},
-  model: 'gemini-1.0-pro',
+  model: 'gemini-1.5-flash-latest',
   config: {
     safetySettings: [
       {

@@ -64,7 +64,7 @@ const generateStudyNotesPrompt = ai.definePrompt({
   name: 'generateStudyNotesPrompt',
   input: {schema: GenerateStudyNotesInputSchema},
   output: {schema: GenerateStudyNotesOutputSchema},
-  model: 'gemini-1.0-pro',
+  model: 'gemini-1.5-flash-latest',
   config: {
     safetySettings: [
       {

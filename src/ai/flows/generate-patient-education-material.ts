@@ -45,7 +45,7 @@ const prompt = ai.definePrompt({
   name: 'generatePatientEducationMaterialPrompt',
   input: {schema: GeneratePatientEducationMaterialInputSchema},
   output: {schema: GeneratePatientEducationMaterialOutputSchema},
-  model: 'gemini-1.0-pro',
+  model: 'gemini-1.5-flash-latest',
   config: {
     safetySettings: [
       {

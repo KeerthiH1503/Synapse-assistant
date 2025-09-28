@@ -54,7 +54,7 @@ const prompt = ai.definePrompt({
   name: 'analyzeMarketTrendsPrompt',
   input: {schema: AnalyzeMarketTrendsInputSchema},
   output: {schema: AnalyzeMarketTrendsOutputSchema},
-  model: 'gemini-1.0-pro',
+  model: 'gemini-1.5-flash-latest',
   config: {
     safetySettings: [
       {

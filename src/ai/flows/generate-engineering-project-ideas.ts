@@ -26,7 +26,7 @@ const ProjectPlanStepSchema = z.object({
 
 const ProjectIdeaSchema = z.object({
     title: z.string().describe('The title of the project idea.'),
-    description: z.string().describe('A detailed description of the project idea.'),
+    description: z.string().describe('A detailed description of the project\'s goals, target users, and functionality.'),
     requiredSkills: z.array(z.string()).describe('A list of skills required or that will be learned.'),
     technologies: z.array(z.string()).describe('A list of specific technologies, libraries, or frameworks to be used.'),
     projectPlan: z.array(ProjectPlanStepSchema).describe('A high-level, step-by-step plan to execute the project.'),
@@ -46,7 +46,7 @@ const prompt = ai.definePrompt({
   name: 'generateEngineeringProjectIdeasPrompt',
   input: {schema: GenerateEngineeringProjectIdeasInputSchema},
   output: {schema: GenerateEngineeringProjectIdeasOutputSchema},
-  model: 'gemini-1.0-pro',
+  model: 'gemini-1.5-flash-latest',
   config: {
     safetySettings: [
       {
