@@ -27,7 +27,7 @@ export async function generalQA(input: GeneralQAInput): Promise<GeneralQAOutput>
 
 const prompt = ai.definePrompt({
   name: 'generalQAPrompt',
-  model: 'googleai/gemini-1.5-pro-latest',
+  model: 'googleai/gemini-1.5-pro',
   input: {schema: GeneralQAInputSchema},
   output: {schema: GeneralQAOutputSchema},
   config: {
