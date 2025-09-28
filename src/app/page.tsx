@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Briefcase,
   GraduationCap,
@@ -84,8 +84,7 @@ export type Tool =
   | 'project-report'
   | 'code-documenter'
   | 'feedback'
-  | 'dashboard'
-  | 'welcome';
+  | 'dashboard';
 
 const toolConfig = [
     {
@@ -198,39 +197,17 @@ const toolConfig = [
 const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: (tool: (typeof toolConfig)[0]) => void }) => (
     <Card
         onClick={() => onSelect(tool)}
-        className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-all group bg-card/50 backdrop-blur-sm"
+        className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-all"
     >
-        <CardHeader className="flex flex-row items-start gap-4 p-4">
-            <tool.icon className="h-8 w-8 text-primary flex-shrink-0 mt-1 transition-transform group-hover:scale-110" />
-            <div className="flex-1">
+        <CardHeader className="flex flex-row items-start gap-4">
+            <tool.icon className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+            <div>
                 <CardTitle className="text-base">{tool.title}</CardTitle>
-                <CardDescription className="pt-1 text-xs line-clamp-2">{tool.description}</CardDescription>
+                <CardDescription className="pt-1 text-xs">{tool.description}</CardDescription>
             </div>
         </CardHeader>
     </Card>
 );
-
-function WelcomeContent() {
-  const { setActiveTool } = useWorkflow();
-
-  return (
-    <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-      <div className="text-center max-w-2xl mx-auto">
-        <BrainCircuit className="w-16 h-16 mx-auto text-primary" />
-        <h2 className="mt-6 text-4xl font-bold tracking-tight">Welcome to Synapse AI</h2>
-        <p className="mt-4 text-lg text-muted-foreground">
-          Your universal knowledge and workflow engine. Select a tool from the sidebar to begin, or explore all available tools.
-        </p>
-        <div className="mt-8">
-          <Button size="lg" onClick={() => setActiveTool('dashboard')}>
-            Explore All Tools
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 
 function DashboardContent() {
   const { setActiveTool } = useWorkflow();
@@ -251,8 +228,8 @@ function DashboardContent() {
   }, [searchQuery]);
   
   return (
-    <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="flex-1 space-y-6 p-8">
+      <div className="flex items-center justify-between">
           <div>
             <h2 className="text-3xl font-bold tracking-tight">All Tools</h2>
             <p className="text-muted-foreground mt-1">
@@ -263,21 +240,18 @@ function DashboardContent() {
              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
              <Input 
                 placeholder="Search tools..."
-                className="w-full sm:w-64 pl-10"
+                className="w-64 pl-10"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
              />
           </div>
       </div>
       
-       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
+       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredTools.map((tool) => (
               <ToolCard key={tool.id} tool={tool} onSelect={handleToolSelect} />
           ))}
        </div>
-       {filteredTools.length === 0 && (
-          <p className="text-muted-foreground text-center py-8">No tools found for your search.</p>
-       )}
     </div>
   );
 }
@@ -325,10 +299,8 @@ function AppContent() {
       case 'general-assistant':
         return <GeneralAssistant />;
       case 'dashboard':
-        return <DashboardContent />;
-      case 'welcome':
       default:
-        return <WelcomeContent />;
+        return <DashboardContent />;
     }
   };
   
@@ -351,7 +323,7 @@ function AppContent() {
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-            <Button variant="ghost" className="p-2 justify-start h-auto" onClick={() => setActiveTool('welcome')} asChild>
+            <Button variant="ghost" className="p-2 justify-start h-auto" onClick={() => setActiveTool('dashboard')} asChild>
               <Link href="/">
                 <div className="flex items-center gap-2">
                     <BrainCircuit className="w-6 h-6 text-primary" />
