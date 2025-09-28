@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Tool } from '@/app/dashboard/page';
+import { Tool } from '@/app/page';
 import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
 
 interface WorkflowContextType {
@@ -47,3 +47,5 @@ export const useWorkflow = (): WorkflowContextType => {
   }
   return context;
 };
+
+    

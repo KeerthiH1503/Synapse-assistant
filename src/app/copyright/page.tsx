@@ -52,7 +52,7 @@ export default function CopyrightPage() {
             </p>
              <div className="text-center pt-6">
                 <Button asChild>
-                    <Link href="/dashboard">Return to Dashboard</Link>
+                    <Link href="/">Return to Dashboard</Link>
                 </Button>
             </div>
           </CardContent>
@@ -64,3 +64,5 @@ export default function CopyrightPage() {
     </div>
   );
 }
+
+    
