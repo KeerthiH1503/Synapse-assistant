@@ -55,7 +55,13 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarTrigger,
-  SidebarInset
+  SidebarInset,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -317,6 +323,17 @@ function AppContent() {
     setActiveTool(tool.id as Tool);
   };
 
+  const categories = useMemo(() => {
+    const cats = toolConfig.reduce((acc, tool) => {
+        if (!acc[tool.category]) {
+            acc[tool.category] = [];
+        }
+        acc[tool.category].push(tool);
+        return acc;
+    }, {} as Record<string, typeof toolConfig>);
+    return Object.entries(cats);
+  }, []);
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -342,9 +359,9 @@ function AppContent() {
                  />
               </div>
            </div>
-            {searchQuery && (
-              <div className="p-2 space-y-2">
-                <p className="text-xs text-muted-foreground px-2">Results</p>
+            {searchQuery ? (
+              <div className="p-2 space-y-1">
+                <p className="text-xs text-muted-foreground px-2 pt-2">Results</p>
                 {filteredTools.length > 0 ? (
                   filteredTools.map((tool) => (
                     <Button
@@ -363,6 +380,26 @@ function AppContent() {
                   </p>
                 )}
               </div>
+            ) : (
+                <>
+                {categories.map(([category, tools]) => (
+                    <SidebarGroup key={category}>
+                        <SidebarGroupLabel>{category}</SidebarGroupLabel>
+                        <SidebarGroupContent>
+                            <SidebarMenu>
+                                {tools.map(tool => (
+                                    <SidebarMenuItem key={tool.id}>
+                                        <SidebarMenuButton onClick={() => handleToolSelect(tool)} isActive={activeTool === tool.id}>
+                                            <tool.icon />
+                                            <span>{tool.title}</span>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                ))}
+                            </SidebarMenu>
+                        </SidebarGroupContent>
+                    </SidebarGroup>
+                ))}
+                </>
             )}
         </SidebarContent>
         <SidebarFooter>
@@ -390,5 +427,3 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
-
-    
