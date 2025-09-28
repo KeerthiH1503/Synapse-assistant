@@ -89,7 +89,6 @@ const toolConfig = [
         description: 'Get instant answers to any question.',
         icon: Bot,
         category: 'General',
-        featured: true,
     },
     {
         id: 'feedback',
@@ -125,7 +124,6 @@ const toolConfig = [
         description: 'Extract key insights from research papers and reports.',
         icon: FileText,
         category: 'Productivity',
-        featured: true,
     },
     {
         id: 'symptom-checker',
@@ -168,7 +166,6 @@ const toolConfig = [
         description: 'Create a custom, step-by-step learning plan.',
         icon: GraduationCap,
         category: 'Students',
-        featured: true,
     },
     {
         id: 'image-generator',
@@ -208,7 +205,7 @@ const categories = [
 const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: (tool: (typeof toolConfig)[0]) => void }) => (
     <Card
         onClick={() => onSelect(tool)}
-        className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-all group"
+        className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-all group bg-card/50 backdrop-blur-sm"
     >
         <CardHeader className="flex flex-row items-start gap-4 p-4">
             <tool.icon className="h-8 w-8 text-primary flex-shrink-0 mt-1 transition-transform group-hover:scale-110" />
@@ -379,3 +376,5 @@ export default function DashboardPage() {
     </WorkflowProvider>
   )
 }
+
+    
