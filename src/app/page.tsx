@@ -88,7 +88,9 @@ export type Tool =
   | 'dashboard'
   | 'welcome';
 
-const toolConfig = [
+export type Category = 'General' | 'Developers' | 'Productivity' | 'Medical' | 'Business' | 'Students' | 'Creative' | 'Engineering' | 'Career';
+
+const toolConfig: Array<{id: Tool, title: string, description: string, icon: React.ElementType, category: Category}> = [
     {
         id: 'general-assistant',
         title: 'AI Assistant',
@@ -196,9 +198,9 @@ const toolConfig = [
     },
 ];
 
-const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: (tool: (typeof toolConfig)[0]) => void }) => (
+const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: (tool: Tool) => void }) => (
     <Card
-        onClick={() => onSelect(tool)}
+        onClick={() => onSelect(tool.id)}
         className="cursor-pointer hover:shadow-lg hover:border-primary/50 transition-all"
     >
         <CardHeader className="flex flex-row items-start gap-4">
@@ -211,7 +213,7 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
     </Card>
 );
 
-function WelcomeContent() {
+function WelcomeContent({ onGetStarted }: { onGetStarted: () => void }) {
   return (
     <div className="flex-1 flex items-center justify-center p-8">
       <div className="max-w-3xl text-center">
@@ -232,8 +234,8 @@ function DashboardContent() {
   const { setActiveTool } = useWorkflow();
   const [searchQuery, setSearchQuery] = useState('');
   
-  const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
-    setActiveTool(tool.id as Tool);
+  const handleToolSelect = (toolId: Tool) => {
+    setActiveTool(toolId);
   }
 
   const filteredTools = useMemo(() => {
@@ -275,76 +277,110 @@ function DashboardContent() {
   );
 }
 
+function CategoryContent({ category, onToolSelect }: { category: Category, onToolSelect: (tool: Tool) => void }) {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredTools = useMemo(() => {
+    return toolConfig.filter(tool =>
+        tool.category === category &&
+        (tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+         tool.description.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+  }, [searchQuery, category]);
+  
+  return (
+    <div className="flex-1 space-y-6 p-8">
+      <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight">{category} Tools</h2>
+            <p className="text-muted-foreground mt-1">
+                Select a tool to get started.
+            </p>
+          </div>
+          <div className="relative">
+             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+             <Input 
+                placeholder={`Search ${category} tools...`}
+                className="w-64 pl-10"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+             />
+          </div>
+      </div>
+      
+       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredTools.map((tool) => (
+              <ToolCard key={tool.id} tool={tool} onSelect={onToolSelect} />
+          ))}
+       </div>
+    </div>
+  );
+}
+
 
 function AppContent() {
   const { activeTool, setActiveTool } = useWorkflow();
+  const [activeCategory, setActiveCategory] = useState<Category | null>(null);
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const isMobile = useIsMobile();
   
   useEffect(() => {
     setCurrentYear(new Date().getFullYear());
   }, []);
+
+  const handleCategorySelect = (category: Category) => {
+    setActiveCategory(category);
+    setActiveTool('dashboard'); // A generic view state
+  };
+  
+  const handleShowWelcome = () => {
+    setActiveTool('welcome');
+    setActiveCategory(null);
+  };
   
   const renderTool = () => {
-    switch (activeTool) {
-      case 'medical-summary':
-        return <MedicalSummary />;
-      case 'medical-education':
-        return <MedicalEducation />;
-      case 'business-analysis':
-        return <BusinessAnalysis />;
-      case 'student-notes':
-        return <StudentNotes />;
-      case 'student-path':
-        return <StudentPath />;
-      case 'code-generator':
-        return <CodeGenerator />;
-      case 'engineering-project-ideas':
-        return <EngineeringProjectIdeas />;
-      case 'image-generator':
-        return <ImageGenerator />;
-      case 'job-assistant':
-        return <JobAssistant />;
-      case 'symptom-checker':
-        return <SymptomChecker />;
-      case 'translator':
-        return <Translator />;
-      case 'project-report':
-        return <ProjectReport />;
-      case 'code-documenter':
-        return <CodeDocumenter />;
-      case 'feedback':
-        return <Feedback />;
-      case 'general-assistant':
-        return <GeneralAssistant />;
-      case 'dashboard':
-        return <DashboardContent />;
-      case 'welcome':
-      default:
-        return <WelcomeContent />;
+    if (activeTool !== 'welcome' && activeTool !== 'dashboard') {
+        switch (activeTool) {
+            case 'medical-summary': return <MedicalSummary />;
+            case 'medical-education': return <MedicalEducation />;
+            case 'business-analysis': return <BusinessAnalysis />;
+            case 'student-notes': return <StudentNotes />;
+            case 'student-path': return <StudentPath />;
+            case 'code-generator': return <CodeGenerator />;
+            case 'engineering-project-ideas': return <EngineeringProjectIdeas />;
+            case 'image-generator': return <ImageGenerator />;
+            case 'job-assistant': return <JobAssistant />;
+            case 'symptom-checker': return <SymptomChecker />;
+            case 'translator': return <Translator />;
+            case 'project-report': return <ProjectReport />;
+            case 'code-documenter': return <CodeDocumenter />;
+            case 'feedback': return <Feedback />;
+            case 'general-assistant': return <GeneralAssistant />;
+            default: break;
+        }
     }
+
+    if (activeCategory) {
+        return <CategoryContent category={activeCategory} onToolSelect={setActiveTool} />;
+    }
+    
+    return <WelcomeContent onGetStarted={() => setActiveCategory(null)} />;
   };
   
   const handleToolSelect = (toolId: Tool) => {
     setActiveTool(toolId);
+    setActiveCategory(null);
   };
 
   const categories = useMemo(() => {
-    const cats = toolConfig.reduce((acc, tool) => {
-        if (!acc[tool.category]) {
-            acc[tool.category] = [];
-        }
-        acc[tool.category].push(tool);
-        return acc;
-    }, {} as Record<string, typeof toolConfig>);
-    return Object.entries(cats);
+      return Array.from(new Set(toolConfig.map(t => t.category)));
   }, []);
 
   return (
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-            <Button variant="ghost" className="p-2 justify-start h-auto" onClick={() => setActiveTool('welcome')} asChild>
+            <Button variant="ghost" className="p-2 justify-start h-auto" onClick={handleShowWelcome} asChild>
               <Link href="/">
                 <div className="flex items-center gap-2">
                     <BrainCircuit className="w-6 h-6 text-primary" />
@@ -354,23 +390,18 @@ function AppContent() {
           </Button>
         </SidebarHeader>
         <SidebarContent>
-            {categories.map(([category, tools]) => (
-                <SidebarGroup key={category}>
-                    <SidebarGroupLabel>{category}</SidebarGroupLabel>
-                    <SidebarGroupContent>
-                        <SidebarMenu>
-                            {tools.map(tool => (
-                                <SidebarMenuItem key={tool.id}>
-                                    <SidebarMenuButton onClick={() => handleToolSelect(tool.id as Tool)} isActive={activeTool === tool.id}>
-                                        <tool.icon />
-                                        <span>{tool.title}</span>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
-                    </SidebarGroupContent>
-                </SidebarGroup>
-            ))}
+            <SidebarMenu>
+                 {categories.map((category) => (
+                    <SidebarMenuItem key={category}>
+                        <SidebarMenuButton 
+                            onClick={() => handleCategorySelect(category)} 
+                            isActive={activeCategory === category && activeTool === 'dashboard'}
+                        >
+                            <span>{category}</span>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                ))}
+            </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
             <div className="text-center text-muted-foreground text-xs p-4 group-data-[collapsible=icon]:hidden">
