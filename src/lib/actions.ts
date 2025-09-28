@@ -79,7 +79,7 @@ type ServerActionResponse<T> = {
 };
 
 const MAX_RETRIES = 3;
-const RETRY_DELAY_MS = 5000;
+const RETRY_DELAY_MS = 10000;
 
 async function executeFlow<T_in, T_out>(
   fn: (data: T_in) => Promise<T_out>,
