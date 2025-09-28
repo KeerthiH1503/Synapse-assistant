@@ -32,7 +32,7 @@ export async function translateText(input: TranslateTextInput): Promise<Translat
 
 const prompt = ai.definePrompt({
   name: 'translateTextPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: 'gemini-1.5-flash',
   input: {schema: TranslateTextInputSchema},
   output: {schema: TranslateTextOutputSchema},
   config: {

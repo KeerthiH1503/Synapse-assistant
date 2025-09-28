@@ -52,7 +52,7 @@ export async function analyzeMarketTrends(
 
 const prompt = ai.definePrompt({
   name: 'analyzeMarketTrendsPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: 'gemini-1.5-flash',
   input: {schema: AnalyzeMarketTrendsInputSchema},
   output: {schema: AnalyzeMarketTrendsOutputSchema},
   config: {

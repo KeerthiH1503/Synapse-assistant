@@ -34,7 +34,7 @@ export async function summarizeResearchPapers(
 
 const prompt = ai.definePrompt({
   name: 'summarizeResearchPapersPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: 'gemini-1.5-flash',
   input: {schema: SummarizeResearchPapersInputSchema},
   output: {schema: SummarizeResearchPapersOutputSchema},
   config: {
