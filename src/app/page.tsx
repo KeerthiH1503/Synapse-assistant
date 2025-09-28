@@ -27,12 +27,13 @@ import {
   Package,
   Heart,
   BriefcaseBusiness,
-  GraduationCapIcon,
+  GraduationCap as GraduationCapIcon,
   Sparkles,
   FlaskConical,
   User,
   Monitor,
   AlertTriangle,
+  X,
 } from 'lucide-react';
 
 import {
@@ -95,7 +96,6 @@ export type Tool =
   | 'project-report'
   | 'code-documenter'
   | 'feedback'
-  | 'dashboard'
   | 'welcome'
   | 'search';
 
@@ -286,33 +286,26 @@ function CategoryContent({ category, onToolSelect }: { category: Category, onToo
 }
 
 function ApiKeyWarning() {
-    // A simple client-side check. The real check is on the server.
-    // This state is just to allow the user to dismiss the banner.
-    const [isVisible, setIsVisible] = useState(true);
+    const [isVisible, setIsVisible] = useState(false);
+    
+    useEffect(() => {
+        // This check runs on the client-side after hydration.
+        // It checks for an environment variable that is ONLY set if the API key is missing.
+        // This avoids needing to expose the API key to the client.
+        if (process.env.NEXT_PUBLIC_SHOW_BANNER_API_KEY_MISSING) {
+            setIsVisible(true);
+        }
+    }, []);
 
     if (!isVisible) return null;
-    
-    // We render this only on the client after mount to avoid hydration mismatches.
-    const [isClient, setIsClient] = useState(false);
-    useEffect(() => setIsClient(true), []);
-
-    if (!isClient) return null;
-
-    // This is a placeholder check. In a real app, you might have a different way 
-    // to know if the key is missing on the client, but for this demo,
-    // we will rely on the server warning and show this banner as a helper.
-    // We'll show it if a certain env var is NOT set during the build.
-    if (process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
-        return null;
-    }
 
     return (
         <div className="p-4">
-            <Alert variant="destructive">
+            <Alert variant="destructive" className="relative">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Configuration Error: API Key is Missing</AlertTitle>
                 <AlertDescription>
-                    The application cannot connect to the AI service. Please add your `GEMINI_API_KEY` to the `.env` file in the project's root directory and restart the server.
+                    The application cannot connect to the AI service. Please add your `GEMINI_API_KEY` to the `.env` file and restart the server to use the AI features.
                 </AlertDescription>
                 <button onClick={() => setIsVisible(false)} className="absolute top-2 right-2 text-destructive/70 hover:text-destructive">
                     <X className="h-5 w-5" />
@@ -336,7 +329,7 @@ function AppContent() {
 
   const handleCategorySelect = (category: Category) => {
     setActiveCategory(category);
-    setActiveTool('dashboard'); 
+    setActiveTool('welcome'); // Reset to a neutral state that is not 'welcome' to show category content
     setSearchQuery('');
   };
   
@@ -383,7 +376,7 @@ function AppContent() {
         );
     }
 
-    if (activeTool !== 'welcome' && activeTool !== 'dashboard') {
+    if (activeTool !== 'welcome') {
         switch (activeTool) {
             case 'medical-summary': return <MedicalSummary />;
             case 'medical-education': return <MedicalEducation />;
@@ -500,3 +493,5 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
+
+    

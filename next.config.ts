@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
       maxDuration: 120,
     }
   },
+  env: {
+    NEXT_PUBLIC_SHOW_BANNER_API_KEY_MISSING: process.env.GEMINI_API_KEY ? "" : "true",
+  }
 };
 
 export default nextConfig;
+
+    
