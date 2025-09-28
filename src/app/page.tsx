@@ -228,10 +228,7 @@ function DashboardWelcome() {
                     The Universal Knowledge & Workflow Engine
                 </h1>
                 <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">
-                   Welcome to Synapse AI. Your intelligent partner for a wide range of professional, academic, and creative tasks. 
-                </p>
-                 <p className="mt-12 text-muted-foreground text-sm">
-                    Select a category from the sidebar to begin exploring our powerful suite of AI tools.
+                   Welcome to Synapse AI. Your intelligent partner for a wide range of professional, academic, and creative tasks. Explore our powerful suite of AI tools by selecting a category from the sidebar to begin.
                 </p>
             </div>
         </div>

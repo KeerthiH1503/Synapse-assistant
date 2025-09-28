@@ -222,7 +222,8 @@ function Dashboard() {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    setActiveCategory('General');
+    // By default, show all tools in the dashboard
+    setActiveCategory(null);
   }, [setActiveCategory]);
 
   const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
@@ -341,6 +342,16 @@ function AppContent() {
         </SidebarHeader>
         <SidebarContent>
            <SidebarMenu>
+               <SidebarMenuItem>
+                    <SidebarMenuButton 
+                        onClick={() => setActiveCategory(null)}
+                        isActive={activeCategory === null}
+                        tooltip="All Tools"
+                    >
+                        <BrainCircuit />
+                        <span>All Tools</span>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
               {categories.map((category) => (
                 <SidebarMenuItem key={category.id}>
                     <SidebarMenuButton 
