@@ -261,7 +261,9 @@ function DashboardContent() {
     return tools;
   }, [activeCategory, searchQuery]);
   
-  if (!activeCategory) return null;
+  if (!activeCategory) {
+      return null;
+  }
 
   return (
     <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
@@ -397,3 +399,5 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
+
+    
