@@ -19,7 +19,7 @@ const WorkflowContext = createContext<WorkflowContextType | undefined>(undefined
 export const WorkflowProvider = ({ children }: { children: ReactNode }) => {
   const [activeTool, setActiveTool] = useState<Tool>('dashboard');
   const [stagedData, setStagedData] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string>('Featured');
+  const [activeCategory, setActiveCategory] = useState<string>('General');
 
   const stageDataForTool = useCallback((data: string, targetTool: Tool) => {
     setStagedData(data);

@@ -21,7 +21,6 @@ import {
   BookMarked,
   MessageSquareHeart,
   Search,
-  Star,
 } from 'lucide-react';
 
 import {
@@ -195,7 +194,6 @@ const toolConfig = [
 ];
 
 const categories = [
-  { id: 'Featured', icon: Star },
   { id: 'General', icon: BrainCircuit },
   { id: 'Developers', icon: Code },
   { id: 'Students', icon: GraduationCap },
@@ -233,12 +231,8 @@ function Dashboard() {
   const filteredTools = useMemo(() => {
     let tools = toolConfig;
     
-    if (activeCategory !== 'All') {
-      if (activeCategory === 'Featured') {
-        tools = tools.filter(tool => tool.featured);
-      } else {
+    if (activeCategory) {
         tools = tools.filter(tool => tool.category === activeCategory);
-      }
     }
 
     if (searchQuery) {
@@ -255,7 +249,7 @@ function Dashboard() {
     <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight">{activeCategory === 'All' ? 'All Tools' : activeCategory}</h2>
+            <h2 className="text-3xl font-bold tracking-tight">{activeCategory || 'All Tools'}</h2>
             <p className="text-muted-foreground mt-1">
                 Select a tool to get started.
             </p>
