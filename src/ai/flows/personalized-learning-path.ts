@@ -80,6 +80,10 @@ const prompt = ai.definePrompt({
         category: 'HARM_CATEGORY_HARASSMENT',
         threshold: 'BLOCK_ONLY_HIGH',
       },
+      {
+        category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
+        threshold: 'BLOCK_ONLY_HIGH',
+      }
     ],
   },
   prompt: `You are an expert learning path creator. You take into account a student's learning goals, current level, topics of interest, and preferred learning style to create a personalized learning path that adapts to their progress and keeps them engaged.

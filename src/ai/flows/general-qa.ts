@@ -45,6 +45,10 @@ const prompt = ai.definePrompt({
         category: 'HARM_CATEGORY_HARASSMENT',
         threshold: 'BLOCK_ONLY_HIGH',
       },
+      {
+        category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
+        threshold: 'BLOCK_ONLY_HIGH',
+      }
     ],
   },
   prompt: `You are a helpful AI assistant. Your primary goal is to answer the user's question.
