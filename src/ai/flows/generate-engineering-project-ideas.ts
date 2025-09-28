@@ -47,6 +47,7 @@ const prompt = ai.definePrompt({
   name: 'generateEngineeringProjectIdeasPrompt',
   input: {schema: GenerateEngineeringProjectIdeasInputSchema},
   output: {schema: GenerateEngineeringProjectIdeasOutputSchema},
+  llm: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `
 You are an expert career mentor who provides students with highly detailed and actionable project roadmaps. For UI/UX projects, suggest tools like Figma, Adobe XD, etc.
 
@@ -73,7 +74,7 @@ const generateEngineeringProjectIdeasFlow = ai.defineFlow(
     outputSchema: GenerateEngineeringProjectIdeasOutputSchema,
   },
   async (input) => {
-    const response = await prompt(input, { model: googleAI.model('gemini-1.5-pro-latest') });
+    const response = await prompt(input);
     return response.output!;
   }
 );

@@ -32,6 +32,7 @@ const prompt = ai.definePrompt({
   name: 'generateCodeDocumentationPrompt',
   input: {schema: GenerateCodeDocumentationInputSchema},
   output: {schema: GenerateCodeDocumentationOutputSchema},
+  llm: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are an expert technical writer specializing in creating clear, concise, and comprehensive software documentation.
 
 Your task is to analyze the provided code snippet and generate professional-grade documentation for it.
@@ -62,7 +63,7 @@ const generateCodeDocumentationFlow = ai.defineFlow(
     outputSchema: GenerateCodeDocumentationOutputSchema,
   },
   async (input) => {
-    const response = await prompt(input, { model: googleAI.model('gemini-1.5-pro-latest') });
+    const response = await prompt(input);
     return response.output!;
   }
 );

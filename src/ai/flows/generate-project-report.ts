@@ -38,6 +38,7 @@ const prompt = ai.definePrompt({
   name: 'generateProjectReportPrompt',
   input: {schema: GenerateProjectReportInputSchema},
   output: {schema: GenerateProjectReportOutputSchema},
+  llm: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are an expert academic writer who helps students complete their project reports using a required template.
 
 A student has provided:
@@ -65,7 +66,7 @@ const generateProjectReportFlow = ai.defineFlow(
     outputSchema: GenerateProjectReportOutputSchema,
   },
   async (input) => {
-    const response = await prompt(input, { model: googleAI.model('gemini-1.5-pro-latest') });
+    const response = await prompt(input);
     return response.output!;
   }
 );

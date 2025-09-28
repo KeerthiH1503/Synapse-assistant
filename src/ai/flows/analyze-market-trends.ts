@@ -55,6 +55,7 @@ const prompt = ai.definePrompt({
   name: 'analyzeMarketTrendsPrompt',
   input: {schema: AnalyzeMarketTrendsInputSchema},
   output: {schema: AnalyzeMarketTrendsOutputSchema},
+  llm: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are an expert market analyst. Analyze the provided market data to identify trends, opportunities, and actionable insights.
 
 Market Data: {{{marketData}}}
@@ -80,7 +81,7 @@ const analyzeMarketTrendsFlow = ai.defineFlow(
     outputSchema: AnalyzeMarketTrendsOutputSchema,
   },
   async input => {
-    const response = await prompt(input, { model: googleAI.model('gemini-1.5-pro-latest') });
+    const response = await prompt(input);
     return response.output!;
   }
 );

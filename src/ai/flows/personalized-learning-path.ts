@@ -66,6 +66,7 @@ const prompt = ai.definePrompt({
   name: 'personalizedLearningPathPrompt',
   input: {schema: PersonalizedLearningPathInputSchema},
   output: {schema: PersonalizedLearningPathOutputSchema},
+  llm: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are an expert learning path creator. You take into account a student's learning goals, current level, topics of interest, and preferred learning style to create a personalized learning path that adapts to their progress and keeps them engaged.
 
 Learning Goals: {{{learningGoals}}}
@@ -86,7 +87,7 @@ const personalizedLearningPathFlow = ai.defineFlow(
     outputSchema: PersonalizedLearningPathOutputSchema,
   },
   async input => {
-    const response = await prompt(input, { model: googleAI.model('gemini-1.5-pro-latest') });
+    const response = await prompt(input);
     return response.output!;
   }
 );

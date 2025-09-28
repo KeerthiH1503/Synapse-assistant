@@ -31,6 +31,7 @@ const prompt = ai.definePrompt({
   name: 'generalQAPrompt',
   input: {schema: GeneralQAInputSchema},
   output: {schema: GeneralQAOutputSchema},
+  llm: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are a helpful AI assistant. Your primary goal is to answer the user's question.
 
 User Question: {{{question}}}`,
@@ -43,7 +44,7 @@ const generalQAFlow = ai.defineFlow(
     outputSchema: GeneralQAOutputSchema,
   },
   async input => {
-    const response = await prompt(input, { model: googleAI.model('gemini-1.5-pro-latest') });
+    const response = await prompt(input);
     return response.output!;
   }
 );
