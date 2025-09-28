@@ -65,7 +65,7 @@ const prompt = ai.definePrompt({
   name: 'personalizedLearningPathPrompt',
   input: {schema: PersonalizedLearningPathInputSchema},
   output: {schema: PersonalizedLearningPathOutputSchema},
-  model: 'gemini-pro',
+  model: 'gemini-1.0-pro',
   config: {
     safetySettings: [
       {

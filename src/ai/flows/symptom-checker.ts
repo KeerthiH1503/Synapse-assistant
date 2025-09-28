@@ -39,7 +39,7 @@ const prompt = ai.definePrompt({
   name: 'symptomCheckerPrompt',
   input: {schema: SymptomCheckerInputSchema},
   output: {schema: SymptomCheckerOutputSchema},
-  model: 'gemini-pro',
+  model: 'gemini-1.0-pro',
   config: {
     safetySettings: [
       {

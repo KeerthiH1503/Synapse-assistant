@@ -31,7 +31,7 @@ const prompt = ai.definePrompt({
   name: 'generateCodeDocumentationPrompt',
   input: {schema: GenerateCodeDocumentationInputSchema},
   output: {schema: GenerateCodeDocumentationOutputSchema},
-  model: 'gemini-pro',
+  model: 'gemini-1.0-pro',
   config: {
     safetySettings: [
       {

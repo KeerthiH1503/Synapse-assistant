@@ -37,7 +37,7 @@ const prompt = ai.definePrompt({
   name: 'generateProjectReportPrompt',
   input: {schema: GenerateProjectReportInputSchema},
   output: {schema: GenerateProjectReportOutputSchema},
-  model: 'gemini-pro',
+  model: 'gemini-1.0-pro',
   config: {
     safetySettings: [
       {

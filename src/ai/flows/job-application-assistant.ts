@@ -32,7 +32,7 @@ const prompt = ai.definePrompt({
   name: 'jobApplicationAssistantPrompt',
   input: {schema: JobApplicationAssistantInputSchema},
   output: {schema: JobApplicationAssistantOutputSchema},
-  model: 'gemini-pro',
+  model: 'gemini-1.0-pro',
   config: {
     safetySettings: [
       {

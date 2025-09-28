@@ -30,7 +30,7 @@ const prompt = ai.definePrompt({
   name: 'generalQAPrompt',
   input: {schema: GeneralQAInputSchema},
   output: {schema: GeneralQAOutputSchema},
-  model: 'gemini-pro',
+  model: 'gemini-1.0-pro',
   config: {
     safetySettings: [
       {
