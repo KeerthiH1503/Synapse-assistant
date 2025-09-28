@@ -307,18 +307,6 @@ function AppContent() {
     }
   };
   
-  const filteredTools = useMemo(() => {
-    if (!searchQuery) {
-      return toolConfig;
-    }
-    return toolConfig.filter(
-      (tool) =>
-        tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        tool.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        tool.category.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [searchQuery]);
-
   const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
     setActiveTool(tool.id as Tool);
   };
@@ -348,59 +336,23 @@ function AppContent() {
           </Button>
         </SidebarHeader>
         <SidebarContent>
-           <div className="p-2">
-              <div className="relative">
-                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                 <Input 
-                    placeholder="Search tools..."
-                    className="w-full pl-10"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                 />
-              </div>
-           </div>
-            {searchQuery ? (
-              <div className="p-2 space-y-1">
-                <p className="text-xs text-muted-foreground px-2 pt-2">Results</p>
-                {filteredTools.length > 0 ? (
-                  filteredTools.map((tool) => (
-                    <Button
-                      key={tool.id}
-                      variant="ghost"
-                      className="w-full justify-start gap-2"
-                      onClick={() => handleToolSelect(tool)}
-                    >
-                      <tool.icon className="h-4 w-4" />
-                      <span>{tool.title}</span>
-                    </Button>
-                  ))
-                ) : (
-                  <p className="text-xs text-muted-foreground p-2">
-                    No tools found.
-                  </p>
-                )}
-              </div>
-            ) : (
-                <>
-                {categories.map(([category, tools]) => (
-                    <SidebarGroup key={category}>
-                        <SidebarGroupLabel>{category}</SidebarGroupLabel>
-                        <SidebarGroupContent>
-                            <SidebarMenu>
-                                {tools.map(tool => (
-                                    <SidebarMenuItem key={tool.id}>
-                                        <SidebarMenuButton onClick={() => handleToolSelect(tool)} isActive={activeTool === tool.id}>
-                                            <tool.icon />
-                                            <span>{tool.title}</span>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                ))}
-                            </SidebarMenu>
-                        </SidebarGroupContent>
-                    </SidebarGroup>
-                ))}
-                </>
-            )}
+            {categories.map(([category, tools]) => (
+                <SidebarGroup key={category}>
+                    <SidebarGroupLabel>{category}</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            {tools.map(tool => (
+                                <SidebarMenuItem key={tool.id}>
+                                    <SidebarMenuButton onClick={() => handleToolSelect(tool)} isActive={activeTool === tool.id}>
+                                        <tool.icon />
+                                        <span>{tool.title}</span>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
+            ))}
         </SidebarContent>
         <SidebarFooter>
             <div className="text-center text-muted-foreground text-xs p-4 group-data-[collapsible=icon]:hidden">
