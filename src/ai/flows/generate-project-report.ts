@@ -38,6 +38,23 @@ const prompt = ai.definePrompt({
   name: 'generateProjectReportPrompt',
   input: {schema: GenerateProjectReportInputSchema},
   output: {schema: GenerateProjectReportOutputSchema},
+  model: googleAI({model: 'gemini-pro', apiVersion: 'v1'}),
+  config: {
+    safetySettings: [
+      {
+        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+      {
+        category: 'HARM_CATEGORY_HATE_SPEECH',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+      {
+        category: 'HARM_CATEGORY_HARASSMENT',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+    ],
+  },
   prompt: `You are an expert academic writer who helps students complete their project reports using a required template.
 
 A student has provided:
@@ -63,23 +80,6 @@ const generateProjectReportFlow = ai.defineFlow(
     name: 'generateProjectReportFlow',
     inputSchema: GenerateProjectReportInputSchema,
     outputSchema: GenerateProjectReportOutputSchema,
-    model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
-    config: {
-      safetySettings: [
-        {
-          category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-          threshold: 'BLOCK_ONLY_HIGH',
-        },
-        {
-          category: 'HARM_CATEGORY_HATE_SPEECH',
-          threshold: 'BLOCK_ONLY_HIGH',
-        },
-        {
-          category: 'HARM_CATEGORY_HARASSMENT',
-          threshold: 'BLOCK_ONLY_HIGH',
-        },
-      ]
-    },
   },
   async (input) => {
     const {output} = await prompt(input);

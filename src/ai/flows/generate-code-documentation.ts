@@ -32,6 +32,23 @@ const prompt = ai.definePrompt({
   name: 'generateCodeDocumentationPrompt',
   input: {schema: GenerateCodeDocumentationInputSchema},
   output: {schema: GenerateCodeDocumentationOutputSchema},
+  model: googleAI({model: 'gemini-pro', apiVersion: 'v1'}),
+  config: {
+    safetySettings: [
+      {
+        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+      {
+        category: 'HARM_CATEGORY_HATE_SPEECH',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+      {
+        category: 'HARM_CATEGORY_HARASSMENT',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+    ],
+  },
   prompt: `You are an expert technical writer specializing in creating clear, concise, and comprehensive software documentation.
 
 Your task is to analyze the provided code snippet and generate professional-grade documentation for it.
@@ -60,23 +77,6 @@ const generateCodeDocumentationFlow = ai.defineFlow(
     name: 'generateCodeDocumentationFlow',
     inputSchema: GenerateCodeDocumentationInputSchema,
     outputSchema: GenerateCodeDocumentationOutputSchema,
-    model: googleAI({ model: 'gemini-pro', apiVersion: 'v1' }),
-    config: {
-      safetySettings: [
-        {
-          category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-          threshold: 'BLOCK_ONLY_HIGH',
-        },
-        {
-          category: 'HARM_CATEGORY_HATE_SPEECH',
-          threshold: 'BLOCK_ONLY_HIGH',
-        },
-        {
-          category: 'HARM_CATEGORY_HARASSMENT',
-          threshold: 'BLOCK_ONLY_HIGH',
-        },
-      ]
-    },
   },
   async (input) => {
     const {output} = await prompt(input);
