@@ -21,6 +21,7 @@ import {
   BookMarked,
   MessageSquareHeart,
   Search,
+  LayoutGrid,
 } from 'lucide-react';
 
 import {
@@ -83,7 +84,8 @@ export type Tool =
   | 'project-report'
   | 'code-documenter'
   | 'feedback'
-  | 'dashboard';
+  | 'dashboard'
+  | 'welcome';
 
 const toolConfig = [
     {
@@ -208,6 +210,28 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
     </Card>
 );
 
+function WelcomeContent() {
+  const { setActiveTool } = useWorkflow();
+
+  return (
+    <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+      <div className="text-center max-w-2xl mx-auto">
+        <BrainCircuit className="w-16 h-16 mx-auto text-primary" />
+        <h2 className="mt-6 text-4xl font-bold tracking-tight">Welcome to Synapse AI</h2>
+        <p className="mt-4 text-lg text-muted-foreground">
+          Your universal knowledge and workflow engine. Select a tool from the sidebar to begin, or explore all available tools.
+        </p>
+        <div className="mt-8">
+          <Button size="lg" onClick={() => setActiveTool('dashboard')}>
+            Explore All Tools
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
 function DashboardContent() {
   const { setActiveTool } = useWorkflow();
   const [searchQuery, setSearchQuery] = useState('');
@@ -301,13 +325,15 @@ function AppContent() {
       case 'general-assistant':
         return <GeneralAssistant />;
       case 'dashboard':
-      default:
         return <DashboardContent />;
+      case 'welcome':
+      default:
+        return <WelcomeContent />;
     }
   };
   
-  const handleToolSelect = (tool: (typeof toolConfig)[0]) => {
-    setActiveTool(tool.id as Tool);
+  const handleToolSelect = (toolId: Tool) => {
+    setActiveTool(toolId);
   };
 
   const categories = useMemo(() => {
@@ -325,7 +351,7 @@ function AppContent() {
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-            <Button variant="ghost" className="p-2 justify-start h-auto" onClick={() => setActiveTool('dashboard')} asChild>
+            <Button variant="ghost" className="p-2 justify-start h-auto" onClick={() => setActiveTool('welcome')} asChild>
               <Link href="/">
                 <div className="flex items-center gap-2">
                     <BrainCircuit className="w-6 h-6 text-primary" />
@@ -335,6 +361,18 @@ function AppContent() {
           </Button>
         </SidebarHeader>
         <SidebarContent>
+             <SidebarGroup>
+                <SidebarGroupContent>
+                    <SidebarMenu>
+                       <SidebarMenuItem>
+                           <SidebarMenuButton onClick={() => handleToolSelect('dashboard')} isActive={activeTool === 'dashboard'}>
+                               <LayoutGrid />
+                               <span>All Tools</span>
+                           </SidebarMenuButton>
+                       </SidebarMenuItem>
+                    </SidebarMenu>
+                </SidebarGroupContent>
+             </SidebarGroup>
             {categories.map(([category, tools]) => (
                 <SidebarGroup key={category}>
                     <SidebarGroupLabel>{category}</SidebarGroupLabel>
@@ -342,7 +380,7 @@ function AppContent() {
                         <SidebarMenu>
                             {tools.map(tool => (
                                 <SidebarMenuItem key={tool.id}>
-                                    <SidebarMenuButton onClick={() => handleToolSelect(tool)} isActive={activeTool === tool.id}>
+                                    <SidebarMenuButton onClick={() => handleToolSelect(tool.id as Tool)} isActive={activeTool === tool.id}>
                                         <tool.icon />
                                         <span>{tool.title}</span>
                                     </SidebarMenuButton>
@@ -371,12 +409,10 @@ function AppContent() {
   );
 }
 
-export default function DashboardPage() {
+export default function HomePage() {
   return (
     <WorkflowProvider>
       <AppContent />
     </WorkflowProvider>
   )
 }
-
-    

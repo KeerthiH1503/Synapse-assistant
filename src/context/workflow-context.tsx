@@ -15,7 +15,7 @@ interface WorkflowContextType {
 const WorkflowContext = createContext<WorkflowContextType | undefined>(undefined);
 
 export const WorkflowProvider = ({ children }: { children: ReactNode }) => {
-  const [activeTool, setActiveTool] = useState<Tool>('dashboard');
+  const [activeTool, setActiveTool] = useState<Tool>('welcome');
   const [stagedData, setStagedData] = useState<string | null>(null);
 
   const stageDataForTool = useCallback((data: string, targetTool: Tool) => {
@@ -47,5 +47,3 @@ export const useWorkflow = (): WorkflowContextType => {
   }
   return context;
 };
-
-    
