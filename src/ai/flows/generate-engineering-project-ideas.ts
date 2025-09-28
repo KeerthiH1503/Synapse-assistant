@@ -44,7 +44,7 @@ export async function generateEngineeringProjectIdeas(input: GenerateEngineering
 
 const prompt = ai.definePrompt({
   name: 'generateEngineeringProjectIdeasPrompt',
-  model: 'gemini-1.5-flash',
+  model: 'gemini-pro',
   input: {schema: GenerateEngineeringProjectIdeasInputSchema},
   output: {schema: GenerateEngineeringProjectIdeasOutputSchema},
   config: {

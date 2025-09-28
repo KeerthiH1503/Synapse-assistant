@@ -43,7 +43,7 @@ export async function generatePatientEducationMaterial(
 
 const prompt = ai.definePrompt({
   name: 'generatePatientEducationMaterialPrompt',
-  model: 'gemini-1.5-flash',
+  model: 'gemini-pro',
   input: {schema: GeneratePatientEducationMaterialInputSchema},
   output: {schema: GeneratePatientEducationMaterialOutputSchema},
   config: {

@@ -63,7 +63,7 @@ export async function createPersonalizedLearningPath(
 
 const prompt = ai.definePrompt({
   name: 'personalizedLearningPathPrompt',
-  model: 'gemini-1.5-flash',
+  model: 'gemini-pro',
   input: {schema: PersonalizedLearningPathInputSchema},
   output: {schema: PersonalizedLearningPathOutputSchema},
   config: {
