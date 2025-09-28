@@ -46,8 +46,7 @@ const symptomCheckerFlow = ai.defineFlow(
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
       output: { schema: SymptomCheckerOutputSchema },
-      prompt: {
-        prompt: `You are a helpful AI medical assistant designed to provide preliminary symptom analysis. You are not a doctor and your analysis does not replace a professional medical diagnosis.
+      prompt: `You are a helpful AI medical assistant designed to provide preliminary symptom analysis. You are not a doctor and your analysis does not replace a professional medical diagnosis.
 
 IMPORTANT: Your primary goal is to be cautious and responsible.
 
@@ -61,8 +60,7 @@ Based on this information, perform the following tasks:
 2.  Generate a standard disclaimer stating that this is an AI-powered tool, not a substitute for professional medical advice, diagnosis, or treatment, and the user should always consult with a qualified healthcare provider for any medical concerns.
 
 Analyze the symptoms carefully and provide a safe, responsible, and helpful response.`,
-        input,
-      },
+      input: input,
     });
     return response.output!;
   }

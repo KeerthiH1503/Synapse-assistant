@@ -52,8 +52,7 @@ const generatePatientEducationMaterialFlow = ai.defineFlow(
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
       output: { schema: GeneratePatientEducationMaterialOutputSchema },
-      prompt: {
-        prompt: `You are a medical expert specializing in creating patient-friendly educational materials.
+      prompt: `You are a medical expert specializing in creating patient-friendly educational materials.
 
 You will use the following information to generate educational material about a specific medical condition for a patient.
 
@@ -64,8 +63,7 @@ Reading Level: {{{readingLevel}}}
 Generate patient-friendly educational materials that the medical professional can share to improve patient understanding and adherence.
 
 Finally, generate a standard disclaimer stating that this is an AI-powered tool, not a substitute for professional medical advice, diagnosis, or treatment, and the user should always consult with a qualified healthcare provider.`,
-        input,
-      },
+      input: input,
     });
     return response.output!;
   }

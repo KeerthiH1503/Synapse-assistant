@@ -38,8 +38,7 @@ const generateCodeFlow = ai.defineFlow(
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
       output: { schema: GenerateCodeOutputSchema },
-      prompt: {
-        prompt: `You are an expert code generation assistant. You can generate code in any programming language based on the user's prompt.
+      prompt: `You are an expert code generation assistant. You can generate code in any programming language based on the user's prompt.
 
 Your task is to analyze the user's prompt and generate the corresponding code. You should also identify the programming language of the generated code.
 
@@ -49,8 +48,7 @@ User Prompt: {{{prompt}}}
 
 Generate the code and identify the language.
 `,
-        input,
-      },
+      input: input,
     });
     return response.output!;
   }

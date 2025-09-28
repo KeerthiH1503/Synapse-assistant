@@ -53,8 +53,7 @@ const generateEngineeringProjectIdeasFlow = ai.defineFlow(
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
       output: { schema: GenerateEngineeringProjectIdeasOutputSchema },
-      prompt: {
-        prompt: `
+      prompt: `
 You are an expert career mentor who provides students with highly detailed and actionable project roadmaps. For UI/UX projects, suggest tools like Figma, Adobe XD, etc.
 
 A student has provided the following information:
@@ -71,8 +70,7 @@ Based on this, generate 3 distinct and innovative project ideas. For each idea, 
 6.  **potentialChallenges**: A brief, realistic summary of potential challenges the student might face.
 
 Ensure all fields are populated with detailed, high-quality information tailored to the specified discipline, interests, and complexity level.`,
-        input,
-      },
+      input: input,
     });
     return response.output!;
   }

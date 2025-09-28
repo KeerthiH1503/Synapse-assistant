@@ -43,8 +43,7 @@ const summarizeResearchPapersFlow = ai.defineFlow(
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
       output: { schema: SummarizeResearchPapersOutputSchema },
-      prompt: {
-        prompt: `You are an expert researcher capable of distilling complex documents into concise summaries.
+      prompt: `You are an expert researcher capable of distilling complex documents into concise summaries.
 
 You will receive a list of documents. For each one, identify the key findings and conclusions.
 
@@ -55,8 +54,7 @@ Documents:
 Document {{@index}}:
 {{media url=this}}
 {{/each}}`,
-        input,
-      },
+      input: input,
     });
     return response.output!;
   }

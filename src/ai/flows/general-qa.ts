@@ -37,12 +37,10 @@ const generalQAFlow = ai.defineFlow(
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
       output: { schema: GeneralQAOutputSchema },
-      prompt: {
-        prompt: `You are a helpful AI assistant. Your primary goal is to answer the user's question.
+      prompt: `You are a helpful AI assistant. Your primary goal is to answer the user's question.
 
 User Question: {{{question}}}`,
-        input,
-      },
+      input: input,
     });
     return response.output!;
   }

@@ -41,8 +41,7 @@ const translateTextFlow = ai.defineFlow(
     const response = await ai.generate({
       model: googleAI.model('gemini-1.5-pro-latest'),
       output: { schema: TranslateTextOutputSchema },
-      prompt: {
-        prompt: `You are an expert linguist and translator. Your task is to translate the provided text into the target language.
+      prompt: `You are an expert linguist and translator. Your task is to translate the provided text into the target language.
 
 Text to Translate:
 "{{{textToTranslate}}}"
@@ -61,8 +60,7 @@ First, provide the direct translation.
 After the translation, provide a detailed explanation of the translation's grammar, key vocabulary, and any cultural or contextual nuances. This explanation should act as a mini-lesson for a language learner.
 {{/if}}
 `,
-        input,
-      },
+      input: input,
     });
     return response.output!;
   }
