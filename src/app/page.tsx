@@ -226,17 +226,17 @@ const ToolCard = ({ tool, onSelect }: { tool: (typeof toolConfig)[0], onSelect: 
         className="cursor-pointer group relative flex flex-col justify-between overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 hover:border-primary"
     >
         <CardHeader>
-             <div className="mb-4 flex justify-center">
-                <div className="p-4 bg-primary/10 rounded-full">
-                   <tool.icon className="h-8 w-8 text-primary transition-transform group-hover:scale-125" />
+             <div className="mb-2 flex justify-center">
+                <div className="p-3 bg-primary/10 rounded-full">
+                   <tool.icon className="h-6 w-6 text-primary transition-transform group-hover:scale-125" />
                 </div>
             </div>
-            <CardTitle className="text-center text-lg">{tool.title}</CardTitle>
-            <CardDescription className="text-center pt-1 text-sm">{tool.description}</CardDescription>
+            <CardTitle className="text-center text-md">{tool.title}</CardTitle>
+            <CardDescription className="text-center pt-1 text-xs">{tool.description}</CardDescription>
         </CardHeader>
-        <CardFooter className="p-4 justify-center">
-             <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
-                <ArrowRight className="h-6 w-6 text-primary" />
+        <CardFooter className="p-2 justify-center">
+             <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                <ArrowRight className="h-5 w-5 text-primary" />
             </div>
         </CardFooter>
     </Card>
@@ -460,6 +460,8 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
+
+    
 
     
 
