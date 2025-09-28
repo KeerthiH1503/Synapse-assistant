@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const PersonalizedLearningPathInputSchema = z.object({
@@ -65,7 +66,7 @@ const prompt = ai.definePrompt({
   name: 'personalizedLearningPathPrompt',
   input: {schema: PersonalizedLearningPathInputSchema},
   output: {schema: PersonalizedLearningPathOutputSchema},
-  model: 'gemini-pro',
+  model: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are an expert learning path creator. You take into account a student's learning goals, current level, topics of interest, and preferred learning style to create a personalized learning path that adapts to their progress and keeps them engaged.
 
 Learning Goals: {{{learningGoals}}}

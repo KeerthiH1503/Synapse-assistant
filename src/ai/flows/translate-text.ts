@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const TranslateTextInputSchema = z.object({
@@ -34,7 +35,7 @@ const prompt = ai.definePrompt({
   name: 'translateTextPrompt',
   input: {schema: TranslateTextInputSchema},
   output: {schema: TranslateTextOutputSchema},
-  model: 'gemini-pro',
+  model: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are an expert linguist and translator. Your task is to translate the provided text into the target language.
 
 Text to Translate:

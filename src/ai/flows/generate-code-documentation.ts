@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GenerateCodeDocumentationInputSchema = z.object({
@@ -31,7 +32,7 @@ const prompt = ai.definePrompt({
   name: 'generateCodeDocumentationPrompt',
   input: {schema: GenerateCodeDocumentationInputSchema},
   output: {schema: GenerateCodeDocumentationOutputSchema},
-  model: 'gemini-pro',
+  model: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are an expert technical writer specializing in creating clear, concise, and comprehensive software documentation.
 
 Your task is to analyze the provided code snippet and generate professional-grade documentation for it.

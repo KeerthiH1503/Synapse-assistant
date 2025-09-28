@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GeneralQAInputSchema = z.object({
@@ -30,7 +31,7 @@ const prompt = ai.definePrompt({
   name: 'generalQAPrompt',
   input: {schema: GeneralQAInputSchema},
   output: {schema: GeneralQAOutputSchema},
-  model: 'gemini-pro',
+  model: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are a helpful AI assistant. Your primary goal is to answer the user's question.
 
 User Question: {{{question}}}`,

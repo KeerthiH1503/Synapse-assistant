@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GenerateProjectReportInputSchema = z.object({
@@ -37,7 +38,7 @@ const prompt = ai.definePrompt({
   name: 'generateProjectReportPrompt',
   input: {schema: GenerateProjectReportInputSchema},
   output: {schema: GenerateProjectReportOutputSchema},
-  model: 'gemini-pro',
+  model: googleAI.model('gemini-1.5-pro-latest'),
   prompt: `You are an expert academic writer who helps students complete their project reports using a required template.
 
 A student has provided:
