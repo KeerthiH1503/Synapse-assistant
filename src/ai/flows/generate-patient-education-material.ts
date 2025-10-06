@@ -47,7 +47,7 @@ export async function generatePatientEducationMaterial(
   Provide the output in JSON format with the keys: "educationalMaterial" and "disclaimer".
   `;
   const {output} = await ai.generate({
-    model: 'gemini-pro',
+    model: 'gemini-1.5-flash',
     prompt: prompt,
     output: {
       format: 'json',

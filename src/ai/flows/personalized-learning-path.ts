@@ -59,7 +59,7 @@ export async function createPersonalizedLearningPath(
   `;
 
   const {output} = await ai.generate({
-    model: 'gemini-pro',
+    model: 'gemini-1.5-flash',
     prompt: prompt,
     output: {
       format: 'json',
