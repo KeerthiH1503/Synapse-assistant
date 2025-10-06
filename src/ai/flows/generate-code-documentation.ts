@@ -10,7 +10,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GenerateCodeDocumentationInputSchema = z.object({
@@ -36,7 +35,7 @@ const generateCodeDocumentationFlow = ai.defineFlow(
   },
   async (input) => {
     const response = await ai.generate({
-      model: googleAI.model('gemini-pro'),
+      model: 'gemini-pro',
       output: { schema: GenerateCodeDocumentationOutputSchema },
       prompt: `You are an expert technical writer specializing in creating clear, concise, and comprehensive software documentation.
 

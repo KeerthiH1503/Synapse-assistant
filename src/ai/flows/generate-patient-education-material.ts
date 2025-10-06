@@ -10,7 +10,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GeneratePatientEducationMaterialInputSchema = z.object({
@@ -50,7 +49,7 @@ const generatePatientEducationMaterialFlow = ai.defineFlow(
   },
   async input => {
     const response = await ai.generate({
-      model: googleAI.model('gemini-pro'),
+      model: 'gemini-pro',
       output: { schema: GeneratePatientEducationMaterialOutputSchema },
       prompt: `You are a medical expert specializing in creating patient-friendly educational materials.
 
