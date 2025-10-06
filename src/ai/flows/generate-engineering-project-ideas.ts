@@ -50,7 +50,7 @@ const generateEngineeringProjectIdeasFlow = ai.defineFlow(
   },
   async (input) => {
     const response = await ai.generate({
-      model: 'gemini-pro',
+      model: 'googleai/gemini-pro',
       output: { schema: GenerateEngineeringProjectIdeasOutputSchema },
       prompt: `
 You are an expert career mentor who provides students with highly detailed and actionable project roadmaps. For UI/UX projects, suggest tools like Figma, Adobe XD, etc.

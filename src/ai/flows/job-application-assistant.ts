@@ -36,7 +36,7 @@ const jobApplicationAssistantFlow = ai.defineFlow(
   },
   async (input) => {
     const response = await ai.generate({
-      model: 'gemini-pro',
+      model: 'googleai/gemini-pro',
       output: { schema: JobApplicationAssistantOutputSchema },
       prompt: `You are an expert career coach and professional writer. Your task is to assist a user with their job application based on the provided task.
 
