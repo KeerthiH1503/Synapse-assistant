@@ -12,6 +12,8 @@ if (!geminiApiKey) {
 
 export const ai = genkit({
   plugins: [
-    googleAI(),
+    googleAI({
+      apiVersion: 'v1',
+    }),
   ],
 });
