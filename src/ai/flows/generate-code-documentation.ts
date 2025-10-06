@@ -36,7 +36,7 @@ const generateCodeDocumentationFlow = ai.defineFlow(
   },
   async (input) => {
     const response = await ai.generate({
-      model: googleAI.model('gemini-1.5-pro-latest'),
+      model: googleAI.model('gemini-pro'),
       output: { schema: GenerateCodeDocumentationOutputSchema },
       prompt: `You are an expert technical writer specializing in creating clear, concise, and comprehensive software documentation.
 

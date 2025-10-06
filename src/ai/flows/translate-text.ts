@@ -39,7 +39,7 @@ const translateTextFlow = ai.defineFlow(
   },
   async (input) => {
     const response = await ai.generate({
-      model: googleAI.model('gemini-1.5-pro-latest'),
+      model: googleAI.model('gemini-pro'),
       output: { schema: TranslateTextOutputSchema },
       prompt: `You are an expert linguist and translator. Your task is to translate the provided text into the target language.
 

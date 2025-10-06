@@ -42,7 +42,7 @@ const generateProjectReportFlow = ai.defineFlow(
   },
   async (input) => {
     const response = await ai.generate({
-      model: googleAI.model('gemini-1.5-pro-latest'),
+      model: googleAI.model('gemini-pro'),
       output: { schema: GenerateProjectReportOutputSchema },
       prompt: `You are an expert academic writer who helps students complete their project reports using a required template.
 

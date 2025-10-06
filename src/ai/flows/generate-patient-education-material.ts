@@ -50,7 +50,7 @@ const generatePatientEducationMaterialFlow = ai.defineFlow(
   },
   async input => {
     const response = await ai.generate({
-      model: googleAI.model('gemini-1.5-pro-latest'),
+      model: googleAI.model('gemini-pro'),
       output: { schema: GeneratePatientEducationMaterialOutputSchema },
       prompt: `You are a medical expert specializing in creating patient-friendly educational materials.
 
