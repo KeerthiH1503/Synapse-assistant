@@ -38,7 +38,7 @@ const translateTextFlow = ai.defineFlow(
   },
   async (input) => {
     const response = await ai.generate({
-      model: 'gemini-1.5-pro-latest',
+      model: 'gemini-1.5-pro',
       prompt: `You are an expert linguist and translator. Your task is to translate the provided text into the target language.
 
 Text to Translate:
