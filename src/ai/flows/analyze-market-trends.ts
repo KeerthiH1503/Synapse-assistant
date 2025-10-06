@@ -58,7 +58,7 @@ const analyzeMarketTrendsFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await ai.generate({
-      model: 'gemini-1.0-pro',
+      model: 'gemini-pro',
       prompt: `You are an expert market analyst. Analyze the provided market data to identify trends, opportunities, and actionable insights.
 
 Market Data: {{{marketData}}}
