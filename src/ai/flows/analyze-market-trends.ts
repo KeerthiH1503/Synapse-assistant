@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const AnalyzeMarketTrendsInputSchema = z.object({
@@ -59,7 +60,6 @@ const analyzeMarketTrendsFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: 'googleai/gemini-pro',
-      output: { schema: AnalyzeMarketTrendsOutputSchema },
       prompt: `You are an expert market analyst. Analyze the provided market data to identify trends, opportunities, and actionable insights.
 
 Market Data: {{{marketData}}}
@@ -77,6 +77,7 @@ Based on your analysis, provide:
 Ensure the insights are relevant and can be directly applied to inform business strategies. The report should follow the format specified by the 'reportFormat' field. Focus on providing the most impactful information that can guide strategic decisions.
 `,
       input: input,
+      output: { schema: AnalyzeMarketTrendsOutputSchema },
     });
     return response.output!;
   }

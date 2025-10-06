@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const SummarizeResearchPapersInputSchema = z.object({
@@ -41,7 +42,6 @@ const summarizeResearchPapersFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: 'googleai/gemini-pro',
-      output: { schema: SummarizeResearchPapersOutputSchema },
       prompt: `You are an expert researcher capable of distilling complex documents into concise summaries.
 
 You will receive a list of documents. For each one, identify the key findings and conclusions.
@@ -54,6 +54,7 @@ Document {{@index}}:
 {{media url=this}}
 {{/each}}`,
       input: input,
+      output: { schema: SummarizeResearchPapersOutputSchema },
     });
     return response.output!;
   }

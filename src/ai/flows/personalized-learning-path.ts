@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const PersonalizedLearningPathInputSchema = z.object({
@@ -70,7 +71,6 @@ const personalizedLearningPathFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: 'googleai/gemini-pro',
-      output: { schema: PersonalizedLearningPathOutputSchema },
       prompt: `You are an expert learning path creator. You take into account a student's learning goals, current level, topics of interest, and preferred learning style to create a personalized learning path that adapts to their progress and keeps them engaged.
 
 Learning Goals: {{{learningGoals}}}
@@ -83,6 +83,7 @@ Create a personalized learning path for the student. The learning path should be
 Your output must follow the structured format defined in the output schema.
 `,
       input: input,
+      output: { schema: PersonalizedLearningPathOutputSchema },
     });
     return response.output!;
   }

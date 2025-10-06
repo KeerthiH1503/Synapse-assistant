@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const TranslateTextInputSchema = z.object({
@@ -39,7 +40,6 @@ const translateTextFlow = ai.defineFlow(
   async (input) => {
     const response = await ai.generate({
       model: 'googleai/gemini-pro',
-      output: { schema: TranslateTextOutputSchema },
       prompt: `You are an expert linguist and translator. Your task is to translate the provided text into the target language.
 
 Text to Translate:
@@ -58,6 +58,7 @@ After the translation, provide a detailed explanation of the translation's gramm
 {{/if}}
 `,
       input: input,
+      output: { schema: TranslateTextOutputSchema },
     });
     return response.output!;
   }

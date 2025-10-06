@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GenerateProjectReportInputSchema = z.object({
@@ -42,7 +43,6 @@ const generateProjectReportFlow = ai.defineFlow(
   async (input) => {
     const response = await ai.generate({
       model: 'googleai/gemini-pro',
-      output: { schema: GenerateProjectReportOutputSchema },
       prompt: `You are an expert academic writer who helps students complete their project reports using a required template.
 
 A student has provided:
@@ -62,6 +62,7 @@ Template Document:
 {{media url=templateDataUri}}
 `,
       input: input,
+      output: { schema: GenerateProjectReportOutputSchema },
     });
     return response.output!;
   }

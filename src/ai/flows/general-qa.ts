@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GeneralQAInputSchema = z.object({
@@ -35,11 +36,11 @@ const generalQAFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: 'googleai/gemini-pro',
-      output: { schema: GeneralQAOutputSchema },
       prompt: `You are a helpful AI assistant. Your primary goal is to answer the user's question.
 
 User Question: {{{question}}}`,
       input: input,
+      output: { schema: GeneralQAOutputSchema },
     });
     return response.output!;
   }

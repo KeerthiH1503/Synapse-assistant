@@ -10,6 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GeneratePatientEducationMaterialInputSchema = z.object({
@@ -50,7 +51,6 @@ const generatePatientEducationMaterialFlow = ai.defineFlow(
   async input => {
     const response = await ai.generate({
       model: 'googleai/gemini-pro',
-      output: { schema: GeneratePatientEducationMaterialOutputSchema },
       prompt: `You are a medical expert specializing in creating patient-friendly educational materials.
 
 You will use the following information to generate educational material about a specific medical condition for a patient.
@@ -63,6 +63,7 @@ Generate patient-friendly educational materials that the medical professional ca
 
 Finally, generate a standard disclaimer stating that this is an AI-powered tool, not a substitute for professional medical advice, diagnosis, or treatment, and the user should always consult with a qualified healthcare provider.`,
       input: input,
+      output: { schema: GeneratePatientEducationMaterialOutputSchema },
     });
     return response.output!;
   }
