@@ -43,7 +43,7 @@ const symptomCheckerFlow = ai.defineFlow(
   },
   async (input) => {
     const response = await ai.generate({
-      model: 'gemini-pro',
+      model: 'gemini-1.5-pro-latest',
       prompt: `You are a helpful AI medical assistant designed to provide preliminary symptom analysis. You are not a doctor and your analysis does not replace a professional medical diagnosis.
 
 IMPORTANT: Your primary goal is to be cautious and responsible.
