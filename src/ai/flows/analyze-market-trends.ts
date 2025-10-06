@@ -5,7 +5,7 @@
  *
  * - analyzeMarketTrends - A function that handles market analysis.
  * - AnalyzeMarketTrendsInput - The input type for the analyzeMarketTrends function.
- * - AnalyzeMarketTrendsOutput - The return type for the analyzeMarketTrends function.
+ * - AnalyzeMarketTrendsOutput - The return type for the analyzeMarketrends function.
  */
 
 import {ai} from '@/ai/genkit';

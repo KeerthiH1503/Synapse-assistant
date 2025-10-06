@@ -166,4 +166,3 @@ export const handleCodeDocumentation = async (
   input: GenerateCodeDocumentationInput
 ): Promise<ServerActionResponse<GenerateCodeDocumentationOutput>> =>
   runAIAction(generateCodeDocumentation, input);
-

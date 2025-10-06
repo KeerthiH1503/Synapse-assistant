@@ -3,10 +3,10 @@
 /**
  * @fileoverview A text translation AI agent.
  *
- * - translateText - A function that translates text.
- * - TranslateTextInput - The input type for the translateText function.
- * - TranslateTextOutput - The return type for the translateText function.
- */
+* - translateText - A function that translates text.
+* - TranslateTextInput - The input type for the translateText function.
+* - TranslateTextOutput - The return type for the translateText function.
+*/
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
