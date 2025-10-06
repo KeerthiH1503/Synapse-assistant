@@ -35,8 +35,8 @@ const GenerateStudyNotesInputSchema = z.object({
 export type GenerateStudyNotesInput = z.infer<typeof GenerateStudyNotesInputSchema>;
 
 /**
- * Output schema for the generateStudyNotes flow.
- */
+* Output schema for the generateStudyNotes flow.
+*/
 const GenerateStudyNotesOutputSchema = z.object({
   studyNotes: z
     .string()
@@ -68,7 +68,7 @@ const generateStudyNotesFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await ai.generate({
-      model: 'gemini-1.5-flash',
+      model: 'gemini-1.0-pro',
       prompt: `You are an expert study assistant. Generate concise study notes from the following lecture content, including key concepts, definitions, and examples.\n\nLecture Content: {{{lectureContent}}}`,
       input: input,
       output: { schema: GenerateStudyNotesOutputSchema },
