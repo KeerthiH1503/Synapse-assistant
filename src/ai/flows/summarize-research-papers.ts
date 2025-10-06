@@ -40,7 +40,7 @@ const summarizeResearchPapersFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await ai.generate({
-      model: 'gemini-1.5-flash',
+      model: 'gemini-pro',
       prompt: `You are an expert researcher capable of distilling complex documents into concise summaries.
 
 You will receive a list of documents. For each one, identify the key findings and conclusions.
