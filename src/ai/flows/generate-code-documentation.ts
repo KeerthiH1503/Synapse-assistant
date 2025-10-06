@@ -34,8 +34,8 @@ const generateCodeDocumentationFlow = ai.defineFlow(
     outputSchema: GenerateCodeDocumentationOutputSchema,
   },
   async (input) => {
-    const response = await ai.generate({
-      model: 'gemini-pro',
+    const {output} = await ai.generate({
+      model: 'gemini-1.5-flash',
       prompt: `You are an expert technical writer specializing in creating clear, concise, and comprehensive software documentation.
 
 Your task is to analyze the provided code snippet and generate professional-grade documentation for it.
@@ -60,6 +60,6 @@ The final output should be well-formatted, easy to read, and ready to be include
       input: input,
       output: { schema: GenerateCodeDocumentationOutputSchema },
     });
-    return response.output!;
+    return output!;
   }
 );

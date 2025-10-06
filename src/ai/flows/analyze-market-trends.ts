@@ -57,8 +57,8 @@ const analyzeMarketTrendsFlow = ai.defineFlow(
     outputSchema: AnalyzeMarketTrendsOutputSchema,
   },
   async input => {
-    const response = await ai.generate({
-      model: 'gemini-pro',
+    const {output} = await ai.generate({
+      model: 'gemini-1.5-flash',
       prompt: `You are an expert market analyst. Analyze the provided market data to identify trends, opportunities, and actionable insights.
 
 Market Data: {{{marketData}}}
@@ -78,6 +78,6 @@ Ensure the insights are relevant and can be directly applied to inform business 
       input: input,
       output: { schema: AnalyzeMarketTrendsOutputSchema },
     });
-    return response.output!;
+    return output!;
   }
 );

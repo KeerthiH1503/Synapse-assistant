@@ -15,7 +15,7 @@ import {z} from 'genkit';
 const TranslateTextInputSchema = z.object({
   textToTranslate: z.string().describe('The text to be translated.'),
   targetLanguage: z.string().describe('The language to translate the text into (e.g., Spanish, Japanese).'),
-  sourceLanguage: z.string().optional().describe('The source language of the text. If not provided, it will be auto-detected.'),
+  sourceLanguage: z.string().optional().describe('The source language of the. If not provided, it will be auto-detected.'),
   explain: z.boolean().optional().describe('If true, provide an explanation of the translation, including grammar and nuances. Default is false.'),
 });
 export type TranslateTextInput = z.infer<typeof TranslateTextInputSchema>;
@@ -37,8 +37,8 @@ const translateTextFlow = ai.defineFlow(
     outputSchema: TranslateTextOutputSchema,
   },
   async (input) => {
-    const response = await ai.generate({
-      model: 'gemini-pro',
+    const {output} = await ai.generate({
+      model: 'gemini-1.5-flash',
       prompt: `You are an expert linguist and translator. Your task is to translate the provided text into the target language.
 
 Text to Translate:
@@ -59,6 +59,6 @@ After the translation, provide a detailed explanation of the translation's gramm
       input: input,
       output: { schema: TranslateTextOutputSchema },
     });
-    return response.output!;
+    return output!;
   }
 );

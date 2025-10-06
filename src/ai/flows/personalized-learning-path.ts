@@ -68,8 +68,8 @@ const personalizedLearningPathFlow = ai.defineFlow(
     outputSchema: PersonalizedLearningPathOutputSchema,
   },
   async input => {
-    const response = await ai.generate({
-      model: 'gemini-pro',
+    const {output} = await ai.generate({
+      model: 'gemini-1.5-flash',
       prompt: `You are an expert learning path creator. You take into account a student's learning goals, current level, topics of interest, and preferred learning style to create a personalized learning path that adapts to their progress and keeps them engaged.
 
 Learning Goals: {{{learningGoals}}}
@@ -84,6 +84,6 @@ Your output must follow the structured format defined in the output schema.
       input: input,
       output: { schema: PersonalizedLearningPathOutputSchema },
     });
-    return response.output!;
+    return output!;
   }
 );

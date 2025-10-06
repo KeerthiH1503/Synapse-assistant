@@ -40,8 +40,8 @@ const generateProjectReportFlow = ai.defineFlow(
     outputSchema: GenerateProjectReportOutputSchema,
   },
   async (input) => {
-    const response = await ai.generate({
-      model: 'gemini-pro',
+    const {output} = await ai.generate({
+      model: 'gemini-1.5-flash',
       prompt: `You are an expert academic writer who helps students complete their project reports using a required template.
 
 A student has provided:
@@ -63,6 +63,6 @@ Template Document:
       input: input,
       output: { schema: GenerateProjectReportOutputSchema },
     });
-    return response.output!;
+    return output!;
   }
 );

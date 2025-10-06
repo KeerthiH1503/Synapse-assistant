@@ -34,8 +34,8 @@ const generateCodeFlow = ai.defineFlow(
     outputSchema: GenerateCodeOutputSchema,
   },
   async (input) => {
-    const response = await ai.generate({
-      model: 'gemini-pro',
+    const {output} = await ai.generate({
+      model: 'gemini-1.5-flash',
       prompt: `You are an expert code generation assistant. You can generate code in any programming language based on the user's prompt.
 
 Your task is to analyze the user's prompt and generate the corresponding code. You should also identify the programming language of the generated code.
@@ -49,6 +49,6 @@ Generate the code and identify the language.
       input: input,
       output: { schema: GenerateCodeOutputSchema },
     });
-    return response.output!;
+    return output!;
   }
 );

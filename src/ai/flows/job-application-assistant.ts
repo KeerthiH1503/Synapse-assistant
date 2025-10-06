@@ -35,8 +35,8 @@ const jobApplicationAssistantFlow = ai.defineFlow(
     outputSchema: JobApplicationAssistantOutputSchema,
   },
   async (input) => {
-    const response = await ai.generate({
-      model: 'gemini-pro',
+    const {output} = await ai.generate({
+      model: 'gemini-1.5-flash',
       prompt: `You are an expert career coach and professional writer. Your task is to assist a user with their job application based on the provided task.
 
 The user wants to perform the following task: {{{task}}}
@@ -54,6 +54,6 @@ Based on the value of the 'task' variable, perform ONE of the following actions:
       input: input,
       output: { schema: JobApplicationAssistantOutputSchema },
     });
-    return response.output!;
+    return output!;
   }
 );

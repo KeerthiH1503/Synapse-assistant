@@ -48,8 +48,8 @@ const generatePatientEducationMaterialFlow = ai.defineFlow(
     outputSchema: GeneratePatientEducationMaterialOutputSchema,
   },
   async input => {
-    const response = await ai.generate({
-      model: 'gemini-pro',
+    const {output} = await ai.generate({
+      model: 'gemini-1.5-flash',
       prompt: `You are a medical expert specializing in creating patient-friendly educational materials.
 
 You will use the following information to generate educational material about a specific medical condition for a patient.
@@ -64,6 +64,6 @@ Finally, generate a standard disclaimer stating that this is an AI-powered tool,
       input: input,
       output: { schema: GeneratePatientEducationMaterialOutputSchema },
     });
-    return response.output!;
+    return output!;
   }
 );
