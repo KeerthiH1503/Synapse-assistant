@@ -1,3 +1,4 @@
+
 import {genkit} from 'genkit';
 import {googleAI} from '@genkit-ai/googleai';
 
@@ -11,8 +12,6 @@ if (!geminiApiKey) {
 
 export const ai = genkit({
   plugins: [
-    googleAI({
-      apiKey: geminiApiKey,
-    }),
+    googleAI(),
   ],
 });
