@@ -33,7 +33,7 @@ const generateImageFlow = ai.defineFlow(
   },
   async ({ prompt }) => {
     const {media} = await ai.generate({
-      model: 'googleai/imagen-2',
+      model: 'imagen-2',
       prompt: prompt,
     });
 
