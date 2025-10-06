@@ -10,7 +10,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const JobApplicationAssistantInputSchema = z.object({
@@ -37,7 +36,7 @@ const jobApplicationAssistantFlow = ai.defineFlow(
   },
   async (input) => {
     const response = await ai.generate({
-      model: 'googleai/gemini-pro',
+      model: 'googleai/gemini-1.5-pro-latest',
       prompt: `You are an expert career coach and professional writer. Your task is to assist a user with their job application based on the provided task.
 
 The user wants to perform the following task: {{{task}}}

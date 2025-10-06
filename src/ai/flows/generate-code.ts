@@ -10,7 +10,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GenerateCodeInputSchema = z.object({
@@ -36,7 +35,7 @@ const generateCodeFlow = ai.defineFlow(
   },
   async (input) => {
     const response = await ai.generate({
-      model: 'googleai/gemini-pro',
+      model: 'googleai/gemini-1.5-pro-latest',
       prompt: `You are an expert code generation assistant. You can generate code in any programming language based on the user's prompt.
 
 Your task is to analyze the user's prompt and generate the corresponding code. You should also identify the programming language of the generated code.
