@@ -41,7 +41,7 @@ const generateProjectReportFlow = ai.defineFlow(
   },
   async (input) => {
     const {output} = await ai.generate({
-      model: 'gemini-pro',
+      model: 'gemini-1.5-flash',
       prompt: `You are an expert academic writer who helps students complete their project reports using a required template.
 
 A student has provided:
