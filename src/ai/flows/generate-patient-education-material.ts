@@ -49,7 +49,7 @@ const generatePatientEducationMaterialFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await ai.generate({
-      model: 'gemini-1.5-flash',
+      model: 'gemini-1.5-flash-latest',
       prompt: `You are a medical expert specializing in creating patient-friendly educational materials.
 
 You will use the following information to generate educational material about a specific medical condition for a patient.
