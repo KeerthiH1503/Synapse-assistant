@@ -8,7 +8,7 @@
  * - SymptomCheckerOutput - The return type for the symptomChecker function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const SymptomCheckerInputSchema = z.object({
@@ -44,7 +44,7 @@ export async function symptomChecker(
   `;
 
   const {output} = await ai.generate({
-    model: googleAI.model('gemini-2.5-flash'),
+    model: 'googleai/gemini-2.5-flash',
     prompt: prompt,
     output: {
       format: 'json',

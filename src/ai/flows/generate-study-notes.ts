@@ -8,7 +8,7 @@
  * - GenerateStudyNotesOutput - The return type for the generateStudyNotes function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateStudyNotesInputSchema = z.object({
@@ -42,7 +42,7 @@ export async function generateStudyNotes(
   Provide the output in JSON format with the key: "studyNotes".
   `;
   const {output} = await ai.generate({
-    model: googleAI.model('gemini-2.5-flash'),
+    model: 'googleai/gemini-2.5-flash',
     prompt: prompt,
     output: {
       format: 'json',

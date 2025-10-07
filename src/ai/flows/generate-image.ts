@@ -8,7 +8,7 @@
  * - GenerateImageOutput - The return type for the generateImage function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateImageInputSchema = z.object({
@@ -25,7 +25,7 @@ export async function generateImage(
   input: GenerateImageInput
 ): Promise<GenerateImageOutput> {
   const {media} = await ai.generate({
-    model: googleAI.model('imagen-2'),
+    model: 'googleai/imagen-2',
     prompt: `Generate an image of: ${input.prompt}`,
   });
 

@@ -8,7 +8,7 @@
  * - GenerateCodeDocumentationOutput - The return type for the generateCodeDocumentation function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateCodeDocumentationInputSchema = z.object({
@@ -48,7 +48,7 @@ export async function generateCodeDocumentation(
   Provide the output in JSON format with the key: "documentation".
   `;
   const {output} = await ai.generate({
-    model: googleAI.model('gemini-2.5-flash'),
+    model: 'googleai/gemini-2.5-flash',
     prompt: prompt,
     output: {
       format: 'json',

@@ -8,7 +8,7 @@
  * - GenerateEngineeringProjectIdeasOutput - The return type for the generateEngineeringProjectIdeas function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateEngineeringProjectIdeasInputSchema = z.object({
@@ -53,7 +53,7 @@ export async function generateEngineeringProjectIdeas(
   `;
 
   const {output} = await ai.generate({
-    model: googleAI.model('gemini-2.5-flash'),
+    model: 'googleai/gemini-2.5-flash',
     prompt: prompt,
     output: {
       format: 'json',

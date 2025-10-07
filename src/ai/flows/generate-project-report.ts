@@ -8,7 +8,7 @@
  * - GenerateProjectReportOutput - The return type for the generateProjectReport function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateProjectReportInputSchema = z.object({
@@ -36,7 +36,7 @@ export async function generateProjectReport(
   input: GenerateProjectReportInput
 ): Promise<GenerateProjectReportOutput> {
   const {output} = await ai.generate({
-    model: googleAI.model('gemini-2.5-flash'),
+    model: 'googleai/gemini-2.5-flash',
     prompt: [
       {
         text: `You are a project manager assistant. Your task is to generate a project report.

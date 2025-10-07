@@ -8,7 +8,7 @@
  * - GenerateCodeOutput - The return type for the generateCode function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateCodeInputSchema = z.object({
@@ -26,7 +26,7 @@ export async function generateCode(
   input: GenerateCodeInput
 ): Promise<GenerateCodeOutput> {
   const {output} = await ai.generate({
-    model: googleAI.model('gemini-2.5-flash'),
+    model: 'googleai/gemini-2.5-flash',
     prompt: `Generate a code snippet based on the following prompt: "${input.prompt}". Identify the programming language and provide the code.`,
     output: {
       format: 'json',

@@ -10,10 +10,7 @@ if (!geminiApiKey) {
   );
 }
 
-// Initialize the plugin.
-export const googleAI = googleAIPlugin();
-
 // Configure Genkit with the plugin.
 export const ai = genkit({
-  plugins: [googleAI],
+  plugins: [googleAIPlugin()],
 });
