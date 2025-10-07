@@ -286,7 +286,7 @@ export default function ProjectReport() {
                       <AccordionTrigger>
                         <div className="flex items-center gap-2">
                             <Badge variant="secondary">{index + 1}</Badge>
-                            <span>{section.title}</span>
+                            <span className="text-left">{section.title}</span>
                         </div>
                       </AccordionTrigger>
                       <AccordionContent className="space-y-4 pl-4 prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">

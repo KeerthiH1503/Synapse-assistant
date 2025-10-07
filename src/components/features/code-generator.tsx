@@ -152,7 +152,7 @@ export default function CodeGenerator() {
                       <span className="sr-only">Copy code</span>
                     </Button>
                   </div>
-                  <pre className="bg-muted p-4 rounded-md overflow-x-auto">
+                  <pre className="bg-muted p-4 rounded-md overflow-x-auto whitespace-pre-wrap">
                     <code className={`language-${result.language}`}>{result.code}</code>
                   </pre>
                 </div>

@@ -199,14 +199,14 @@ export default function SymptomChecker() {
                         <h3 className="font-semibold text-lg mb-2">Potential Conditions</h3>
                         <div className="space-y-4">
                             {result.potentialConditions.map((condition, index) => (
-                                <Card key={index}>
+                                <Card key={index} className="shadow-none border">
                                     <CardHeader className="flex flex-row justify-between items-start p-4">
                                         <div>
                                             <CardTitle className="text-base">{condition.name}</CardTitle>
                                         </div>
                                         <Badge variant={getLikelihoodBadgeVariant(condition.likelihood)}>{condition.likelihood} Likelihood</Badge>
                                     </CardHeader>
-                                    <CardContent className="text-sm text-muted-foreground p-4 pt-0">
+                                    <CardContent className="text-sm text-muted-foreground p-4 pt-0 whitespace-pre-wrap">
                                         {condition.description}
                                     </CardContent>
                                 </Card>
