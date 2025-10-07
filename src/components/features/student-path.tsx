@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { GraduationCap, FileDown, Book, Link as LinkIcon, MonitorPlay } from 'lucide-react';
+import { GraduationCap, FileDown, Book, Link as LinkIcon, MonitorPlay, Video } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { Document, Packer, Paragraph, HeadingLevel, TextRun } from 'docx';
 import { saveAs } from 'file-saver';
@@ -42,6 +42,7 @@ import { handleStudentPath } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { PersonalizedLearningPathOutput } from '@/ai/flows/personalized-learning-path';
 import { Badge } from '../ui/badge';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 
 const formSchema = z.object({
   learningGoals: z
@@ -182,6 +183,8 @@ export default function StudentPath() {
       case 'book': return <Book className="h-4 w-4 text-muted-foreground" />;
       case 'website': return <LinkIcon className="h-4 w-4 text-muted-foreground" />;
       case 'tutorial': return <MonitorPlay className="h-4 w-4 text-muted-foreground" />;
+      case 'video': return <Video className="h-4 w-4 text-muted-foreground" />;
+      case 'course': return <GraduationCap className="h-4 w-4 text-muted-foreground" />;
       default: return <LinkIcon className="h-4 w-4 text-muted-foreground" />;
     }
   }
@@ -317,40 +320,44 @@ export default function StudentPath() {
               </div>
             ) : (
               result && (
-                <div className="space-y-8">
-                  {result.learningPath.map((step) => (
-                    <div key={step.step} className="flex gap-4">
-                        <div className="flex flex-col items-center">
-                            <div className="flex items-center justify-center bg-primary text-primary-foreground rounded-full h-8 w-8 text-lg font-bold">{step.step}</div>
-                            {step.step < result.learningPath.length && <div className="w-px h-full bg-border my-2"></div>}
-                        </div>
-                        <div className="flex-1">
-                            <h3 className="font-semibold text-lg">{step.title}</h3>
-                            <p className="text-muted-foreground mt-1 mb-4">{step.description}</p>
-                            <h4 className="font-semibold mb-2">Recommended Resources:</h4>
-                            <ul className="space-y-3">
-                                {step.resources.map((resource, index) => (
-                                    <li key={index} className="flex items-start gap-3">
-                                        <div>{getResourceIcon(resource.type)}</div>
-                                        <div className="flex-1">
-                                            <Link href={resource.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                                                <span className="font-medium">{resource.title}</span>
-                                                {resource.author && <span className="text-muted-foreground text-sm"> by {resource.author}</span>}
-                                            </Link>
-                                            <div className="flex items-center gap-2">
-                                                <Badge variant="outline" className="capitalize">{resource.type}</Badge>
-                                                <Link href={resource.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline truncate">
-                                                    {resource.url}
+                <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
+                  {result.learningPath.map((step, index) => (
+                     <AccordionItem value={`item-${index}`} key={index}>
+                        <AccordionTrigger>
+                            <div className="flex items-center gap-4">
+                                <div className="flex items-center justify-center bg-primary text-primary-foreground rounded-full h-8 w-8 text-lg font-bold">{step.step}</div>
+                                <span className="text-left font-semibold text-base">{step.title}</span>
+                            </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="space-y-6 pt-4 pl-4 border-l-2 border-primary ml-4">
+                            <p className="text-muted-foreground">{step.description}</p>
+                            
+                            <div>
+                                <h4 className="font-semibold mb-3">Recommended Resources:</h4>
+                                <ul className="space-y-4">
+                                    {step.resources.map((resource, resIndex) => (
+                                        <li key={resIndex} className="flex items-start gap-3">
+                                            <div>{getResourceIcon(resource.type)}</div>
+                                            <div className="flex-1">
+                                                <Link href={resource.url} target="_blank" rel="noopener noreferrer" className="hover:underline font-medium">
+                                                    {resource.title}
+                                                    {resource.author && <span className="text-muted-foreground text-sm"> by {resource.author}</span>}
                                                 </Link>
+                                                 <div className="flex items-center gap-2 mt-1">
+                                                    <Badge variant="outline" className="capitalize">{resource.type}</Badge>
+                                                     <Link href={resource.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline truncate">
+                                                        {resource.url}
+                                                    </Link>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
                   ))}
-                </div>
+                </Accordion>
               )
             )}
           </CardContent>

@@ -212,21 +212,21 @@ export default function Translator() {
                         )}
                         <span className="sr-only">Copy</span>
                       </Button>
-                    <p className="bg-muted p-4 rounded-md whitespace-pre-wrap font-mono text-sm">
+                    <div className="prose prose-sm dark:prose-invert max-w-none bg-muted p-4 rounded-md whitespace-pre-wrap">
                       {result.translatedText}
-                    </p>
+                    </div>
                   </div>
 
                   {result.explanation && (
-                     <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 font-semibold">
+                     <Card className="shadow-none border">
+                        <CardHeader className="flex flex-row items-center gap-2 pb-2">
                             <BookOpen className="h-5 w-5" />
-                            <span>Tutor Explanation</span>
-                        </h3>
-                        <p className="text-muted-foreground text-sm whitespace-pre-wrap">
+                            <CardTitle className="text-base font-semibold">Tutor Explanation</CardTitle>
+                        </CardHeader>
+                        <CardContent className="prose prose-sm dark:prose-invert max-w-none text-muted-foreground whitespace-pre-wrap">
                             {result.explanation}
-                        </p>
-                     </div>
+                        </CardContent>
+                     </Card>
                   )}
                 </div>
               )

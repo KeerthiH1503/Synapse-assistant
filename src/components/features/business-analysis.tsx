@@ -205,50 +205,47 @@ export default function BusinessAnalysis() {
         </Form>
       </Card>
 
-      {(loading || result) && (
+      {loading && (
         <Card>
-          <CardHeader>
-            <CardTitle>Analysis Report</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <div className="flex justify-center items-center h-40">
-                <Loader />
-              </div>
-            ) : (
-              result && (
-                <div className="space-y-6">
-                  <div>
-                    <h3 className="font-semibold text-lg mb-2">Summary</h3>
-                    <p className="text-muted-foreground whitespace-pre-wrap">
-                      {result.summary}
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-lg mb-2">Opportunities</h3>
-                    <p className="text-muted-foreground whitespace-pre-wrap">
-                      {result.opportunities}
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-lg mb-2">
-                      Actionable Insights
-                    </h3>
-                    <p className="text-muted-foreground whitespace-pre-wrap">
-                      {result.actionableInsights}
-                    </p>
-                  </div>
-                </div>
-              )
-            )}
+          <CardContent className="p-6">
+            <div className="flex justify-center items-center h-40">
+              <Loader />
+            </div>
           </CardContent>
-           {result && (
-            <CardFooter className="flex justify-end gap-2">
+        </Card>
+      )}
+
+      {result && !loading && (
+         <div className="space-y-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Summary</CardTitle>
+                </CardHeader>
+                <CardContent className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+                    {result.summary}
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Opportunities</CardTitle>
+                </CardHeader>
+                <CardContent className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+                    {result.opportunities}
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Actionable Insights</CardTitle>
+                </CardHeader>
+                <CardContent className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+                    {result.actionableInsights}
+                </CardContent>
+            </Card>
+             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={exportToPdf}><FileDown /> Export as PDF</Button>
               <Button variant="outline" onClick={exportToDocx}><FileDown /> Export as DOCX</Button>
-            </CardFooter>
-          )}
-        </Card>
+            </div>
+         </div>
       )}
     </div>
   );

@@ -212,9 +212,9 @@ export default function JobAssistant() {
                       )}
                       <span className="sr-only">Copy</span>
                     </Button>
-                  <pre className="bg-muted p-4 rounded-md overflow-x-auto whitespace-pre-wrap font-sans">
+                  <div className="prose prose-sm dark:prose-invert max-w-none bg-muted p-4 rounded-md overflow-x-auto whitespace-pre-wrap">
                     {result.result}
-                  </pre>
+                  </div>
                 </div>
               )
             )}

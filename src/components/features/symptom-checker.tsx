@@ -196,18 +196,16 @@ export default function SymptomChecker() {
               result && (
                 <div className="space-y-6">
                     <div>
-                        <h3 className="font-semibold text-lg mb-2">Potential Conditions</h3>
-                        <div className="space-y-4">
+                        <h3 className="font-semibold text-lg mb-4">Potential Conditions</h3>
+                        <div className="grid gap-4 md:grid-cols-2">
                             {result.potentialConditions.map((condition, index) => (
-                                <Card key={index} className="shadow-none border">
-                                    <CardHeader className="flex flex-row justify-between items-start p-4">
-                                        <div>
-                                            <CardTitle className="text-base">{condition.name}</CardTitle>
-                                        </div>
-                                        <Badge variant={getLikelihoodBadgeVariant(condition.likelihood)}>{condition.likelihood} Likelihood</Badge>
+                                <Card key={index} className="shadow-none border flex flex-col">
+                                    <CardHeader className="flex flex-row justify-between items-start pb-2">
+                                        <CardTitle className="text-base font-semibold">{condition.name}</CardTitle>
+                                        <Badge variant={getLikelihoodBadgeVariant(condition.likelihood)}>{condition.likelihood}</Badge>
                                     </CardHeader>
-                                    <CardContent className="text-sm text-muted-foreground p-4 pt-0 whitespace-pre-wrap">
-                                        {condition.description}
+                                    <CardContent className="text-sm text-muted-foreground flex-1">
+                                        <p className="whitespace-pre-wrap">{condition.description}</p>
                                     </CardContent>
                                 </Card>
                             ))}
