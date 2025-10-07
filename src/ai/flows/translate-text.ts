@@ -44,7 +44,7 @@ export async function translateText(
   `;
 
   const {output} = await ai.generate({
-    model: 'gemini-1.5-flash',
+    model: 'gemini-2.5-flash',
     prompt: prompt,
     output: {
       format: 'json',

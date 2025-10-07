@@ -25,8 +25,11 @@ export async function generateImage(
   input: GenerateImageInput
 ): Promise<GenerateImageOutput> {
   const {media} = await ai.generate({
-    model: 'imagen-2',
-    prompt: input.prompt,
+    model: 'gemini-2.5-flash',
+    prompt: `Generate an image of: ${input.prompt}`,
+    config: {
+      responseModalities: ['IMAGE'],
+    },
   });
 
   return {
