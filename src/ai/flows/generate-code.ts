@@ -27,7 +27,13 @@ export async function generateCode(
 ): Promise<GenerateCodeOutput> {
   const {output} = await ai.generate({
     model: 'googleai/gemini-2.5-flash',
-    prompt: `Generate a code snippet based on the following prompt: "${input.prompt}". Identify the programming language and provide the code.`,
+    prompt: `Generate a code snippet based on the following prompt: "${input.prompt}". 
+    
+    IMPORTANT:
+    - Your response MUST be a well-formatted code snippet.
+    - Use appropriate indentation, spacing, and line breaks.
+    - Identify the programming language.
+    `,
     output: {
       format: 'json',
       schema: GenerateCodeOutputSchema,
