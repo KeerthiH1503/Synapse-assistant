@@ -8,7 +8,7 @@
  * - PersonalizedLearningPathOutput - The return type for the createPersonalizedLearningPath function.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai, googleAI} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const PersonalizedLearningPathInputSchema = z.object({
@@ -59,7 +59,7 @@ export async function createPersonalizedLearningPath(
   `;
 
   const {output} = await ai.generate({
-    model: 'gemini-2.5-flash',
+    model: googleAI.model('gemini-2.5-flash'),
     prompt: prompt,
     output: {
       format: 'json',

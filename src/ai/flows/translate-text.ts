@@ -8,7 +8,7 @@
 * - TranslateTextOutput - The return type for the translateText function.
 */
 
-import {ai} from '@/ai/genkit';
+import {ai, googleAI} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const TranslateTextInputSchema = z.object({
@@ -44,7 +44,7 @@ export async function translateText(
   `;
 
   const {output} = await ai.generate({
-    model: 'gemini-2.5-flash',
+    model: googleAI.model('gemini-2.5-flash'),
     prompt: prompt,
     output: {
       format: 'json',

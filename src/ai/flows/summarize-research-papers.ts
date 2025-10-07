@@ -8,7 +8,7 @@
  * - SummarizeResearchPapersOutput - The return type for the summarizeResearchPapers function.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai, googleAI} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const SummarizeResearchPapersInputSchema = z.object({
@@ -36,7 +36,7 @@ export async function summarizeResearchPapers(
   const mediaParts = input.papers.map(url => ({media: {url}}));
 
   const {output} = await ai.generate({
-    model: 'gemini-2.5-flash',
+    model: googleAI.model('gemini-2.5-flash'),
     prompt: [
         {text: 'Summarize the key findings, methodology, and conclusions from the attached research papers into a single, consolidated report.'},
         ...mediaParts,
