@@ -8,8 +8,7 @@
  * - JobApplicationAssistantOutput - The return type for the jobApplicationAssistant function.
  */
 
-import {ai} from '@/ai/genkit';
-import {googleAI} from '@/ai/plugin';
+import {ai, googleAI} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const JobApplicationAssistantInputSchema = z.object({

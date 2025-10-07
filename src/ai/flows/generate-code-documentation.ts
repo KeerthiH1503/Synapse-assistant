@@ -8,8 +8,7 @@
  * - GenerateCodeDocumentationOutput - The return type for the generateCodeDocumentation function.
  */
 
-import {ai} from '@/ai/genkit';
-import {googleAI} from '@/ai/plugin';
+import {ai, googleAI} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateCodeDocumentationInputSchema = z.object({

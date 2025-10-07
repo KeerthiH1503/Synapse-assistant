@@ -8,8 +8,7 @@
  * - GenerateStudyNotesOutput - The return type for the generateStudyNotes function.
  */
 
-import {ai} from '@/ai/genkit';
-import {googleAI} from '@/ai/plugin';
+import {ai, googleAI} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateStudyNotesInputSchema = z.object({
