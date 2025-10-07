@@ -8,7 +8,8 @@
  * - AnalyzeMarketTrendsOutput - The return type for the analyzeMarketrends function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
+import {googleAI} from '@/ai/plugin';
 import {z} from 'genkit';
 
 const AnalyzeMarketTrendsInputSchema = z.object({

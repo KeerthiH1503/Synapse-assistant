@@ -8,12 +8,13 @@
  * - JobApplicationAssistantOutput - The return type for the jobApplicationAssistant function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
+import {googleAI} from '@/ai/plugin';
 import {z} from 'genkit';
 
 const JobApplicationAssistantInputSchema = z.object({
   task: z.enum(['tailor_resume', 'generate_cover_letter']).describe('The task to perform.'),
-  resume: z.string().describe('The user\'s current resume.'),
+  resume: z.string().describe("The user's current resume."),
   jobDescription: z.string().describe('The job description for the target role.'),
 });
 export type JobApplicationAssistantInput = z.infer<

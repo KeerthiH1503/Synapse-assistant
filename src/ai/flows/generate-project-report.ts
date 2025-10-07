@@ -8,7 +8,8 @@
  * - GenerateProjectReportOutput - The return type for the generateProjectReport function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
+import {googleAI} from '@/ai/plugin';
 import {z} from 'genkit';
 
 const GenerateProjectReportInputSchema = z.object({

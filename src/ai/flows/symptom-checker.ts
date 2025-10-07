@@ -8,11 +8,12 @@
  * - SymptomCheckerOutput - The return type for the symptomChecker function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
+import {googleAI} from '@/ai/plugin';
 import {z} from 'genkit';
 
 const SymptomCheckerInputSchema = z.object({
-  symptoms: z.string().describe('A description of the user\'s symptoms.'),
+  symptoms: z.string().describe("A description of the user's symptoms."),
   age: z.number().describe('The age of the user.'),
   sex: z.enum(['Male', 'Female', 'Other']).describe('The biological sex of the user.'),
 });

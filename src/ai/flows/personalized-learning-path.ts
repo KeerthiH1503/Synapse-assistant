@@ -8,14 +8,15 @@
  * - PersonalizedLearningPathOutput - The return type for the createPersonalizedLearningPath function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
+import {googleAI} from '@/ai/plugin';
 import {z} from 'genkit';
 
 const PersonalizedLearningPathInputSchema = z.object({
-  learningGoals: z.string().describe('The user\'s learning objectives.'),
-  currentLevel: z.enum(['beginner', 'intermediate', 'advanced']).describe('The user\'s current skill level.'),
+  learningGoals: z.string().describe("The user's learning objectives."),
+  currentLevel: z.enum(['beginner', 'intermediate', 'advanced']).describe("The user's current skill level."),
   topicsOfInterest: z.string().describe('Topics the user is interested in.'),
-  preferredLearningStyle: z.enum(['visual', 'auditory', 'kinesthetic', 'reading/writing']).describe('The user\'s preferred learning style.'),
+  preferredLearningStyle: z.enum(['visual', 'auditory', 'kinesthetic', 'reading/writing']).describe("The user's preferred learning style."),
 });
 export type PersonalizedLearningPathInput = z.infer<
   typeof PersonalizedLearningPathInputSchema

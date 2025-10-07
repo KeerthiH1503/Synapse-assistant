@@ -8,7 +8,8 @@
  * - GeneratePatientEducationMaterialOutput - The return type for the generatePatientEducationMaterial function.
  */
 
-import {ai, googleAI} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
+import {googleAI} from '@/ai/plugin';
 import {z} from 'genkit';
 
 const GeneratePatientEducationMaterialInputSchema = z.object({
