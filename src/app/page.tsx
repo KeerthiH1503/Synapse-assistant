@@ -34,7 +34,6 @@ import {
   Monitor,
   AlertTriangle,
   X,
-  Info,
 } from 'lucide-react';
 
 import {
@@ -79,7 +78,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import AboutTech from '@/components/features/about-tech';
 
 
 export type Tool =
@@ -98,7 +96,6 @@ export type Tool =
   | 'project-report'
   | 'code-documenter'
   | 'feedback'
-  | 'about-tech'
   | 'welcome'
   | 'search';
 
@@ -110,13 +107,6 @@ const toolConfig: Array<{id: Tool, title: string, description: string, icon: Rea
         title: 'AI Assistant',
         description: 'Get instant answers to any question.',
         icon: Bot,
-        category: 'General',
-    },
-    {
-        id: 'about-tech',
-        title: 'About The Technology',
-        description: 'Learn about the AI models and architecture.',
-        icon: Info,
         category: 'General',
     },
     {
@@ -399,7 +389,6 @@ function AppContent() {
             case 'project-report': return <ProjectReport />;
             case 'code-documenter': return <CodeDocumenter />;
             case 'feedback': return <Feedback />;
-            case 'about-tech': return <AboutTech />;
             case 'general-assistant': return <GeneralAssistant />;
             default: break;
         }
