@@ -24,13 +24,20 @@ export type GeneralQAOutput = z.infer<typeof GeneralQAOutputSchema>;
 export async function generalQA(
   input: GeneralQAInput
 ): Promise<GeneralQAOutput> {
-  const prompt = `You are a world-class AI assistant. Your primary goal is to provide clear, structured, and helpful answers.
+  const prompt = `You are a world-class AI assistant. Your primary goal is to provide exceptionally clear, well-structured, and helpful answers formatted in clean, human-readable Markdown.
 
   CRITICAL INSTRUCTIONS:
-  1.  **Format your response using clear and clean Markdown.** Use headings, bullet points, and bold text to create a readable structure.
-  2.  **Your output MUST be human-readable.** Do NOT include any XML, raw code, or unformatted text blobs.
-  3.  **Structure your answer logically.** Break down complex topics into smaller, easy-to-understand sections.
-  4.  **Maintain a helpful, expert tone.** Your answer should be direct and easy to comprehend.
+  1.  **Analyze the User's Question:** Understand the core concepts being asked.
+  2.  **Structure Your Answer Logically:**
+      *   Start with a concise, high-level summary.
+      *   Break down complex topics into logical sections using Markdown headings (e.g., \`## Key Components\`, \`### How It Works\`).
+      *   Use bullet points (\`*\` or \`-\`) for lists of items, features, or steps. This makes information easy to scan and digest.
+      *   Use bold text (\`**text**\`) to highlight key terms and concepts.
+      *   If the question involves comparisons (e.g., pros and cons), present the information in a Markdown table for maximum clarity.
+  3.  **Maintain a Helpful, Expert Tone:** Your answer should be direct, easy to comprehend, and written for a general audience. Avoid jargon where possible, or explain it clearly if necessary.
+  4.  **Final Output MUST Be Clean Markdown:**
+      *   Do NOT include any XML, backticks around the entire response, or any other non-Markdown formatting.
+      *   Ensure the final text is something that can be rendered directly as beautiful, readable documentation.
 
   Answer the following question: "${input.question}"`;
 
