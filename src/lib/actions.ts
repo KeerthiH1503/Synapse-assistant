@@ -172,19 +172,15 @@ type FeedbackData = {
     feedback: string;
 };
 
-// Initialize Firebase Admin SDK
-if (!admin.apps.length) {
-  try {
-    admin.initializeApp();
-  } catch (error: any) {
-    console.error('Firebase Admin initialization error', error.stack);
-  }
-}
-
 export async function handleFeedbackSubmission(
   data: FeedbackData
 ): Promise<ServerActionResponse<null>> {
   try {
+    // Initialize Firebase Admin SDK if not already initialized
+    if (!admin.apps.length) {
+      admin.initializeApp();
+    }
+    
     const firestore = admin.firestore();
     const feedbackCollection = firestore.collection('feedback');
     
