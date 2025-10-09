@@ -1,6 +1,7 @@
 
 'use server';
 
+import * as admin from 'firebase-admin';
 import {
   analyzeMarketTrends,
   AnalyzeMarketTrendsInput,
@@ -71,9 +72,6 @@ import {
   GenerateCodeDocumentationInput,
   GenerateCodeDocumentationOutput,
 } from '@/ai/flows/generate-code-documentation';
-
-import { initializeFirebase } from '@/firebase';
-import { addDoc, collection } from 'firebase/firestore';
 
 type ServerActionResponse<T> = {
   success: boolean;
@@ -174,16 +172,25 @@ type FeedbackData = {
     feedback: string;
 };
 
+// Initialize Firebase Admin SDK
+if (!admin.apps.length) {
+  try {
+    admin.initializeApp();
+  } catch (error: any) {
+    console.error('Firebase Admin initialization error', error.stack);
+  }
+}
+
 export async function handleFeedbackSubmission(
   data: FeedbackData
 ): Promise<ServerActionResponse<null>> {
   try {
-    const { firestore } = initializeFirebase();
-    const feedbackCollection = collection(firestore, 'feedback');
+    const firestore = admin.firestore();
+    const feedbackCollection = firestore.collection('feedback');
     
-    await addDoc(feedbackCollection, {
+    await feedbackCollection.add({
       ...data,
-      submittedAt: new Date(),
+      submittedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
     return { success: true };
