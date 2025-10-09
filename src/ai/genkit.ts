@@ -1,5 +1,5 @@
 import {genkit} from 'genkit';
-import {googleAI as googleAIPlugin} from '@genkit-ai/googleai';
+import {googleAI as googleAIPlugin} from '@genkit-ai/google-genai';
 
 const geminiApiKey = process.env.GEMINI_API_KEY;
 
