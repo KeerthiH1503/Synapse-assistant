@@ -176,12 +176,14 @@ export async function handleFeedbackSubmission(
   data: FeedbackData
 ): Promise<ServerActionResponse<null>> {
   try {
-    // Initialize Firebase Admin SDK if not already initialized
-    if (!admin.apps.length) {
-      admin.initializeApp();
+    let firestore: admin.firestore.Firestore;
+    if (admin.apps.length === 0) {
+      const app = admin.initializeApp();
+      firestore = admin.firestore(app);
+    } else {
+      firestore = admin.firestore();
     }
     
-    const firestore = admin.firestore();
     const feedbackCollection = firestore.collection('feedback');
     
     await feedbackCollection.add({
