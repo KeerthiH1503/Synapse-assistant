@@ -1,14 +1,17 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /feedback/{feedbackId} {
-      // Allow anyone to create a feedback document
-      allow create: if true;
+    // Default-deny all reads and writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
 
-      // Nobody can read, update, or delete feedback documents
-      allow read, update, delete: if false;
+    // Allow anyone to create documents in the 'feedback' collection.
+    // This is secure for a public feedback form because read, update,
+    // and delete are still denied by the default rule above.
+    match /feedback/{feedbackId} {
+      allow create: if true;
     }
   }
 }
