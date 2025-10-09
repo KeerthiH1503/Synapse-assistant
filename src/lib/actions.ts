@@ -71,7 +71,7 @@ import {
   GenerateCodeDocumentationInput,
   GenerateCodeDocumentationOutput,
 } from '@/ai/flows/generate-code-documentation';
-import { getFirestoreAdmin } from '@/lib/firebase-admin';
+import admin from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 
 
@@ -160,7 +160,7 @@ export const handleTranslateText = async (
 
 export const handleProjectReport = async (
   input: GenerateProjectReportInput
-): Promise<ServerActionResponse<GenerateProjectReportOutput>> =>
+): Promise<ServerAction_Response<GenerateProjectReportOutput>> =>
   runAIAction(generateProjectReport, input);
 
 export const handleCodeDocumentation = async (
@@ -178,7 +178,7 @@ export async function handleFeedbackSubmission(
   data: FeedbackData
 ): Promise<ServerActionResponse<null>> {
   try {
-    const firestore = getFirestoreAdmin();
+    const firestore = admin.firestore();
     const feedbackCollection = firestore.collection('feedback');
     
     await feedbackCollection.add({
