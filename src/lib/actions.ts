@@ -74,8 +74,6 @@ import {
 
 import { initializeFirebase } from '@/firebase';
 import { addDoc, collection } from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
 
 type ServerActionResponse<T> = {
@@ -184,34 +182,13 @@ export async function handleFeedbackSubmission(
     const { firestore } = initializeFirebase();
     const feedbackCollection = collection(firestore, 'feedback');
     
-    // Do not await the addDoc promise directly.
-    // Chain a .catch() to handle potential permission errors.
-    addDoc(feedbackCollection, {
+    await addDoc(feedbackCollection, {
       ...data,
       submittedAt: new Date(),
-    }).catch(async (serverError) => {
-      // Create a rich, contextual error
-      const permissionError = new FirestorePermissionError({
-        path: feedbackCollection.path,
-        operation: 'create',
-        requestResourceData: data,
-      });
-
-      // Emit the error for the developer overlay to catch
-      errorEmitter.emit('permission-error', permissionError);
-
-      // We re-throw here so the client-side 'catch' block in the component can handle it
-      // and show a toast to the user, but we'll re-throw our custom error so it can be logged.
-      // Note: in a real app, you might not re-throw, but for debugging, this is useful.
-      // In this case, we won't re-throw to avoid an unhandled rejection, as the emitter handles the dev experience.
-       console.error("Firebase permission error was emitted.", permissionError);
     });
 
-    // Return success immediately (optimistic update)
     return { success: true };
   } catch (e: any) {
-    // This catch block will likely not be hit for permission errors anymore,
-    // but is kept as a fallback for other potential issues (e.g., network).
     console.error('Failed to submit feedback:', e);
     return { success: false, error: e.message || 'Could not submit feedback.' };
   }
