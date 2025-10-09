@@ -72,6 +72,9 @@ import {
   GenerateCodeDocumentationOutput,
 } from '@/ai/flows/generate-code-documentation';
 
+import { initializeFirebase } from '@/firebase';
+import { addDoc, collection } from 'firebase/firestore';
+
 type ServerActionResponse<T> = {
   success: boolean;
   data?: T;
@@ -166,3 +169,26 @@ export const handleCodeDocumentation = async (
   input: GenerateCodeDocumentationInput
 ): Promise<ServerActionResponse<GenerateCodeDocumentationOutput>> =>
   runAIAction(generateCodeDocumentation, input);
+
+type FeedbackData = {
+    name: string;
+    email: string;
+    feedback: string;
+};
+
+export async function handleFeedbackSubmission(
+    data: FeedbackData
+): Promise<ServerActionResponse<null>> {
+    try {
+        const { firestore } = initializeFirebase();
+        const feedbackCollection = collection(firestore, 'feedback');
+        await addDoc(feedbackCollection, {
+            ...data,
+            submittedAt: new Date(),
+        });
+        return { success: true };
+    } catch (e: any) {
+        console.error('Failed to submit feedback:', e);
+        return { success: false, error: e.message || 'Could not submit feedback.' };
+    }
+}

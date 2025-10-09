@@ -1,7 +1,9 @@
 
 'use client';
 
-import { useForm, ValidationError } from '@formspree/react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,32 +14,55 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Label } from '../ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { handleFeedbackSubmission } from '@/lib/actions';
 import { useState } from 'react';
+import { Loader } from '../ui/loader';
+
+const formSchema = z.object({
+  name: z.string().min(2, 'Please enter your name.'),
+  email: z.string().email('Please enter a valid email address.'),
+  feedback: z.string().min(10, 'Please provide more detailed feedback.'),
+});
 
 export default function Feedback() {
-  const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_ID;
-  const [state, handleSubmit] = useForm(formspreeId || "mvoeynne");
-  const [feedback, setFeedback] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const { toast } = useToast();
 
-  if (!formspreeId) {
-    return (
-      <div className="space-y-6  p-4 sm:p-6 lg:p-8">
-            <Card className="max-w-2xl mx-auto">
-                <CardHeader>
-                    <CardTitle>Configuration Error</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p>The feedback form is not configured. Please set the <code>NEXT_PUBLIC_FORMSPREE_ID</code> in your <code>.env</code> file.</p>
-                </CardContent>
-            </Card>
-        </div>
-    )
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: { name: '', email: '', feedback: '' },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setLoading(true);
+    const response = await handleFeedbackSubmission(values);
+
+    if (response.success) {
+      setSubmitted(true);
+      form.reset();
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error Submitting Feedback',
+        description: response.error,
+      });
+    }
+    setLoading(false);
   }
-
-  if (state.succeeded) {
+  
+  if (submitted) {
     return (
         <div className="space-y-6  p-4 sm:p-6 lg:p-8">
             <Card className="max-w-2xl mx-auto">
@@ -51,10 +76,10 @@ export default function Feedback() {
         </div>
     );
   }
-  
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-      handleSubmit(e);
+      form.handleSubmit(onSubmit)();
     }
   };
 
@@ -68,41 +93,64 @@ export default function Feedback() {
             Have a suggestion or found a bug? Let us know! We appreciate your feedback.
           </CardDescription>
         </CardHeader>
-        <form onSubmit={handleSubmit}>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <div>
-                    <Label htmlFor="name">Your Name</Label>
-                    <Input id="name" type="text" name="name" placeholder="e.g., Jane Doe" />
-                    <ValidationError prefix="Name" field="name" errors={state.errors} className="text-sm font-medium text-destructive" />
-                 </div>
-                 <div>
-                    <Label htmlFor="email">Your Email</Label>
-                    <Input id="email" type="email" name="email" placeholder="e.g., jane.doe@example.com" />
-                    <ValidationError prefix="Email" field="email" errors={state.errors} className="text-sm font-medium text-destructive" />
-                 </div>
+                 <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Your Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Jane Doe" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                 />
+                 <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Your Email</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., jane.doe@example.com" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                 />
               </div>
-              <div>
-                <Label htmlFor="feedback">Your Feedback</Label>
-                    <Textarea 
-                        id="feedback" 
-                        name="feedback" 
-                        placeholder="I think it would be great if..." 
-                        rows={6}
-                        value={feedback}
-                        onChange={(e) => setFeedback(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                    />
-                <ValidationError prefix="Feedback" field="feedback" errors={state.errors} className="text-sm font-medium text-destructive" />
-              </div>
+              <FormField
+                  control={form.control}
+                  name="feedback"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Your Feedback</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                            placeholder="I think it would be great if..." 
+                            rows={6}
+                            {...field}
+                            onKeyDown={handleKeyDown}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+              />
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={state.submitting}>
-                <Send className="mr-2" />
-                Send Feedback
+              <Button type="submit" disabled={loading}>
+                {loading ? <Loader className="mr-2 h-4 w-4" /> : <Send className="mr-2" />}
+                {loading ? 'Submitting...' : 'Send Feedback'}
               </Button>
             </CardFooter>
           </form>
+        </Form>
       </Card>
     </div>
   );
