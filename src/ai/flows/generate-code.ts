@@ -28,14 +28,15 @@ export async function generateCode(
   const {output} = await ai.generate({
     model: 'googleai/gemini-2.5-flash',
     prompt: `
-      Generate a code snippet based on the following prompt: "${input.prompt}".
+      You are an expert code generation AI. Your task is to generate a code snippet based on the following prompt.
+      
+      Prompt: "${input.prompt}"
 
-      IMPORTANT:
-      - Your response MUST be a single, well-formatted code block.
-      - You MUST use appropriate indentation, spacing, and line breaks.
-      - The code should be complete and ready to be compiled or executed.
-      - Your response should be in JSON format with "code" and "language" keys.
-      - The "code" field should contain ONLY the code, with no extra explanations.
+      CRITICAL INSTRUCTIONS:
+      1.  You MUST output the code with proper, professional-grade formatting, including standard indentation (e.g., 4 spaces or tabs) and line breaks.
+      2.  The output MUST be ready to be copied, pasted, and compiled/executed without any modifications.
+      3.  Your response MUST be in JSON format with "code" and "language" keys.
+      4.  The "code" field must contain ONLY the raw code text. Do NOT wrap it in markdown backticks (\`\`\`) or add any explanatory text.
     `,
     output: {
       format: 'json',
