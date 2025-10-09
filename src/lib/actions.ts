@@ -193,7 +193,7 @@ export async function handleFeedbackSubmission(
       submittedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-    return { success: true };
+    return { success: true, data: null };
   } catch (e: any) {
     console.error('Failed to submit feedback:', e);
     return { success: false, error: e.message || 'Could not submit feedback.' };
