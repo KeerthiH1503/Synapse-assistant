@@ -18,8 +18,24 @@ import { Label } from '../ui/label';
 import { useState } from 'react';
 
 export default function Feedback() {
-  const [state, handleSubmit] = useForm("mvoeynne");
+  const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_ID;
+  const [state, handleSubmit] = useForm(formspreeId || "mvoeynne");
   const [feedback, setFeedback] = useState('');
+
+  if (!formspreeId) {
+    return (
+      <div className="space-y-6  p-4 sm:p-6 lg:p-8">
+            <Card className="max-w-2xl mx-auto">
+                <CardHeader>
+                    <CardTitle>Configuration Error</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p>The feedback form is not configured. Please set the <code>NEXT_PUBLIC_FORMSPREE_ID</code> in your <code>.env</code> file.</p>
+                </CardContent>
+            </Card>
+        </div>
+    )
+  }
 
   if (state.succeeded) {
     return (
