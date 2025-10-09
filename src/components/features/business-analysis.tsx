@@ -9,6 +9,7 @@ import { TrendingUp, FileDown } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
+import ReactMarkdown from 'react-markdown';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -222,7 +223,7 @@ export default function BusinessAnalysis() {
                     <CardTitle>Summary</CardTitle>
                 </CardHeader>
                 <CardContent className="prose prose-sm dark:prose-invert max-w-none">
-                    {result.summary}
+                    <ReactMarkdown>{result.summary}</ReactMarkdown>
                 </CardContent>
             </Card>
             <Card>
@@ -230,7 +231,7 @@ export default function BusinessAnalysis() {
                     <CardTitle>Opportunities</CardTitle>
                 </CardHeader>
                 <CardContent className="prose prose-sm dark:prose-invert max-w-none">
-                    {result.opportunities}
+                    <ReactMarkdown>{result.opportunities}</ReactMarkdown>
                 </CardContent>
             </Card>
             <Card>
@@ -238,7 +239,7 @@ export default function BusinessAnalysis() {
                     <CardTitle>Actionable Insights</CardTitle>
                 </CardHeader>
                 <CardContent className="prose prose-sm dark:prose-invert max-w-none">
-                    {result.actionableInsights}
+                    <ReactMarkdown>{result.actionableInsights}</ReactMarkdown>
                 </CardContent>
             </Card>
              <div className="flex justify-end gap-2">

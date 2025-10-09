@@ -9,6 +9,7 @@ import { Stethoscope, FileDown, FileWarning } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { Document, Packer, Paragraph, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
+import ReactMarkdown from 'react-markdown';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -217,7 +218,7 @@ export default function MedicalEducation() {
               result && (
                 <div className="space-y-6">
                   <div className="prose prose-sm dark:prose-invert max-w-none">
-                    {result.educationalMaterial}
+                    <ReactMarkdown>{result.educationalMaterial}</ReactMarkdown>
                   </div>
                    <Alert variant="default" className="bg-yellow-50 border-yellow-200 dark:bg-yellow-950 dark:border-yellow-800">
                         <FileWarning className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />

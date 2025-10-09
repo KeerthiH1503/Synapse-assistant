@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Languages, Clipboard, Check, BookOpen } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -213,7 +214,7 @@ export default function Translator() {
                         <span className="sr-only">Copy</span>
                       </Button>
                     <div className="prose prose-sm dark:prose-invert max-w-none bg-muted p-4 rounded-md">
-                      {result.translatedText}
+                      <ReactMarkdown>{result.translatedText}</ReactMarkdown>
                     </div>
                   </div>
 
@@ -224,7 +225,7 @@ export default function Translator() {
                             <CardTitle className="text-base font-semibold">Tutor Explanation</CardTitle>
                         </CardHeader>
                         <CardContent className="prose prose-sm dark:prose-invert max-w-none text-muted-foreground">
-                            {result.explanation}
+                            <ReactMarkdown>{result.explanation}</ReactMarkdown>
                         </CardContent>
                      </Card>
                   )}

@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ClipboardList, Clipboard, Check } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -213,7 +214,7 @@ export default function JobAssistant() {
                       <span className="sr-only">Copy</span>
                     </Button>
                   <div className="prose prose-sm dark:prose-invert max-w-none bg-muted p-4 rounded-md overflow-x-auto">
-                    {result.result}
+                    <ReactMarkdown>{result.result}</ReactMarkdown>
                   </div>
                 </div>
               )

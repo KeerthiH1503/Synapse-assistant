@@ -9,6 +9,7 @@ import { FileText, FileDown, Upload, Send } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { Document, Packer, Paragraph, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
+import ReactMarkdown from 'react-markdown';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -220,7 +221,7 @@ export default function MedicalSummary() {
             ) : (
               result && (
                 <div className="prose prose-sm dark:prose-invert max-w-none">
-                  {result.summaryReport}
+                  <ReactMarkdown>{result.summaryReport}</ReactMarkdown>
                 </div>
               )
             )}

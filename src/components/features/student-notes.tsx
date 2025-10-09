@@ -9,6 +9,7 @@ import { NotebookText, FileDown } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { Document, Packer, Paragraph, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
+import ReactMarkdown from 'react-markdown';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -166,7 +167,7 @@ export default function StudentNotes() {
             ) : (
               result && (
                 <div className="prose prose-sm dark:prose-invert max-w-none">
-                  {result.studyNotes}
+                  <ReactMarkdown>{result.studyNotes}</ReactMarkdown>
                 </div>
               )
             )}

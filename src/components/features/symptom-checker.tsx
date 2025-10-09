@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { HeartPulse, FileWarning } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -204,8 +205,8 @@ export default function SymptomChecker() {
                                         <CardTitle className="text-base font-semibold">{condition.name}</CardTitle>
                                         <Badge variant={getLikelihoodBadgeVariant(condition.likelihood)}>{condition.likelihood}</Badge>
                                     </CardHeader>
-                                    <CardContent className="text-sm text-muted-foreground flex-1">
-                                        <p className="whitespace-pre-wrap">{condition.description}</p>
+                                    <CardContent className="text-sm text-muted-foreground flex-1 prose prose-sm dark:prose-invert max-w-none">
+                                        <ReactMarkdown>{condition.description}</ReactMarkdown>
                                     </CardContent>
                                 </Card>
                             ))}

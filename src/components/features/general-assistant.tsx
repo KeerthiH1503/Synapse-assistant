@@ -18,6 +18,7 @@ import { handleGeneralQA } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { GeneralQAOutput } from '@/ai/flows/general-qa';
 import { Label } from '../ui/label';
+import ReactMarkdown from 'react-markdown';
 
 export default function GeneralAssistant() {
   const [question, setQuestion] = useState('');
@@ -117,7 +118,7 @@ export default function GeneralAssistant() {
           </CardHeader>
           <CardContent>
             <div className="prose prose-sm dark:prose-invert max-w-none">
-                {result.answer}
+                <ReactMarkdown>{result.answer}</ReactMarkdown>
             </div>
           </CardContent>
         </Card>
