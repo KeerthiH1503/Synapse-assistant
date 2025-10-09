@@ -71,7 +71,7 @@ import {
   GenerateCodeDocumentationInput,
   GenerateCodeDocumentationOutput,
 } from '@/ai/flows/generate-code-documentation';
-import { firestore } from '@/lib/firebase-admin';
+import { getFirestoreAdmin } from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 
 
@@ -121,7 +121,7 @@ export const handleStudentNotes = async (
 
 export const handleStudentPath = async (
   input: PersonalizedLearningPathInput
-): Promise<ServerActionActionResponse<PersonalizedLearningPathOutput>> =>
+): Promise<ServerActionResponse<PersonalizedLearningPathOutput>> =>
   runAIAction(createPersonalizedLearningPath, input);
 
 export const handleCodeGeneration = async (
@@ -178,6 +178,7 @@ export async function handleFeedbackSubmission(
   data: FeedbackData
 ): Promise<ServerActionResponse<null>> {
   try {
+    const firestore = getFirestoreAdmin();
     const feedbackCollection = firestore.collection('feedback');
     
     await feedbackCollection.add({

@@ -2,7 +2,7 @@ import * as admin from 'firebase-admin';
 
 // This function ensures that the Firebase Admin SDK is initialized
 // only once, and returns a ready-to-use Firestore instance.
-function getFirestoreAdmin() {
+export function getFirestoreAdmin() {
   if (!admin.apps.length) {
     try {
       admin.initializeApp();
@@ -12,6 +12,3 @@ function getFirestoreAdmin() {
   }
   return admin.firestore();
 }
-
-// Export the function to be used in server-side actions.
-export const firestore = getFirestoreAdmin();
