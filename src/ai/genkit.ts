@@ -1,4 +1,3 @@
-
 import {genkit} from 'genkit';
 import {googleAI as googleAIPlugin} from '@genkit-ai/googleai';
 
