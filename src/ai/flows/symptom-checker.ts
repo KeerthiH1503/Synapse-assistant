@@ -37,13 +37,13 @@ export async function symptomChecker(
   Symptoms: "${input.symptoms}"
 
   CRITICAL INSTRUCTIONS:
-  1.  **Provide Structured Output:** For each potential condition, provide a name, a brief description, and a likelihood (High, Medium, or Low).
-  2.  **Clear Descriptions:** The description for each condition must be clear, easy to understand, and written in clean Markdown.
+  1.  **Provide Structured Output:** For each potential condition, provide a name, a brief description in clean Markdown, and a likelihood (High, Medium, or Low).
+  2.  **Clear Descriptions:** The description for each condition must be clear, easy to understand, and written in paragraphs and bullet points.
   3.  **Disclaimer is Mandatory:** You MUST provide a disclaimer stating that this tool is for informational purposes only and does not replace professional medical advice.
   `;
 
   const {output} = await ai.generate({
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash',
     prompt: prompt,
     output: {
       format: 'json',

@@ -35,7 +35,7 @@ export async function generateStudyNotes(
   CRITICAL INSTRUCTIONS:
   1.  **Format as Clean Markdown:** The output must be well-structured, human-readable Markdown.
   2.  **Identify Key Information:** The notes should clearly identify key concepts, definitions, and important examples.
-  3.  **Use Structure:** Use headings (e.g., \`## Main Topic\`), bullet points (\`*\` or \`-\`), and bold text (\`**key term**\`) to organize the information for easy studying.
+  3.  **Use Structure:** Use headings (e.g., \`## Main Topic\`), bullet points (\`*\` or \`-\`), and bold text (\`**key term**\`) to organize the information for easy studying. Write in clear paragraphs.
 
   Lecture Content:
   '''
@@ -43,7 +43,7 @@ export async function generateStudyNotes(
   '''
   `;
   const {output} = await ai.generate({
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash',
     prompt: prompt,
     output: {
       format: 'json',

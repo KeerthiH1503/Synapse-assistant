@@ -29,10 +29,11 @@ export async function generalQA(
   CRITICAL INSTRUCTIONS:
   1.  **Analyze the User's Question:** Understand the core concepts being asked.
   2.  **Structure Your Answer Logically:**
-      *   Start with a concise, high-level summary.
+      *   Start with a concise, high-level summary in its own paragraph.
       *   Break down complex topics into logical sections using Markdown headings (e.g., \`## Key Components\`, \`### How It Works\`).
       *   Use bullet points (\`*\` or \`-\`) for lists of items, features, or steps. This makes information easy to scan and digest.
       *   Use bold text (\`**text**\`) to highlight key terms and concepts.
+      *   Write in clear, well-spaced paragraphs. Do not return a single block of text.
       *   If the question involves comparisons (e.g., pros and cons), present the information in a Markdown table for maximum clarity.
   3.  **Maintain a Helpful, Expert Tone:** Your answer should be direct, easy to comprehend, and written for a general audience. Avoid jargon where possible, or explain it clearly if necessary.
   4.  **Final Output MUST Be Clean Markdown:**
@@ -42,7 +43,7 @@ export async function generalQA(
   Answer the following question: "${input.question}"`;
 
   const {output} = await ai.generate({
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash',
     prompt: prompt,
     output: {
       format: 'json',

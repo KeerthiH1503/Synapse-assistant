@@ -30,7 +30,7 @@ export async function translateText(
 ): Promise<TranslateTextOutput> {
   const sourceLang = input.sourceLanguage || 'the auto-detected language';
   const explanationInstruction = input.explain
-    ? 'Additionally, provide a brief explanation of the grammar, cultural nuances, and key vocabulary used in the translation. This explanation MUST be in clean, human-readable Markdown, using bullet points or bold text for clarity.'
+    ? 'Additionally, provide a brief explanation of the grammar, cultural nuances, and key vocabulary used in the translation. This explanation MUST be in clean, human-readable Markdown, using paragraphs, bullet points, and bold text for clarity.'
     : '';
 
   const prompt = `Translate the following text from ${sourceLang} to ${input.targetLanguage}.
@@ -42,7 +42,7 @@ export async function translateText(
   `;
 
   const {output} = await ai.generate({
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash',
     prompt: prompt,
     output: {
       format: 'json',

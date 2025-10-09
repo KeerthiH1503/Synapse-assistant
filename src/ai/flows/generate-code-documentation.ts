@@ -40,10 +40,14 @@ export async function generateCodeDocumentation(
 
   CRITICAL INSTRUCTIONS:
   1. Your output MUST be formatted using clean, human-readable Markdown.
-  2. Use headings (e.g., \`## Overview\`, \`### Parameters\`), bullet points (\`*\` or \`-\`), and bold text (\`**text**\`) to create a clear and readable structure.
-  3. Provide a high-level summary of the code's purpose.
-  4. Detail each function, its parameters, and what it returns in separate, well-defined sections.
-  5. Explain the overall logic and flow of the code. Do not include raw code unless it is inside a proper Markdown code block.
+  2. **Use Structure:**
+     - Start with a high-level summary in its own paragraph.
+     - Use headings (e.g., \`## Overview\`, \`### Parameters\`) to create a clear and readable structure.
+     - Use bullet points (\`*\` or \`-\`) to detail parameters, return values, and other lists.
+     - Use bold text (\`**text**\`) to highlight key terms.
+  3. Detail each function, its parameters, and what it returns in separate, well-defined sections.
+  4. Explain the overall logic and flow of the code in clear paragraphs. Do not just output a single block of text.
+  5. Do not include raw code in your explanation unless it is inside a proper Markdown code block.
 
   Code:
   '''
@@ -51,7 +55,7 @@ export async function generateCodeDocumentation(
   '''
   `;
   const {output} = await ai.generate({
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash',
     prompt: prompt,
     output: {
       format: 'json',

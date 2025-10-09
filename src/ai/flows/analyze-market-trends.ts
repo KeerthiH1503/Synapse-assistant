@@ -51,8 +51,9 @@ export async function analyzeMarketTrends(
   
   CRITICAL INSTRUCTIONS:
   1.  **Structure the Output:** Your analysis for each field (summary, opportunities, actionableInsights) MUST be formatted in clean, human-readable Markdown.
-  2.  **Use Formatting:** Use bullet points (\`*\` or \`-\`) for lists and bold text (\`**text**\`) to highlight key findings.
-  3.  **Clarity is Key:** Ensure the language is professional, clear, and direct.
+  2.  **Use Paragraphs and Lists:** Break down complex points into clear paragraphs. For lists of opportunities or insights, you MUST use bullet points (\`*\` or \`-\`).
+  3.  **Use Formatting:** Use bold text (\`**text**\`) to highlight key findings.
+  4.  **Clarity is Key:** Ensure the language is professional, clear, and direct.
 
   Your analysis should include:
   1. A summary of the key trends.
@@ -61,7 +62,7 @@ export async function analyzeMarketTrends(
   `;
 
   const {output} = await ai.generate({
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash',
     prompt: prompt,
     output: {
       format: 'json',

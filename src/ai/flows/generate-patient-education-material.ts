@@ -44,12 +44,16 @@ export async function generatePatientEducationMaterial(
   
   CRITICAL INSTRUCTIONS:
   1.  **Format as Clean Markdown:** Your output must be well-structured and human-readable.
-  2.  **Use Clear Structure:** Use headings (e.g., \`## What is it?\`, \`## Symptoms\`), bullet points, and bold text to organize information.
+  2.  **Use Clear Structure:**
+      - Use headings (e.g., \`## What is it?\`, \`## Symptoms\`) to organize information into sections.
+      - Use paragraphs to explain concepts. Do not write one single block of text.
+      - Use bullet points (\`*\` or \`-\`) for lists of symptoms, treatments, or tips.
+      - Use bold text (\`**text**\`) for important terms.
   3.  **Empathetic Tone:** The tone should be empathetic, clear, and easy to understand.
   4.  **Disclaimer:** Include a brief, friendly disclaimer stating this is for informational purposes and not a substitute for professional medical advice.
   `;
   const {output} = await ai.generate({
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash',
     prompt: prompt,
     output: {
       format: 'json',
