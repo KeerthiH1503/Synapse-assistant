@@ -37,15 +37,20 @@ export async function generateCodeDocumentation(
   const prompt = `Generate comprehensive documentation for the following ${
     input.language || ''
   } code snippet.
-  The documentation should be clear, concise, and follow best practices for the language.
-  Explain the purpose of the code, its parameters (if any), and what it returns.
+
+  CRITICAL INSTRUCTIONS:
+  1. Your output MUST be formatted using Markdown.
+  2. Use headings (e.g., #, ##), bullet points (* or -), and bold text to create a clear and readable structure.
+  3. Provide a high-level summary of the code's purpose.
+  4. Detail each function, its parameters, and what it returns.
+  5. Explain the overall logic and flow of the code.
 
   Code:
   '''
   ${input.code}
   '''
   
-  Provide the output in JSON format with the key: "documentation".
+  Provide the output in JSON format with the key: "documentation". The value should be a single Markdown string.
   `;
   const {output} = await ai.generate({
     model: 'googleai/gemini-2.5-flash',
