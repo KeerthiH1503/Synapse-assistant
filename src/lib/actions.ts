@@ -1,7 +1,6 @@
 
 'use server';
 
-import * as admin from 'firebase-admin';
 import {
   analyzeMarketTrends,
   AnalyzeMarketTrendsInput,
@@ -72,6 +71,9 @@ import {
   GenerateCodeDocumentationInput,
   GenerateCodeDocumentationOutput,
 } from '@/ai/flows/generate-code-documentation';
+import { firestore } from '@/lib/firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore';
+
 
 type ServerActionResponse<T> = {
   success: boolean;
@@ -176,19 +178,11 @@ export async function handleFeedbackSubmission(
   data: FeedbackData
 ): Promise<ServerActionResponse<null>> {
   try {
-    let firestore: admin.firestore.Firestore;
-    if (admin.apps.length === 0) {
-      const app = admin.initializeApp();
-      firestore = admin.firestore(app);
-    } else {
-      firestore = admin.firestore();
-    }
-    
     const feedbackCollection = firestore.collection('feedback');
     
     await feedbackCollection.add({
       ...data,
-      submittedAt: admin.firestore.FieldValue.serverTimestamp(),
+      submittedAt: FieldValue.serverTimestamp(),
     });
 
     return { success: true, data: null };
