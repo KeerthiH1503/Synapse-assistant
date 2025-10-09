@@ -24,9 +24,14 @@ export type GeneralQAOutput = z.infer<typeof GeneralQAOutputSchema>;
 export async function generalQA(
   input: GeneralQAInput
 ): Promise<GeneralQAOutput> {
+  const prompt = `You are a helpful AI assistant. Answer the following question clearly and concisely.
+  
+  Question: "${input.question}"
+  `;
+
   const {output} = await ai.generate({
     model: 'googleai/gemini-2.5-flash',
-    prompt: input.question,
+    prompt: prompt,
     output: {
       format: 'json',
       schema: GeneralQAOutputSchema,
