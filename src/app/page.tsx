@@ -79,7 +79,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import ViewFeedback from '@/components/features/view-feedback';
 
 
 export type Tool =
@@ -98,7 +97,6 @@ export type Tool =
   | 'project-report'
   | 'code-documenter'
   | 'feedback'
-  | 'view-feedback'
   | 'welcome'
   | 'search';
 
@@ -117,13 +115,6 @@ const toolConfig: Array<{id: Tool, title: string, description: string, icon: Rea
         title: 'Send Feedback',
         description: 'Help us improve by sharing your thoughts.',
         icon: MessageSquareHeart,
-        category: 'General',
-    },
-    {
-        id: 'view-feedback',
-        title: 'View Feedback',
-        description: 'Review user-submitted feedback.',
-        icon: Inbox,
         category: 'General',
     },
     {
@@ -399,7 +390,6 @@ function AppContent() {
             case 'project-report': return <ProjectReport />;
             case 'code-documenter': return <CodeDocumenter />;
             case 'feedback': return <Feedback />;
-            case 'view-feedback': return <ViewFeedback />;
             case 'general-assistant': return <GeneralAssistant />;
             default: break;
         }
