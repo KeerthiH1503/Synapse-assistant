@@ -74,6 +74,8 @@ import {
 
 import { initializeFirebase } from '@/firebase';
 import { addDoc, collection } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 
 type ServerActionResponse<T> = {
@@ -181,11 +183,22 @@ export async function handleFeedbackSubmission(
   try {
     const { firestore } = initializeFirebase();
     const feedbackCollection = collection(firestore, 'feedback');
-    
-    await addDoc(feedbackCollection, {
+    const feedbackData = {
       ...data,
       submittedAt: new Date(),
-    });
+    };
+
+    await addDoc(feedbackCollection, feedbackData)
+      .catch((serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: feedbackCollection.path,
+          operation: 'create',
+          requestResourceData: feedbackData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        // We throw the error so it can be caught by the outer catch block
+        throw permissionError;
+      });
 
     return { success: true };
   } catch (e: any) {

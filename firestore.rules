@@ -3,9 +3,12 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /feedback/{document} {
+    match /feedback/{feedbackId} {
+      // Allow anyone to submit feedback.
+      allow create: if request.auth != null;
+
+      // Disallow reading, updating, or deleting feedback.
       allow read, update, delete: if false;
-      allow create: if true;
     }
   }
 }
