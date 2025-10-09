@@ -167,7 +167,7 @@ export default function CodeDocumenter() {
                       )}
                       <span className="sr-only">Copy</span>
                     </Button>
-                  <div className="prose prose-sm dark:prose-invert max-w-none bg-muted p-4 rounded-md overflow-x-auto whitespace-pre-wrap">
+                  <div className="prose prose-sm dark:prose-invert max-w-none bg-muted p-4 rounded-md overflow-x-auto">
                     {result.documentation}
                   </div>
                 </div>

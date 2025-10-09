@@ -221,7 +221,7 @@ export default function BusinessAnalysis() {
                 <CardHeader>
                     <CardTitle>Summary</CardTitle>
                 </CardHeader>
-                <CardContent className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+                <CardContent className="prose prose-sm dark:prose-invert max-w-none">
                     {result.summary}
                 </CardContent>
             </Card>
@@ -229,7 +229,7 @@ export default function BusinessAnalysis() {
                 <CardHeader>
                     <CardTitle>Opportunities</CardTitle>
                 </CardHeader>
-                <CardContent className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+                <CardContent className="prose prose-sm dark:prose-invert max-w-none">
                     {result.opportunities}
                 </CardContent>
             </Card>
@@ -237,7 +237,7 @@ export default function BusinessAnalysis() {
                 <CardHeader>
                     <CardTitle>Actionable Insights</CardTitle>
                 </CardHeader>
-                <CardContent className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+                <CardContent className="prose prose-sm dark:prose-invert max-w-none">
                     {result.actionableInsights}
                 </CardContent>
             </Card>

@@ -212,7 +212,7 @@ export default function Translator() {
                         )}
                         <span className="sr-only">Copy</span>
                       </Button>
-                    <div className="prose prose-sm dark:prose-invert max-w-none bg-muted p-4 rounded-md whitespace-pre-wrap">
+                    <div className="prose prose-sm dark:prose-invert max-w-none bg-muted p-4 rounded-md">
                       {result.translatedText}
                     </div>
                   </div>
@@ -223,7 +223,7 @@ export default function Translator() {
                             <BookOpen className="h-5 w-5" />
                             <CardTitle className="text-base font-semibold">Tutor Explanation</CardTitle>
                         </CardHeader>
-                        <CardContent className="prose prose-sm dark:prose-invert max-w-none text-muted-foreground whitespace-pre-wrap">
+                        <CardContent className="prose prose-sm dark:prose-invert max-w-none text-muted-foreground">
                             {result.explanation}
                         </CardContent>
                      </Card>

@@ -216,7 +216,7 @@ export default function MedicalEducation() {
             ) : (
               result && (
                 <div className="space-y-6">
-                  <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+                  <div className="prose prose-sm dark:prose-invert max-w-none">
                     {result.educationalMaterial}
                   </div>
                    <Alert variant="default" className="bg-yellow-50 border-yellow-200 dark:bg-yellow-950 dark:border-yellow-800">
