@@ -21,7 +21,7 @@ export type GenerateStudyNotesInput = z.infer<
 >;
 
 const GenerateStudyNotesOutputSchema = z.object({
-  studyNotes: z.string().describe('The generated, well-structured study notes.'),
+  studyNotes: z.string().describe('The generated, well-structured study notes formatted in clean Markdown.'),
 });
 export type GenerateStudyNotesOutput = z.infer<
   typeof GenerateStudyNotesOutputSchema
@@ -31,8 +31,11 @@ export async function generateStudyNotes(
   input: GenerateStudyNotesInput
 ): Promise<GenerateStudyNotesOutput> {
   const prompt = `Please generate structured study notes from the following lecture content.
-  The notes should identify key concepts, definitions, and important examples.
-  Use headings, bullet points, and bold text to organize the information for easy studying.
+  
+  CRITICAL INSTRUCTIONS:
+  1.  **Format as Clean Markdown:** The output must be well-structured, human-readable Markdown.
+  2.  **Identify Key Information:** The notes should clearly identify key concepts, definitions, and important examples.
+  3.  **Use Structure:** Use headings (e.g., \`## Main Topic\`), bullet points (\`*\` or \`-\`), and bold text (\`**key term**\`) to organize the information for easy studying.
 
   Lecture Content:
   '''

@@ -21,7 +21,7 @@ export type TranslateTextInput = z.infer<typeof TranslateTextInputSchema>;
 
 const TranslateTextOutputSchema = z.object({
   translatedText: z.string().describe('The translated text.'),
-  explanation: z.string().optional().describe('An explanation of the grammar and nuances of the translation.'),
+  explanation: z.string().optional().describe('An explanation of the grammar and nuances of the translation, formatted in clean Markdown.'),
 });
 export type TranslateTextOutput = z.infer<typeof TranslateTextOutputSchema>;
 
@@ -30,10 +30,10 @@ export async function translateText(
 ): Promise<TranslateTextOutput> {
   const sourceLang = input.sourceLanguage || 'the auto-detected language';
   const explanationInstruction = input.explain
-    ? 'Additionally, provide a brief explanation of the grammar, cultural nuances, and key vocabulary used in the translation.'
+    ? 'Additionally, provide a brief explanation of the grammar, cultural nuances, and key vocabulary used in the translation. This explanation MUST be in clean, human-readable Markdown, using bullet points or bold text for clarity.'
     : '';
 
-  const prompt = `Translate the following text from ${sourceLang} to ${input.targetLanguage}:
+  const prompt = `Translate the following text from ${sourceLang} to ${input.targetLanguage}.
   '''
   ${input.textToTranslate}
   '''

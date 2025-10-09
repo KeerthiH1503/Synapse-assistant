@@ -28,9 +28,9 @@ export type AnalyzeMarketTrendsInput = z.infer<
 >;
 
 const AnalyzeMarketTrendsOutputSchema = z.object({
-  summary: z.string().describe('A high-level summary of the market trends found in the data.'),
-  opportunities: z.string().describe('Potential opportunities identified from the analysis.'),
-  actionableInsights: z.string().describe('Specific, actionable insights for the business.'),
+  summary: z.string().describe('A high-level summary of the market trends found in the data, formatted as clean Markdown.'),
+  opportunities: z.string().describe('A list of potential opportunities identified from the analysis, formatted as clean Markdown.'),
+  actionableInsights: z.string().describe('Specific, actionable insights for the business, formatted as clean Markdown.'),
 });
 export type AnalyzeMarketTrendsOutput = z.infer<
   typeof AnalyzeMarketTrendsOutputSchema
@@ -49,6 +49,11 @@ export async function analyzeMarketTrends(
   
   Report Format: ${input.reportFormat}
   
+  CRITICAL INSTRUCTIONS:
+  1.  **Structure the Output:** Your analysis for each field (summary, opportunities, actionableInsights) MUST be formatted in clean, human-readable Markdown.
+  2.  **Use Formatting:** Use bullet points (\`*\` or \`-\`) for lists and bold text (\`**text**\`) to highlight key findings.
+  3.  **Clarity is Key:** Ensure the language is professional, clear, and direct.
+
   Your analysis should include:
   1. A summary of the key trends.
   2. A list of potential business opportunities.

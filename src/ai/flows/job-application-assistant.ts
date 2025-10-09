@@ -21,7 +21,7 @@ export type JobApplicationAssistantInput = z.infer<
 >;
 
 const JobApplicationAssistantOutputSchema = z.object({
-  result: z.string().describe('The generated result, either a tailored resume or a cover letter.'),
+  result: z.string().describe('The generated result, either a tailored resume or a cover letter, formatted as clean Markdown.'),
 });
 export type JobApplicationAssistantOutput = z.infer<
   typeof JobApplicationAssistantOutputSchema
@@ -36,6 +36,12 @@ export async function jobApplicationAssistant(
       : 'Generate a compelling and professional cover letter based on the resume and job description. The cover letter should be tailored to the company and role.';
 
   const prompt = `${taskInstruction}
+
+  CRITICAL INSTRUCTIONS:
+  1.  **Format as Clean Markdown:** The output MUST be in well-structured, human-readable Markdown.
+  2.  **Professional Tone:** Maintain a professional and clear writing style.
+  3.  **Resume:** For resumes, use clear headings and bullet points for experience.
+  4.  **Cover Letter:** For cover letters, use standard letter formatting with paragraphs.
 
   My Resume:
   '''

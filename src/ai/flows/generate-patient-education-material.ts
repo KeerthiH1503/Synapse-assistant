@@ -25,7 +25,7 @@ export type GeneratePatientEducationMaterialInput = z.infer<
 const GeneratePatientEducationMaterialOutputSchema = z.object({
   educationalMaterial: z
     .string()
-    .describe('The generated educational material.'),
+    .describe('The generated educational material, formatted in clear, readable Markdown.'),
   disclaimer: z
     .string()
     .describe(
@@ -41,8 +41,12 @@ export async function generatePatientEducationMaterial(
 ): Promise<GeneratePatientEducationMaterialOutput> {
   const prompt = `Generate patient education material for the condition: "${input.condition}".
   The material should be tailored for a patient who is ${input.patientAge} years old and has a ${input.readingLevel} reading level.
-  The tone should be empathetic, clear, and easy to understand.
-  Include a brief, friendly disclaimer that this is for informational purposes and not a substitute for professional medical advice.
+  
+  CRITICAL INSTRUCTIONS:
+  1.  **Format as Clean Markdown:** Your output must be well-structured and human-readable.
+  2.  **Use Clear Structure:** Use headings (e.g., \`## What is it?\`, \`## Symptoms\`), bullet points, and bold text to organize information.
+  3.  **Empathetic Tone:** The tone should be empathetic, clear, and easy to understand.
+  4.  **Disclaimer:** Include a brief, friendly disclaimer stating this is for informational purposes and not a substitute for professional medical advice.
   `;
   const {output} = await ai.generate({
     model: 'googleai/gemini-2.5-flash',

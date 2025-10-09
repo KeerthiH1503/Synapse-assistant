@@ -20,7 +20,7 @@ export type SymptomCheckerInput = z.infer<typeof SymptomCheckerInputSchema>;
 
 const PotentialConditionSchema = z.object({
     name: z.string().describe('The name of the potential condition.'),
-    description: z.string().describe('A brief description of the condition and why it might be relevant.'),
+    description: z.string().describe('A brief, clear description of the condition and why it might be relevant, formatted in clean Markdown.'),
     likelihood: z.enum(['High', 'Medium', 'Low']).describe('The likelihood of this condition given the symptoms.'),
 });
 
@@ -36,9 +36,10 @@ export async function symptomChecker(
   const prompt = `As a medical AI assistant, analyze the following symptoms for a ${input.age}-year-old ${input.sex}.
   Symptoms: "${input.symptoms}"
 
-  Based on the symptoms, provide a list of potential conditions. For each condition, provide a name, a brief description, and a likelihood (High, Medium, or Low).
-  
-  Also provide a disclaimer stating that this tool is for informational purposes only and does not replace professional medical advice.
+  CRITICAL INSTRUCTIONS:
+  1.  **Provide Structured Output:** For each potential condition, provide a name, a brief description, and a likelihood (High, Medium, or Low).
+  2.  **Clear Descriptions:** The description for each condition must be clear, easy to understand, and written in clean Markdown.
+  3.  **Disclaimer is Mandatory:** You MUST provide a disclaimer stating that this tool is for informational purposes only and does not replace professional medical advice.
   `;
 
   const {output} = await ai.generate({
