@@ -121,7 +121,7 @@ export const handleStudentNotes = async (
 
 export const handleStudentPath = async (
   input: PersonalizedLearningPathInput
-): Promise<ServerActionResponse<PersonalizedLearningPathOutput>> =>
+): Promise<ServerActionActionResponse<PersonalizedLearningPathOutput>> =>
   runAIAction(createPersonalizedLearningPath, input);
 
 export const handleCodeGeneration = async (
