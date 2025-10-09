@@ -53,8 +53,6 @@ export async function analyzeMarketTrends(
   1. A summary of the key trends.
   2. A list of potential business opportunities.
   3. Actionable insights based on the data.
-  
-  Please provide the output in JSON format with the keys: "summary", "opportunities", and "actionableInsights".
   `;
 
   const {output} = await ai.generate({

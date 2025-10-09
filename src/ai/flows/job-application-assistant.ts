@@ -46,8 +46,6 @@ export async function jobApplicationAssistant(
   '''
   ${input.jobDescription}
   '''
-
-  Please provide the output in JSON format with the key "result".
   `;
 
   const {output} = await ai.generate({

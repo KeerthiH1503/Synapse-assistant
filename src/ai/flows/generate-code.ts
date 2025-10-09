@@ -35,8 +35,7 @@ export async function generateCode(
       CRITICAL INSTRUCTIONS:
       1.  You MUST output the code with proper, professional-grade formatting, including standard indentation (e.g., 4 spaces or tabs) and line breaks.
       2.  The output MUST be ready to be copied, pasted, and compiled/executed without any modifications.
-      3.  Your response MUST be in JSON format with "code" and "language" keys.
-      4.  The "code" field must contain ONLY the raw code text. Do NOT wrap it in markdown backticks (\`\`\`) or add any explanatory text.
+      3.  Your response MUST contain ONLY the raw code text for the "code" field. Do NOT wrap it in markdown backticks (\`\`\`) or add any explanatory text.
     `,
     output: {
       format: 'json',

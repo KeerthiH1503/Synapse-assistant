@@ -39,8 +39,6 @@ export async function symptomChecker(
   Based on the symptoms, provide a list of potential conditions. For each condition, provide a name, a brief description, and a likelihood (High, Medium, or Low).
   
   Also provide a disclaimer stating that this tool is for informational purposes only and does not replace professional medical advice.
-  
-  Provide the output in JSON format with keys "potentialConditions" and "disclaimer".
   `;
 
   const {output} = await ai.generate({

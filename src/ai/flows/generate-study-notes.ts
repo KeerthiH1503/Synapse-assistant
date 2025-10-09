@@ -38,8 +38,6 @@ export async function generateStudyNotes(
   '''
   ${input.lectureContent}
   '''
-  
-  Provide the output in JSON format with the key: "studyNotes".
   `;
   const {output} = await ai.generate({
     model: 'googleai/gemini-2.5-flash',

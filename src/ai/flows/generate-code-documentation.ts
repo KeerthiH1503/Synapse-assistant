@@ -49,8 +49,6 @@ export async function generateCodeDocumentation(
   '''
   ${input.code}
   '''
-  
-  Provide the output in JSON format with the key: "documentation". The value should be a single Markdown string.
   `;
   const {output} = await ai.generate({
     model: 'googleai/gemini-2.5-flash',

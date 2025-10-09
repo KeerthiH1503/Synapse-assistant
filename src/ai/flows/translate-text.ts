@@ -39,8 +39,6 @@ export async function translateText(
   '''
   
   ${explanationInstruction}
-  
-  Provide the output in JSON format with keys "translatedText" and, if requested, "explanation".
   `;
 
   const {output} = await ai.generate({

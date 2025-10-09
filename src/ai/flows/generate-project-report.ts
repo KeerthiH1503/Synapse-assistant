@@ -50,8 +50,7 @@ export async function generateProjectReport(
       },
       {media: {url: input.templateDataUri}},
       {
-        text: `Generate a title for the report and content for each section based on the template.
-        Provide the output in JSON format with keys "reportTitle" and "sections" (an array of {title, content}).`,
+        text: `Generate a title for the report and content for each section based on the template.`,
       },
     ],
     output: {

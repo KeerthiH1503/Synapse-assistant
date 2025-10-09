@@ -43,8 +43,6 @@ export async function generatePatientEducationMaterial(
   The material should be tailored for a patient who is ${input.patientAge} years old and has a ${input.readingLevel} reading level.
   The tone should be empathetic, clear, and easy to understand.
   Include a brief, friendly disclaimer that this is for informational purposes and not a substitute for professional medical advice.
-  
-  Provide the output in JSON format with the keys: "educationalMaterial" and "disclaimer".
   `;
   const {output} = await ai.generate({
     model: 'googleai/gemini-2.5-flash',

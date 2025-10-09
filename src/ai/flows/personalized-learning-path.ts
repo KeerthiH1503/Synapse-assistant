@@ -54,8 +54,6 @@ export async function createPersonalizedLearningPath(
   The learning path should be broken down into sequential steps. Each step should have a title, a description, and a list of 3-5 recommended resources (e.g., books, videos, tutorials, websites).
   
   For each resource, provide its type, title, author (if applicable), and a URL.
-  
-  Provide the output in JSON format with the key "learningPath", which should be an array of objects.
   `;
 
   const {output} = await ai.generate({

@@ -48,8 +48,6 @@ export async function generateEngineeringProjectIdeas(
   Complexity: ${input.complexity}
 
   For each idea, provide a title, a description, a high-level project plan with steps (stepTitle, stepDescription), required skills, potential technologies, and potential challenges.
-  
-  Provide the output in JSON format with the key "projectIdeas", containing an array of objects.
   `;
 
   const {output} = await ai.generate({
