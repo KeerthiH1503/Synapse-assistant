@@ -4,10 +4,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /feedback/{feedbackId} {
-      // Allow anyone to submit feedback.
-      allow create: if request.auth != null;
+      // Allow anyone to create a feedback document
+      allow create: if true;
 
-      // Disallow reading, updating, or deleting feedback.
+      // Nobody can read, update, or delete feedback documents
       allow read, update, delete: if false;
     }
   }
