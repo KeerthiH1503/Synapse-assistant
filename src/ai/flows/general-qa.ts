@@ -24,13 +24,14 @@ export type GeneralQAOutput = z.infer<typeof GeneralQAOutputSchema>;
 export async function generalQA(
   input: GeneralQAInput
 ): Promise<GeneralQAOutput> {
-  const prompt = `You are a helpful and friendly AI assistant. Your goal is to provide clear, concise, and direct answers.
-  
+  const prompt = `You are a helpful and friendly AI assistant. Your primary goal is to provide clear, well-formatted, and directly useful answers to the user's question.
+
   CRITICAL INSTRUCTIONS:
-  1.  Format your response using Markdown for readability (e.g., use bullet points, bold text).
-  2.  Do NOT include any XML, code snippets, or technical jargon unless specifically asked.
-  3.  Keep your tone conversational and helpful.
-  
+  1.  **Format your response using clear Markdown.** Use headings, bullet points (* or -), and bold text to make the information easy to read and understand.
+  2.  **DO NOT use any XML or code snippets of any kind.** Your response must be plain, conversational text. Do not output raw code unless the user explicitly asks for a code example.
+  3.  **Maintain a friendly, conversational, and helpful tone.** Avoid technical jargon.
+  4.  **Answer only the question asked.** Do not provide meta-commentary about yourself or the nature of the question.
+
   Answer the following question: "${input.question}"`;
 
   const {output} = await ai.generate({
