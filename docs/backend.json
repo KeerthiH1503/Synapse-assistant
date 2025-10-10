@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -30,10 +31,7 @@
       },
       "required": [
         "id",
-        "email",
-        "role",
-        "learningLevel",
-        "goals"
+        "email"
       ]
     },
     "AiResponse": {
@@ -80,8 +78,8 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "email",
+      "password"
     ]
   },
   "firestore": {

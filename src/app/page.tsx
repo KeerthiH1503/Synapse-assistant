@@ -35,6 +35,8 @@ import {
   AlertTriangle,
   X,
   Inbox,
+  History,
+  User as UserIcon,
 } from 'lucide-react';
 
 import {
@@ -79,6 +81,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useUser } from '@/firebase';
 
 
 export type Tool =
@@ -320,6 +323,7 @@ function AppContent() {
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const [searchQuery, setSearchQuery] = useState('');
   const isMobile = useIsMobile();
+  const { user } = useUser();
   
   useEffect(() => {
     setCurrentYear(new Date().getFullYear());
@@ -466,6 +470,20 @@ function AppContent() {
             </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
+            {user && (
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton asChild className="justify-start gap-2">
+                            <Link href="/profile"><UserIcon /><span>Profile</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                     <SidebarMenuItem>
+                        <SidebarMenuButton asChild className="justify-start gap-2">
+                           <Link href="/history"><History /><span>History</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            )}
             <div className="text-center text-muted-foreground text-xs p-4 group-data-[collapsible=icon]:hidden">
                 © {currentYear} Synapse AI. All Rights Reserved. <br/> <Link href="/copyright" className="underline">Copyright & Terms</Link>
             </div>
@@ -487,7 +505,7 @@ function AppContent() {
 export default function HomePage() {
   return (
     <WorkflowProvider>
-      <AppContent />
+        <AppContent />
     </WorkflowProvider>
   )
 }
