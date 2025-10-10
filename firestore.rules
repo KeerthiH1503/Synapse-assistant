@@ -1,85 +1,79 @@
 /**
- * @file Firebase Security Rules for the OmniAI Assistant application.
+ * @file Firestore Security Rules
+ * @version 2
  *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model. Each user has full control
- * over their own data, which is organized under their unique user ID. No data
- * is publicly accessible, and users cannot access each other's data.
+ * @description This ruleset enforces a strict user-ownership model, where each user can only access their own data.
+ * All data is nested under /users/{userId}, ensuring clear ownership and separation.
  *
  * Data Structure:
- * All user-specific data is nested under /users/{userId}, including user profiles
- * and AI responses. The AI responses are stored in a subcollection
- * /users/{userId}/aiResponses/{aiResponseId}.
+ * - /users/{userId}: Stores user profile information. Only the user themselves can read or write this data.
+ * - /users/{userId}/aiResponses/{responseId}: Stores AI responses associated with a specific user. Only the owning user can manage these responses.
  *
  * Key Security Decisions:
- * - Users can only read and write their own data.
- * - Listing other users is disallowed.
- * - All write operations are strictly validated against the authenticated user's ID.
- * - Read-only collections are not present in this data model.
+ * - User listing is disallowed to protect user privacy.
+ * - Strict ownership is enforced for all write operations.
+ * - The rules explicitly deny any unauthorized access attempts.
  *
  * Denormalization for Authorization:
- * The data structure itself is designed to facilitate authorization. The 'userId'
- * is embedded in the path for AI responses (/users/{userId}/aiResponses/{aiResponseId}),
- * which eliminates the need for `get()` calls to verify ownership.
+ * - The AiResponse entity includes a userId field. This is essential for enforcing ownership within the /users/{userId}/aiResponses/{responseId} path, as it avoids the need for complex queries or `get()` calls to determine ownership.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile documents.
+     * @description Protects the user profile information.
      * @path /users/{userId}
      * @allow (create) User with ID 'user123' can create their profile.
      * @allow (get) User with ID 'user123' can read their profile.
      * @allow (update) User with ID 'user123' can update their profile.
      * @allow (delete) User with ID 'user123' can delete their profile.
-     * @deny (create) User with ID 'user456' cannot create a profile for 'user123'.
-     * @deny (get) User with ID 'user456' cannot read the profile of 'user123'.
+     * @deny (get) User with ID 'user456' cannot read user 'user123' profile.
+     * @deny (create) User with ID 'user456' cannot create user 'user123' profile.
+     * @deny (update) User with ID 'user456' cannot update user 'user123' profile.
+     * @deny (delete) User with ID 'user456' cannot delete user 'user123' profile.
      * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if false;
-
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId);
-      allow delete: if isSignedIn() && isOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false; // User listing is not allowed
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to AI responses for a specific user.
-     * @path /users/{userId}/aiResponses/{aiResponseId}
-     * @allow (create) User 'user123' can create an AI response under their ID.
-     * @allow (get) User 'user123' can read an AI response under their ID.
-     * @allow (update) User 'user123' can update an AI response under their ID.
-     * @allow (delete) User 'user123' can delete an AI response under their ID.
-     * @deny (create) User 'user456' cannot create an AI response for 'user123'.
-     * @deny (get) User 'user456' cannot read an AI response belonging to 'user123'.
-     * @principle Enforces strict ownership: users can only manage their own AI responses.
+     * @description Manages AI responses for a specific user.
+     * @path /users/{userId}/aiResponses/{responseId}
+     * @allow (create) User with ID 'user123' can create an AI response.
+     * @allow (get) User with ID 'user123' can read their AI response.
+     * @allow (update) User with ID 'user123' can update their AI response.
+     * @allow (delete) User with ID 'user123' can delete their AI response.
+     * @deny (get) User with ID 'user456' cannot read user 'user123' AI response.
+     * @deny (create) User with ID 'user456' cannot create user 'user123' AI response.
+     * @deny (update) User with ID 'user456' cannot update user 'user123' AI response.
+     * @deny (delete) User with ID 'user456' cannot delete user 'user123' AI response.
+     * @principle Enforces document ownership for writes and reads.
      */
-    match /users/{userId}/aiResponses/{aiResponseId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
+    match /users/{userId}/aiResponses/{responseId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
 
-      function isSignedIn() {
-        return request.auth != null;
-      }
+    // --- Helper functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
 
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if false;
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
 
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId);
-      allow delete: if isSignedIn() && isOwner(userId);
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
     }
   }
 }
