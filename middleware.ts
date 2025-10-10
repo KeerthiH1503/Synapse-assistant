@@ -1,27 +1,21 @@
 
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from 'firebase-admin';
 import { cookies } from 'next/headers';
-import admin from '@/lib/firebase-admin'; // Ensure this path is correct
-
-async function verifyToken(idToken: string) {
-    try {
-        await auth().verifyIdToken(idToken);
-        return true;
-    } catch (error) {
-        return false;
-    }
-}
 
 export async function middleware(request: NextRequest) {
+    // 1. Get the token from the user's cookies.
     const idToken = cookies().get('firebaseIdToken')?.value;
 
+    // 2. Clone the request headers so we can modify them.
     const requestHeaders = new Headers(request.headers);
 
+    // 3. If a token exists, add it to the 'Authorization' header.
+    // The server-side action will then be able to read this header.
     if (idToken) {
        requestHeaders.set('Authorization', `Bearer ${idToken}`);
     }
 
+    // 4. Return the new request with the updated headers.
     return NextResponse.next({
         request: {
             headers: requestHeaders,
@@ -29,6 +23,7 @@ export async function middleware(request: NextRequest) {
     });
 }
 
+// The middleware is configured to run on all paths except for static assets.
 export const config = {
     matcher: [
       /*

@@ -205,7 +205,6 @@ async function runAIAction<I, O>(
     await saveToHistory(toolId, input, data);
     return { success: true, data };
   } catch (e: any) {
-    console.error(e);
     const errorMessage = e.message && typeof e.message === 'string' 
       ? e.message 
       : 'An unexpected error occurred. Please try again.';
