@@ -1,79 +1,79 @@
-/**
- * @file Firestore Security Rules
- * @version 2
- *
- * @description This ruleset enforces a strict user-ownership model, where each user can only access their own data.
- * All data is nested under /users/{userId}, ensuring clear ownership and separation.
- *
- * Data Structure:
- * - /users/{userId}: Stores user profile information. Only the user themselves can read or write this data.
- * - /users/{userId}/aiResponses/{responseId}: Stores AI responses associated with a specific user. Only the owning user can manage these responses.
- *
- * Key Security Decisions:
- * - User listing is disallowed to protect user privacy.
- * - Strict ownership is enforced for all write operations.
- * - The rules explicitly deny any unauthorized access attempts.
- *
- * Denormalization for Authorization:
- * - The AiResponse entity includes a userId field. This is essential for enforcing ownership within the /users/{userId}/aiResponses/{responseId} path, as it avoids the need for complex queries or `get()` calls to determine ownership.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Protects the user profile information.
+     * @description Controls access to user profile information.
      * @path /users/{userId}
-     * @allow (create) User with ID 'user123' can create their profile.
-     * @allow (get) User with ID 'user123' can read their profile.
-     * @allow (update) User with ID 'user123' can update their profile.
-     * @allow (delete) User with ID 'user123' can delete their profile.
-     * @deny (get) User with ID 'user456' cannot read user 'user123' profile.
-     * @deny (create) User with ID 'user456' cannot create user 'user123' profile.
-     * @deny (update) User with ID 'user456' cannot update user 'user123' profile.
-     * @deny (delete) User with ID 'user456' cannot delete user 'user123' profile.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) - Authenticated user with matching userId can create their profile.
+     * @allow (get, update, delete) - Authenticated user with matching userId can read/write their profile.
+     * @deny (create) - Authenticated user cannot create a profile with a mismatched userId.
+     * @deny (get, update, delete) - Authenticated user cannot read/write another user's profile.
+     * @principle Enforces document ownership for writes and restricts access to a user's own data.
      */
     match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
       allow get: if isOwner(userId);
-      allow list: if false; // User listing is not allowed
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Manages AI responses for a specific user.
+     * @description Controls access to AI responses for a specific user.
      * @path /users/{userId}/aiResponses/{responseId}
-     * @allow (create) User with ID 'user123' can create an AI response.
-     * @allow (get) User with ID 'user123' can read their AI response.
-     * @allow (update) User with ID 'user123' can update their AI response.
-     * @allow (delete) User with ID 'user123' can delete their AI response.
-     * @deny (get) User with ID 'user456' cannot read user 'user123' AI response.
-     * @deny (create) User with ID 'user456' cannot create user 'user123' AI response.
-     * @deny (update) User with ID 'user456' cannot update user 'user123' AI response.
-     * @deny (delete) User with ID 'user456' cannot delete user 'user123' AI response.
-     * @principle Enforces document ownership for writes and reads.
+     * @allow (create) - Authenticated user with matching userId can create AI responses under their profile.
+     * @allow (get, update, delete) - Authenticated user with matching userId can read/write their own AI responses.
+     * @deny (create) - Authenticated user cannot create AI responses with a mismatched userId.
+     * @deny (get, update, delete) - Authenticated user cannot read/write another user's AI responses.
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
      */
     match /users/{userId}/aiResponses/{responseId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
-    // --- Helper functions ---
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
+    /**
+     * @description Controls access to user feedback submissions.
+     * @path /feedback/{feedbackId}
+     * @allow (get, list) - Anyone can read existing feedback.
+     * @allow (create) - Anyone can submit feedback.
+     * @deny (update, delete) - No one can update or delete feedback.
+     * @principle Allows public read access with no modification or deletion.
+     */
+    match /feedback/{feedbackId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if true;
+      allow update: if false;
+      allow delete: if false;
     }
   }
 }
