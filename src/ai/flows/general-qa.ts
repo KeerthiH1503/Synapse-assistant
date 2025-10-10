@@ -3,9 +3,9 @@
 /**
  * @fileoverview A general question-answering AI agent.
  *
- * - generalQA - A function that handles general questions.
- * - GeneralQAInput - The input type for the generalQA function.
- * - GeneralQAOutput - The return type for the generalQA function.
+ * - generalQAStream - A function that handles general questions.
+ * - GeneralQAInput - The input type for the generalQAStream function.
+ * - GeneralQAOutput - The return type for the generalQAStream function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -63,10 +63,8 @@ export async function* generalQAStream(
     },
   });
 
-  let fullAnswer = '';
   for await (const chunk of stream) {
-    if (chunk.output?.answer) {
-      fullAnswer = chunk.output.answer;
+    if (chunk.output) {
       yield chunk.output;
     }
   }

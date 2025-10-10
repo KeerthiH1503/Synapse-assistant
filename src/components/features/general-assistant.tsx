@@ -28,7 +28,7 @@ export default function GeneralAssistant() {
 
   useEffect(() => {
     if (scrollAreaRef.current) {
-        const viewport = scrollAreaRef.current.querySelector('div');
+        const viewport = scrollAreaRef.current.querySelector('div[data-radix-scroll-area-viewport]');
         if (viewport) {
             viewport.scrollTop = viewport.scrollHeight;
         }
@@ -51,7 +51,8 @@ export default function GeneralAssistant() {
         question: input,
         history: messages 
       });
-
+      
+      // Add an empty message for the model's response
       setMessages(prev => [...prev, { role: 'model', content: '' }]);
 
       const reader = stream.getReader();
@@ -65,17 +66,18 @@ export default function GeneralAssistant() {
         
         try {
             const chunkData = JSON.parse(decodedChunk);
-            setMessages(prev => {
-              const updatedMessages = [...prev];
-              const lastMessage = updatedMessages[updatedMessages.length - 1];
-              if (lastMessage && lastMessage.role === 'model') {
-                lastMessage.content = chunkData.answer || '';
-              }
-              return updatedMessages;
-            });
+            if(chunkData.answer) {
+              setMessages(prev => {
+                const updatedMessages = [...prev];
+                const lastMessage = updatedMessages[updatedMessages.length - 1];
+                if (lastMessage && lastMessage.role === 'model') {
+                  // This is the key change: APPEND the new chunk to the existing content
+                  lastMessage.content += chunkData.answer.replace(lastMessage.content, '');
+                }
+                return updatedMessages;
+              });
+            }
         } catch (jsonError) {
-            // In case of malformed JSON chunk, which can happen with streaming.
-            // We just log it and continue. A more robust implementation might buffer chunks.
             console.error("Failed to parse JSON chunk:", decodedChunk);
         }
       }
@@ -86,7 +88,7 @@ export default function GeneralAssistant() {
         title: 'An Error Occurred',
         description: error.message || 'Failed to get a response. Please try again.',
       });
-      // Remove the user's message and the empty model message on error
+      // Remove the user's message on error
       setMessages(prev => prev.slice(0, prev.length - 1));
     } finally {
       setLoading(false);
@@ -139,7 +141,7 @@ export default function GeneralAssistant() {
   };
 
   return (
-    <div className="flex flex-col h-full p-4 sm:p-6 lg:p-8">
+    <div className="flex flex-col h-full max-h-[calc(100vh-12rem)] p-4 sm:p-6 lg:p-8">
       <Card className="flex-1 flex flex-col">
         <CardContent className="flex-1 flex flex-col p-0">
           <ScrollArea className="flex-1 p-6" ref={scrollAreaRef}>
@@ -148,7 +150,7 @@ export default function GeneralAssistant() {
                 <div className="text-center text-muted-foreground pt-12">
                   <Bot className="mx-auto h-12 w-12" />
                   <h2 className="mt-4 text-xl font-semibold">AI Assistant</h2>
-                  <p>Ask me anything! I can help with code, general knowledge, and more.</p>
+                  <p>Ask me anything! I remember our conversation.</p>
                 </div>
               ) : (
                 messages.map(renderMessage)
