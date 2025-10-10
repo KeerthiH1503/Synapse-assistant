@@ -73,7 +73,6 @@ import {
 } from '@/ai/flows/generate-code-documentation';
 import admin from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
-import { auth } from 'firebase-admin';
 import { headers } from 'next/headers';
 
 
@@ -88,7 +87,7 @@ async function getUserId(): Promise<string | null> {
     if (authorization?.startsWith('Bearer ')) {
         const idToken = authorization.split('Bearer ')[1];
         try {
-            const decodedToken = await auth().verifyIdToken(idToken);
+            const decodedToken = await admin.auth().verifyIdToken(idToken);
             return decodedToken.uid;
         } catch (error) {
             console.error('Error verifying ID token:', error);
