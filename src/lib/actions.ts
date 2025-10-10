@@ -227,15 +227,21 @@ async function runAIStreamAction<I extends object>(
 
   const stream = new ReadableStream({
     async pull(controller) {
-      const { value, done } = await generator.next();
-      if (done) {
-        if (finalOutput) {
-          await saveToHistory(toolId, input, finalOutput);
+      try {
+        const { value, done } = await generator.next();
+        if (done) {
+          if (finalOutput) {
+            await saveToHistory(toolId, input, finalOutput);
+          }
+          controller.close();
+        } else {
+          finalOutput = value; // Keep track of the latest (and eventually final) value
+          const jsonString = JSON.stringify(value);
+          controller.enqueue(textEncoder.encode(jsonString));
         }
-        controller.close();
-      } else {
-        finalOutput = value; // Keep track of the latest (and eventually final) value
-        controller.enqueue(textEncoder.encode(JSON.stringify(value)));
+      } catch (error) {
+        console.error('Error in stream pull:', error);
+        controller.error(error);
       }
     },
     cancel() {

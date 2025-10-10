@@ -40,45 +40,48 @@ export default function GeneralAssistant() {
     if (loading || !input.trim()) return;
 
     const userMessage: Message = { role: 'user', content: input };
-    const newMessages = [...messages, userMessage];
+    const currentMessages = [...messages, userMessage];
     
-    setMessages(newMessages);
+    setMessages(currentMessages);
+    const question = input;
     setInput('');
     setLoading(true);
 
     try {
       const stream = await handleGeneralQA({ 
-        question: input,
-        history: messages 
+        question: question,
+        history: messages // Pass the history before adding the new user message
       });
       
-      // Add an empty message for the model's response
+      // Add an empty message for the model's response that we will append to
       setMessages(prev => [...prev, { role: 'model', content: '' }]);
 
       const reader = stream.getReader();
       const decoder = new TextDecoder();
       
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
+      let done = false;
+      while (!done) {
+        const { value, done: readerDone } = await reader.read();
+        done = readerDone;
         
-        const decodedChunk = decoder.decode(value, { stream: true });
-        
-        try {
-            const chunkData = JSON.parse(decodedChunk);
-            if(chunkData.answer) {
-              setMessages(prev => {
-                const updatedMessages = [...prev];
-                const lastMessage = updatedMessages[updatedMessages.length - 1];
-                if (lastMessage && lastMessage.role === 'model') {
-                  // This is the key change: APPEND the new chunk to the existing content
-                  lastMessage.content += chunkData.answer.replace(lastMessage.content, '');
+        if (value) {
+            const decodedChunk = decoder.decode(value, { stream: true });
+            try {
+                const chunkData = JSON.parse(decodedChunk);
+                if(chunkData.answer) {
+                  setMessages(prev => {
+                    const updatedMessages = [...prev];
+                    const lastMessage = updatedMessages[updatedMessages.length - 1];
+                    if (lastMessage && lastMessage.role === 'model') {
+                      // This is the key change: APPEND the new chunk to the existing content
+                      lastMessage.content = chunkData.answer; // The chunk is the full response so far
+                    }
+                    return updatedMessages;
+                  });
                 }
-                return updatedMessages;
-              });
+            } catch (jsonError) {
+                console.error("Failed to parse JSON chunk:", decodedChunk);
             }
-        } catch (jsonError) {
-            console.error("Failed to parse JSON chunk:", decodedChunk);
         }
       }
 
@@ -88,8 +91,8 @@ export default function GeneralAssistant() {
         title: 'An Error Occurred',
         description: error.message || 'Failed to get a response. Please try again.',
       });
-      // Remove the user's message on error
-      setMessages(prev => prev.slice(0, prev.length - 1));
+      // On error, remove the user's message and the empty model message
+      setMessages(messages);
     } finally {
       setLoading(false);
     }
