@@ -10,7 +10,7 @@ import { handleGeneralQA } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import ReactMarkdown from 'react-markdown';
 import { Card, CardContent } from '../ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { Avatar, AvatarFallback } from '../ui/avatar';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '../ui/scroll-area';
 
@@ -37,42 +37,47 @@ export default function GeneralAssistant() {
     if (loading || !input.trim()) return;
 
     const userMessage: Message = { role: 'user', content: input };
-    setMessages((prev) => [...prev, userMessage]);
+    const newMessages = [...messages, userMessage];
+    
+    setMessages(newMessages);
     setInput('');
     setLoading(true);
 
     try {
-      const response = await handleGeneralQA({ 
+      const stream = await handleGeneralQA({ 
         question: input,
         history: messages 
       });
+
+      setMessages(prev => [...prev, { role: 'model', content: '' }]);
+
+      const reader = stream.getReader();
+      const decoder = new TextDecoder();
       
-      if (response.success && response.data) {
-        const modelMessage: Message = { role: 'model', content: response.data.answer };
-        setMessages((prev) => [...prev, modelMessage]);
-      } else {
-        if (response.error?.includes('503')) {
-          toast({
-            variant: 'destructive',
-            title: 'AI Model Overloaded',
-            description: 'The service is currently busy. Please wait a moment and try again.',
-          });
-        } else {
-          toast({
-            variant: 'destructive',
-            title: 'Error',
-            description: response.error || 'Failed to get an answer.',
-          });
-        }
-         // If there was an error, remove the user's message to allow them to try again.
-        setMessages(prev => prev.slice(0, prev.length - 1));
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        
+        const decodedChunk = decoder.decode(value, { stream: true });
+        const chunkData = JSON.parse(decodedChunk);
+
+        setMessages(prev => {
+          const updatedMessages = [...prev];
+          const lastMessage = updatedMessages[updatedMessages.length - 1];
+          if (lastMessage && lastMessage.role === 'model') {
+            lastMessage.content += chunkData.answer || '';
+          }
+          return updatedMessages;
+        });
       }
-    } catch (error) {
+
+    } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'A Network Error Occurred',
-        description: 'Failed to fetch. Please check your connection and try again.',
+        title: 'An Error Occurred',
+        description: error.message || 'Failed to get a response. Please try again.',
       });
+      // Remove the user's message and the empty model message on error
       setMessages(prev => prev.slice(0, prev.length - 1));
     } finally {
       setLoading(false);
@@ -112,6 +117,7 @@ export default function GeneralAssistant() {
              >
                 {msg.content}
              </ReactMarkdown>
+             {loading && isLastMessage && !isUser && <Loader className="h-4 w-4 mt-2" />}
           </div>
         </div>
          {isUser && (
@@ -122,7 +128,6 @@ export default function GeneralAssistant() {
       </div>
     );
   };
-
 
   return (
     <div className="flex flex-col h-full p-4 sm:p-6 lg:p-8">
@@ -138,16 +143,6 @@ export default function GeneralAssistant() {
                 </div>
               ) : (
                 messages.map(renderMessage)
-              )}
-              {loading && (
-                <div className="flex items-start gap-4">
-                  <Avatar className="h-8 w-8">
-                     <AvatarFallback><Bot /></AvatarFallback>
-                  </Avatar>
-                  <div className="max-w-[75%] rounded-lg p-3 bg-muted">
-                    <Loader className="h-5 w-5" />
-                  </div>
-                </div>
               )}
             </div>
           </ScrollArea>
