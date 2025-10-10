@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the OmniAI Assistant.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's profession or role (e.g., doctor, engineer, student)."
+        },
+        "learningLevel": {
+          "type": "string",
+          "description": "User's learning level (e.g., beginner, intermediate, advanced)."
+        },
+        "goals": {
+          "type": "string",
+          "description": "User's goals for using the OmniAI Assistant."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "role",
+        "learningLevel",
+        "goals"
+      ]
+    },
+    "AiResponse": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AiResponse",
+      "type": "object",
+      "description": "Represents an AI generated response based on user prompts.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AI response."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N AiResponse)"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "The user's input prompt."
+        },
+        "responseText": {
+          "type": "string",
+          "description": "The AI's text response to the prompt."
+        },
+        "responseFormat": {
+          "type": "string",
+          "description": "The format of the AI's response (e.g., text, PDF, DOCX)."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the AI response was generated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "prompt",
+        "responseText",
+        "responseFormat",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Path-based ownership: only the user with ID '{userId}' can access their profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/aiResponses/{aiResponseId}",
+        "definition": {
+          "entityName": "AiResponse",
+          "schema": {
+            "$ref": "#/backend/entities/AiResponse"
+          },
+          "description": "Stores AI responses associated with a user. Path-based ownership: only the user with ID '{userId}' can access their AI responses.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "aiResponseId",
+              "description": "The unique identifier for the AI response."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, aligning with the core design principles. User data is stored under `/users/{userId}`. AI responses are nested under the user's document to maintain a clear 1:N relationship. This structure facilitates simple path-based security rules, ensuring that only the user can access their AI responses.\n\n**Authorization Independence:** The structure leverages path-based ownership (`/users/{userId}/aiResponses/{aiResponseId}`) to eliminate the need for `get()` calls in security rules. Each AI response's access control is determined solely by its path, ensuring atomic operations and straightforward debugging.\n\n**Structural Segregation:** The separation of user data and AI responses into distinct collections/subcollections ensures a homogeneous security posture. All documents within `/users/{userId}/aiResponses` share the same security requirements (i.e., accessible only by the user with ID `{userId}`).\n\n**Access Modeling:** Path-based ownership (`/users/{userId}/aiResponses/{aiResponseId}`) is employed for user-owned data (AI responses). This pattern simplifies security rules, as access control is directly tied to the document's location.\n\n**QAPs (Rules are not Filters):** The structure supports secure `list` operations. Listing documents in `/users/{userId}/aiResponses` is secure because the rules can simply check that `request.auth.uid == userId` without needing to inspect any data in the listed documents."
+  }
+}

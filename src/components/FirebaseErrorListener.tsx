@@ -1,44 +1,39 @@
-
 'use client';
 
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
-import { useToast } from '@/hooks/use-toast';
 
-// This component listens for custom Firestore permission errors and displays
-// them in a toast notification during development. This provides immediate
-// visual feedback for security rule violations.
+/**
+ * An invisible component that listens for globally emitted 'permission-error' events.
+ * It throws any received error to be caught by Next.js's global-error.tsx.
+ */
 export function FirebaseErrorListener() {
-  const { toast } = useToast();
+  // Use the specific error type for the state for type safety.
+  const [error, setError] = useState<FirestorePermissionError | null>(null);
 
   useEffect(() => {
+    // The callback now expects a strongly-typed error, matching the event payload.
     const handleError = (error: FirestorePermissionError) => {
-      console.error('Firestore Permission Error:', error);
-
-      // In a development environment, show a detailed toast.
-      if (process.env.NODE_ENV === 'development') {
-        toast({
-          variant: 'destructive',
-          title: 'Firestore Permission Denied',
-          description: (
-            <pre className="mt-2 w-full rounded-md bg-slate-950 p-4">
-              <code className="text-white">{JSON.stringify(error.context, null, 2)}</code>
-            </pre>
-          ),
-          duration: Infinity, // Keep the toast open until dismissed
-        });
-      }
+      // Set error in state to trigger a re-render.
+      setError(error);
     };
 
+    // The typed emitter will enforce that the callback for 'permission-error'
+    // matches the expected payload type (FirestorePermissionError).
     errorEmitter.on('permission-error', handleError);
 
-    // Clean up the listener when the component unmounts.
+    // Unsubscribe on unmount to prevent memory leaks.
     return () => {
       errorEmitter.off('permission-error', handleError);
     };
-  }, [toast]);
+  }, []);
 
-  // This component does not render anything to the DOM.
+  // On re-render, if an error exists in state, throw it.
+  if (error) {
+    throw error;
+  }
+
+  // This component renders nothing.
   return null;
 }
