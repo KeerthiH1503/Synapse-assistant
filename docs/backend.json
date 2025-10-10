@@ -84,6 +84,38 @@
         "responseFormat",
         "timestamp"
       ]
+    },
+    "Feedback": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Feedback",
+      "type": "object",
+      "description": "Represents user-submitted feedback.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the user providing feedback."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email of the user providing feedback.",
+          "format": "email"
+        },
+        "feedback": {
+          "type": "string",
+          "description": "The content of the feedback submission."
+        },
+        "submittedAt": {
+          "type": "string",
+          "description": "Timestamp of when the feedback was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "feedback",
+        "submittedAt"
+      ]
     }
   },
   "auth": {
@@ -104,6 +136,12 @@
             "$ref": "#/entities/AiResponse"
         },
         "description": "Stores a user's history of AI interactions."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": {
+        "$ref": "#/entities/Feedback"
+      },
+      "description": "Stores user feedback submissions."
     }
   }
 }
