@@ -32,7 +32,6 @@ import {
   GenerateCodeOutput,
 } from '@/ai/flows/generate-code';
 import { 
-  generalQA,
   generalQAStream, 
   GeneralQAInput, 
   GeneralQAOutput 
@@ -132,8 +131,12 @@ function getResponseFromResult(output: any): { text: string; format: 'text' | 'i
         return { text: output.imageDataUri, format: 'image' };
     }
 
+    if (typeof output.answer === 'string') {
+      return { text: output.answer, format: 'text' };
+    }
+
     const potentialResponseFields = [
-        'answer', 'summaryReport', 'educationalMaterial', 'studyNotes', 'result',
+        'summaryReport', 'educationalMaterial', 'studyNotes', 'result',
         'documentation', 'translatedText', 'code'
     ];
     for (const field of potentialResponseFields) {
@@ -213,36 +216,33 @@ async function runAIAction<I, O>(
   }
 }
 
-async function runAIStreamAction<I extends object, O>(
-  action: (input: I) => AsyncGenerator<O>,
+async function runAIStreamAction<I extends object>(
+  action: (input: I) => AsyncGenerator<any>,
   input: I,
   toolId: string
-): Promise<ReadableStream<O>> {
+): Promise<ReadableStream<Uint8Array>> {
+  const textEncoder = new TextEncoder();
+  const generator = action(input);
+  let finalOutput: any;
+
   const stream = new ReadableStream({
-    async start(controller) {
-      try {
-        const generator = action(input);
-        let finalOutput: O | undefined;
-        for await (const chunk of generator) {
-          controller.enqueue(chunk);
-          finalOutput = chunk; // Store the last chunk
-        }
-        
-        // After the stream is finished, save the final complete output to history.
+    async pull(controller) {
+      const { value, done } = await generator.next();
+      if (done) {
         if (finalOutput) {
           await saveToHistory(toolId, input, finalOutput);
         }
-        
         controller.close();
-      } catch (e: any) {
-        const errorMessage = e.message && typeof e.message === 'string' 
-          ? e.message 
-          : 'An unexpected error occurred.';
-        console.error(`Error in stream action for ${toolId}:`, errorMessage);
-        controller.error(new Error(errorMessage));
+      } else {
+        finalOutput = value; // Keep track of the latest (and eventually final) value
+        controller.enqueue(textEncoder.encode(JSON.stringify(value)));
       }
     },
+    cancel() {
+      // Handle stream cancellation if needed
+    }
   });
+
   return stream;
 }
 
@@ -278,7 +278,7 @@ export const handleCodeGeneration = async (
 
 export const handleGeneralQA = async (
   input: GeneralQAInput
-): Promise<ReadableStream<GeneralQAOutput>> => runAIStreamAction(generalQAStream, input, 'general-assistant');
+): Promise<ReadableStream<Uint8Array>> => runAIStreamAction(generalQAStream, input, 'general-assistant');
 
 export const handleEngineeringProjectIdeas = async (
   input: GenerateEngineeringProjectIdeasInput
