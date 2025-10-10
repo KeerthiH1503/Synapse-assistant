@@ -275,7 +275,7 @@ export const handleTranslateText = async (
 
 export const handleProjectReport = async (
   input: GenerateProjectReportInput
-): Promise<ServerActionActionResponse<GenerateProjectReportOutput>> =>
+): Promise<ServerActionResponse<GenerateProjectReportOutput>> =>
   runAIAction(generateProjectReport, input, 'project-report');
 
 export const handleCodeDocumentation = async (
