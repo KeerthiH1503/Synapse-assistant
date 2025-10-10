@@ -42,10 +42,9 @@ export async function translateText(
   `;
 
   const {output} = await ai.generate({
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash',
     prompt: prompt,
     output: {
-      format: 'json',
       schema: TranslateTextOutputSchema,
     },
   });

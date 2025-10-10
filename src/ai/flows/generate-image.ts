@@ -25,7 +25,7 @@ export async function generateImage(
   input: GenerateImageInput
 ): Promise<GenerateImageOutput> {
   const {media} = await ai.generate({
-    model: 'googleai/imagen-2',
+    model: 'googleai/imagen-4.0-fast-generate-001',
     prompt: `Generate an image of: ${input.prompt}`,
   });
 

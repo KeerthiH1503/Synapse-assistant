@@ -36,13 +36,12 @@ export async function summarizeResearchPapers(
   const mediaParts = input.papers.map(url => ({media: {url}}));
 
   const {output} = await ai.generate({
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash',
     prompt: [
         {text: 'Summarize the key findings, methodology, and conclusions from the attached research papers into a single, consolidated report.'},
         ...mediaParts,
     ],
     output: {
-      format: 'json',
       schema: SummarizeResearchPapersOutputSchema,
     },
   });

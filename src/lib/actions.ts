@@ -163,7 +163,7 @@ async function saveToHistory<I, O>(
 ) {
   const userId = await getUserId();
   if (!userId) {
-    console.warn('Could not save to history: user not authenticated.');
+    // This is expected for users who are not logged in.
     return;
   }
 

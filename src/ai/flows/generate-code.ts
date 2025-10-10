@@ -26,7 +26,7 @@ export async function generateCode(
   input: GenerateCodeInput
 ): Promise<GenerateCodeOutput> {
   const {output} = await ai.generate({
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash',
     prompt: `
       You are an expert code generation AI. Your task is to generate a code snippet based on the following prompt.
       
@@ -38,7 +38,6 @@ export async function generateCode(
       3.  Your response MUST contain ONLY the raw code text for the "code" field. Do NOT wrap it in markdown backticks (\`\`\`) or add any explanatory text.
     `,
     output: {
-      format: 'json',
       schema: GenerateCodeOutputSchema,
     },
   });
