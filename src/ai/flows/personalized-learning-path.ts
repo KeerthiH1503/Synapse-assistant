@@ -57,7 +57,7 @@ export async function createPersonalizedLearningPath(
   `;
 
   const {output} = await ai.generate({
-    model: 'googleai/gemini-1.5-pro',
+    model: 'googleai/gemini-2.5-pro',
     prompt: prompt,
     output: {
       schema: PersonalizedLearningPathOutputSchema,
