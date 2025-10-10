@@ -60,13 +60,16 @@ export function useCollection<T = any>(
     setIsLoading(true);
     setError(null);
 
-    const getPathFromQuery = (q: Query | CollectionReference): string => {
-        if (q.type === 'collection') {
-            return (q as CollectionReference).path;
+    const getPathFromRef = (ref: CollectionReference | Query): string => {
+        if ('path' in ref) {
+            // This works for CollectionReference
+            return (ref as CollectionReference).path;
         }
-        // This is a simplified way to get path from query. _query is not a public API
-        // but it's a common workaround.
-        return (q as any)._query.path.segments.join('/');
+        // For queries, we can't reliably get the full path. 
+        // This is a limitation, but for this app, we are creating simple collection queries
+        // and can assume the context is known for error handling.
+        // A more robust solution might involve passing the path separately if complex queries are used.
+        return 'unknown_query_path'; 
     }
 
     const unsubscribe = onSnapshot(
@@ -81,10 +84,10 @@ export function useCollection<T = any>(
         setIsLoading(false);
       },
       (err: FirestoreError) => {
-        const path = getPathFromQuery(memoizedTargetRefOrQuery);
+        const path = (memoizedTargetRefOrQuery as any)._query?.path?.canonicalString() || getPathFromRef(memoizedTargetRefOrQuery);
         const contextualError = new FirestorePermissionError({
           operation: 'list',
-          path,
+          path: path,
         });
 
         setError(contextualError);
