@@ -98,6 +98,64 @@ async function getUserId(): Promise<string | null> {
     return null;
 }
 
+function getPromptFromInput(input: any): string {
+    if (typeof input !== 'object' || input === null) return 'N/A';
+
+    const potentialPromptFields = [
+        'prompt', 'question', 'symptoms', 'textToTranslate', 'marketData',
+        'lectureContent', 'learningGoals', 'code', 'projectDetails', 'resume', 'condition'
+    ];
+
+    for (const field of potentialPromptFields) {
+        if (typeof input[field] === 'string') {
+            return input[field];
+        }
+    }
+    
+    if (input.interests && input.discipline) {
+        return `Ideas for ${input.discipline} based on ${input.interests}`;
+    }
+
+    if (Array.isArray(input.papers) && input.papers.length > 0) {
+        return `Summary for ${input.papers.length} document(s)`;
+    }
+
+    return 'Complex Input';
+}
+
+function getResponseFromResult(output: any): { text: string; format: 'text' | 'image' | 'json' } {
+    if (typeof output !== 'object' || output === null) {
+        return { text: 'N/A', format: 'text' };
+    }
+
+    if (typeof output.imageDataUri === 'string') {
+        return { text: output.imageDataUri, format: 'image' };
+    }
+
+    const potentialResponseFields = [
+        'answer', 'summaryReport', 'educationalMaterial', 'studyNotes', 'result',
+        'documentation', 'translatedText', 'code'
+    ];
+    for (const field of potentialResponseFields) {
+        if (typeof output[field] === 'string') {
+            return { text: output[field], format: 'text' };
+        }
+    }
+
+    if (output.summary) {
+        return { text: output.summary, format: 'text'};
+    }
+    
+    // For structured JSON outputs
+    if (output.projectIdeas || output.learningPath || output.potentialConditions || output.sections) {
+        return { text: 'Structured content was generated.', format: 'json' };
+    }
+
+
+    return { text: 'Complex Output', format: 'json' };
+}
+
+
 async function saveToHistory<I, O>(
   toolId: string,
   input: I,
@@ -114,48 +172,8 @@ async function saveToHistory<I, O>(
       return;
   }
 
-  let promptText = '';
-  if (typeof input === 'object' && input !== null) {
-    if ('prompt' in input && typeof input.prompt === 'string') {
-        promptText = input.prompt;
-    } else if ('question' in input && typeof input.question === 'string') {
-        promptText = input.question;
-    } else if ('symptoms' in input && typeof input.symptoms === 'string') {
-        promptText = input.symptoms;
-    } else if ('textToTranslate' in input && typeof input.textToTranslate === 'string') {
-        promptText = input.textToTranslate;
-    } else if ('marketData' in input && typeof input.marketData === 'string') {
-        promptText = input.marketData;
-    } else {
-        promptText = 'Complex input';
-    }
-  }
-
-  let responseText = '';
-  let responseFormat = 'text';
-
-  if (typeof output === 'object' && output !== null) {
-      if ('answer' in output && typeof output.answer === 'string') {
-          responseText = output.answer;
-      } else if ('summaryReport' in output && typeof output.summaryReport === 'string') {
-          responseText = output.summaryReport;
-      } else if ('imageDataUri' in output && typeof output.imageDataUri === 'string') {
-          responseText = output.imageDataUri;
-          responseFormat = 'image';
-      } else if ('translatedText' in output && typeof output.translatedText === 'string') {
-          responseText = output.translatedText;
-      } else if ('summary' in output && typeof output.summary === 'string') {
-          responseText = output.summary;
-      } else if ('studyNotes' in output && typeof output.studyNotes === 'string') {
-          responseText = output.studyNotes;
-      } else if ('result' in output && typeof output.result === 'string') {
-          responseText = output.result;
-      } else if ('documentation' in output && typeof output.documentation === 'string') {
-          responseText = output.documentation;
-      } else {
-           responseText = 'Complex output';
-      }
-  }
+  const promptText = getPromptFromInput(input);
+  const { text: responseText, format: responseFormat } = getResponseFromResult(output);
 
   try {
     const historyRef = admin
@@ -257,7 +275,7 @@ export const handleTranslateText = async (
 
 export const handleProjectReport = async (
   input: GenerateProjectReportInput
-): Promise<ServerActionResponse<GenerateProjectReportOutput>> =>
+): Promise<ServerActionActionResponse<GenerateProjectReportOutput>> =>
   runAIAction(generateProjectReport, input, 'project-report');
 
 export const handleCodeDocumentation = async (

@@ -1,13 +1,11 @@
 
 import * as admin from 'firebase-admin';
 
-// This function ensures that the Firebase Admin SDK is initialized
-// only once, and returns a ready-to-use Firestore instance.
 if (!admin.apps.length) {
   try {
-     admin.initializeApp({
-        credential: admin.credential.applicationDefault(),
-     });
+     // When hosted on App Hosting, the GOOGLE_APPLICATION_CREDENTIALS environment variable is
+     // automatically populated. The Admin SDKs use this variable to initialize.
+     admin.initializeApp();
   } catch (error: any) {
     console.error('Firebase admin initialization error', error.stack);
   }
