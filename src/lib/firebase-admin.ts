@@ -5,7 +5,9 @@ import * as admin from 'firebase-admin';
 // only once, and returns a ready-to-use Firestore instance.
 if (!admin.apps.length) {
   try {
-    admin.initializeApp();
+     admin.initializeApp({
+        credential: admin.credential.applicationDefault(),
+     });
   } catch (error: any) {
     console.error('Firebase admin initialization error', error.stack);
   }

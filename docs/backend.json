@@ -16,6 +16,10 @@
           "description": "User's email address.",
           "format": "email"
         },
+        "name": {
+          "type": "string",
+          "description": "User's full name."
+        },
         "role": {
           "type": "string",
           "description": "The user's profession or role (e.g., doctor, engineer, student)."
@@ -31,7 +35,8 @@
       },
       "required": [
         "id",
-        "email"
+        "email",
+        "name"
       ]
     },
     "AiResponse": {
@@ -48,6 +53,10 @@
           "type": "string",
           "description": "Reference to User. (Relationship: User 1:N AiResponse)"
         },
+        "toolId": {
+          "type": "string",
+          "description": "The ID of the tool used to generate the response (e.g., 'general-qa')."
+        },
         "prompt": {
           "type": "string",
           "description": "The user's input prompt."
@@ -58,7 +67,7 @@
         },
         "responseFormat": {
           "type": "string",
-          "description": "The format of the AI's response (e.g., text, PDF, DOCX)."
+          "description": "The format of the AI's response (e.g., text, json, image)."
         },
         "timestamp": {
           "type": "string",
@@ -69,6 +78,7 @@
       "required": [
         "id",
         "userId",
+        "toolId",
         "prompt",
         "responseText",
         "responseFormat",
@@ -83,44 +93,17 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profiles. Path-based ownership: only the user with ID '{userId}' can access their profile.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/aiResponses/{aiResponseId}",
-        "definition": {
-          "entityName": "AiResponse",
-          "schema": {
-            "$ref": "#/backend/entities/AiResponse"
-          },
-          "description": "Stores AI responses associated with a user. Path-based ownership: only the user with ID '{userId}' can access their AI responses.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
-              "name": "aiResponseId",
-              "description": "The unique identifier for the AI response."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, aligning with the core design principles. User data is stored under `/users/{userId}`. AI responses are nested under the user's document to maintain a clear 1:N relationship. This structure facilitates simple path-based security rules, ensuring that only the user can access their AI responses.\n\n**Authorization Independence:** The structure leverages path-based ownership (`/users/{userId}/aiResponses/{aiResponseId}`) to eliminate the need for `get()` calls in security rules. Each AI response's access control is determined solely by its path, ensuring atomic operations and straightforward debugging.\n\n**Structural Segregation:** The separation of user data and AI responses into distinct collections/subcollections ensures a homogeneous security posture. All documents within `/users/{userId}/aiResponses` share the same security requirements (i.e., accessible only by the user with ID `{userId}`).\n\n**Access Modeling:** Path-based ownership (`/users/{userId}/aiResponses/{aiResponseId}`) is employed for user-owned data (AI responses). This pattern simplifies security rules, as access control is directly tied to the document's location.\n\n**QAPs (Rules are not Filters):** The structure supports secure `list` operations. Listing documents in `/users/{userId}/aiResponses` is secure because the rules can simply check that `request.auth.uid == userId` without needing to inspect any data in the listed documents."
+    "/users/{userId}": {
+        "schema": {
+            "$ref": "#/entities/User"
+        },
+        "description": "Stores user profile information."
+    },
+    "/users/{userId}/aiResponses/{responseId}": {
+        "schema": {
+            "$ref": "#/entities/AiResponse"
+        },
+        "description": "Stores a user's history of AI interactions."
+    }
   }
 }

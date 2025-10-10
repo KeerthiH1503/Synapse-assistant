@@ -78,7 +78,15 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
 
     const unsubscribe = onAuthStateChanged(
       auth,
-      (firebaseUser) => { // Auth state determined
+      async (firebaseUser) => { // Auth state determined
+        if (firebaseUser) {
+           const idToken = await firebaseUser.getIdToken();
+           // Store the token for server-side validation
+           document.cookie = `firebaseIdToken=${idToken}; path=/; max-age=3600`;
+        } else {
+           // Clear the token when logged out
+           document.cookie = 'firebaseIdToken=; path=/; max-age=0';
+        }
         setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
       },
       (error) => { // Auth listener error
