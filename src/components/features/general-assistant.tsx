@@ -28,7 +28,10 @@ export default function GeneralAssistant() {
 
   useEffect(() => {
     if (scrollAreaRef.current) {
-        scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
+        const viewport = scrollAreaRef.current.querySelector('div');
+        if (viewport) {
+            viewport.scrollTop = viewport.scrollHeight;
+        }
     }
   }, [messages]);
 
@@ -59,16 +62,22 @@ export default function GeneralAssistant() {
         if (done) break;
         
         const decodedChunk = decoder.decode(value, { stream: true });
-        const chunkData = JSON.parse(decodedChunk);
-
-        setMessages(prev => {
-          const updatedMessages = [...prev];
-          const lastMessage = updatedMessages[updatedMessages.length - 1];
-          if (lastMessage && lastMessage.role === 'model') {
-            lastMessage.content += chunkData.answer || '';
-          }
-          return updatedMessages;
-        });
+        
+        try {
+            const chunkData = JSON.parse(decodedChunk);
+            setMessages(prev => {
+              const updatedMessages = [...prev];
+              const lastMessage = updatedMessages[updatedMessages.length - 1];
+              if (lastMessage && lastMessage.role === 'model') {
+                lastMessage.content = chunkData.answer || '';
+              }
+              return updatedMessages;
+            });
+        } catch (jsonError) {
+            // In case of malformed JSON chunk, which can happen with streaming.
+            // We just log it and continue. A more robust implementation might buffer chunks.
+            console.error("Failed to parse JSON chunk:", decodedChunk);
+        }
       }
 
     } catch (error: any) {
@@ -117,7 +126,7 @@ export default function GeneralAssistant() {
              >
                 {msg.content}
              </ReactMarkdown>
-             {loading && isLastMessage && !isUser && <Loader className="h-4 w-4 mt-2" />}
+             {loading && isLastMessage && !isUser && msg.content === '' && <Loader className="h-4 w-4 mt-2" />}
           </div>
         </div>
          {isUser && (
