@@ -25,9 +25,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { handleFeedbackSubmission } from '@/lib/actions';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Loader } from '../ui/loader';
+import { useFirestore, useUser } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Please enter your name.'),
@@ -39,24 +40,39 @@ export default function Feedback() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const { toast } = useToast();
+  const firestore = useFirestore();
+  const { user } = useUser();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { name: '', email: '', feedback: '' },
   });
+  
+  useEffect(() => {
+    if (user) {
+        form.setValue('name', user.displayName || '');
+        form.setValue('email', user.email || '');
+    }
+  }, [user, form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
-    const response = await handleFeedbackSubmission(values);
-
-    if (response.success) {
+    try {
+      const feedbackCollection = collection(firestore, 'feedback');
+      await addDoc(feedbackCollection, {
+        ...values,
+        submittedAt: serverTimestamp(),
+      });
       setSubmitted(true);
-      form.reset();
-    } else {
+      toast({
+        title: 'Feedback Submitted',
+        description: "Thank you for your feedback!",
+      });
+    } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Error Submitting Feedback',
-        description: response.error,
+        description: error.message || 'An unexpected error occurred.',
       });
     }
     setLoading(false);
@@ -72,6 +88,9 @@ export default function Feedback() {
                 <CardContent>
                     <p>Your feedback has been sent successfully. We appreciate you taking the time to help us improve.</p>
                 </CardContent>
+                 <CardFooter>
+                    <Button onClick={() => setSubmitted(false)}>Submit another</Button>
+                </CardFooter>
             </Card>
         </div>
     );

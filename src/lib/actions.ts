@@ -281,28 +281,3 @@ export const handleCodeDocumentation = async (
   input: GenerateCodeDocumentationInput
 ): Promise<ServerActionResponse<GenerateCodeDocumentationOutput>> =>
   runAIAction(generateCodeDocumentation, input, 'code-documenter');
-
-type FeedbackData = {
-    name: string;
-    email: string;
-    feedback: string;
-};
-
-export async function handleFeedbackSubmission(
-  data: FeedbackData
-): Promise<ServerActionResponse<null>> {
-  try {
-    const firestore = admin.firestore();
-    const feedbackCollection = firestore.collection('feedback');
-    
-    await feedbackCollection.add({
-      ...data,
-      submittedAt: FieldValue.serverTimestamp(),
-    });
-
-    return { success: true, data: null };
-  } catch (e: any) {
-    console.error('Failed to submit feedback:', e);
-    return { success: false, error: e.message || 'Could not submit feedback.' };
-  }
-}
