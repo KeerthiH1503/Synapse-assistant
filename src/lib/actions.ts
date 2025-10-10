@@ -32,7 +32,7 @@ import {
   GenerateCodeOutput,
 } from '@/ai/flows/generate-code';
 import { 
-  generalQAStream, 
+  generalQA, 
   GeneralQAInput, 
   GeneralQAOutput 
 } from '@/ai/flows/general-qa';
@@ -216,42 +216,6 @@ async function runAIAction<I, O>(
   }
 }
 
-async function runAIStreamAction<I extends object>(
-  action: (input: I) => AsyncGenerator<any>,
-  input: I,
-  toolId: string
-): Promise<ReadableStream<Uint8Array>> {
-  const textEncoder = new TextEncoder();
-  const generator = action(input);
-  let finalOutput: any;
-
-  const stream = new ReadableStream({
-    async pull(controller) {
-      try {
-        const { value, done } = await generator.next();
-        if (done) {
-          if (finalOutput) {
-            await saveToHistory(toolId, input, finalOutput);
-          }
-          controller.close();
-        } else {
-          finalOutput = value; // Keep track of the latest (and eventually final) value
-          const jsonString = JSON.stringify(value);
-          controller.enqueue(textEncoder.encode(jsonString));
-        }
-      } catch (error) {
-        console.error('Error in stream pull:', error);
-        controller.error(error);
-      }
-    },
-    cancel() {
-      // Handle stream cancellation if needed
-    }
-  });
-
-  return stream;
-}
-
 export const handleMedicalSummary = async (
   input: SummarizeResearchPapersInput
 ): Promise<ServerActionResponse<SummarizeResearchPapersOutput>> =>
@@ -284,7 +248,8 @@ export const handleCodeGeneration = async (
 
 export const handleGeneralQA = async (
   input: GeneralQAInput
-): Promise<ReadableStream<Uint8Array>> => runAIStreamAction(generalQAStream, input, 'general-assistant');
+): Promise<ServerActionResponse<GeneralQAOutput>> =>
+  runAIAction(generalQA, input, 'general-assistant');
 
 export const handleEngineeringProjectIdeas = async (
   input: GenerateEngineeringProjectIdeasInput

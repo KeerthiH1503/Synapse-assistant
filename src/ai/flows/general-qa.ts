@@ -3,22 +3,16 @@
 /**
  * @fileoverview A general question-answering AI agent.
  *
- * - generalQAStream - A function that handles general questions.
- * - GeneralQAInput - The input type for the generalQAStream function.
- * - GeneralQAOutput - The return type for the generalQAStream function.
+ * - generalQA - A function that handles general questions.
+ * - GeneralQAInput - The input type for the generalQA function.
+ * - GeneralQAOutput - The return type for the generalQA function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const MessageSchema = z.object({
-  role: z.enum(['user', 'model']),
-  content: z.string(),
-});
-
 const GeneralQAInputSchema = z.object({
   question: z.string().describe('The question to be answered.'),
-  history: z.array(MessageSchema).optional().describe('The conversation history.'),
 });
 export type GeneralQAInput = z.infer<typeof GeneralQAInputSchema>;
 
@@ -27,13 +21,13 @@ const GeneralQAOutputSchema = z.object({
 });
 export type GeneralQAOutput = z.infer<typeof GeneralQAOutputSchema>;
 
-export async function* generalQAStream(
+export async function generalQA(
   input: GeneralQAInput
-): AsyncGenerator<GeneralQAOutput> {
+): Promise<GeneralQAOutput> {
   const prompt = `You are a world-class AI assistant. Your primary goal is to provide exceptionally clear, well-structured, and helpful answers formatted in clean, human-readable Markdown.
 
   CRITICAL INSTRUCTIONS:
-  1.  **Analyze the User's Question:** Understand the core concepts being asked, using the provided conversation history for context if necessary.
+  1.  **Analyze the User's Question:** Understand the core concepts being asked.
   2.  **Structure Your Answer Logically:**
       *   Start with a concise, high-level summary in its own paragraph.
       *   Break down complex topics into logical sections using Markdown headings (e.g., \`## Key Components\`, \`### How It Works\`).
@@ -47,33 +41,16 @@ export async function* generalQAStream(
       *   Do NOT include any XML, backticks around the entire response, or any other non-Markdown formatting.
       *   Ensure the final text is something that can be rendered directly as beautiful, readable documentation.
   
-  Based on the conversation history and the new question, provide your answer.
+  Based on the new question, provide your answer.
   
   New Question: "${input.question}"`;
 
-  const history = input.history?.map(msg => ({
-    role: msg.role,
-    content: [{text: msg.content}]
-  }));
-
-  const {stream} = ai.generateStream({
+  const {output} = await ai.generate({
     model: 'googleai/gemini-2.5-pro',
     prompt: prompt,
-    history,
     output: {
       schema: GeneralQAOutputSchema,
     },
   });
-
-  // Keep track of the full response text as it streams
-  let fullResponseText = '';
-  for await (const chunk of stream) {
-    if (chunk.output?.answer) {
-        // The chunk contains the full text up to this point.
-        // We yield the chunk so the client can display it.
-        yield chunk.output; 
-        // We also store the latest full text to have the complete response at the end.
-        fullResponseText = chunk.output.answer;
-    }
-  }
+  return output;
 }
