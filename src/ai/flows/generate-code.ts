@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileoverview A code generation AI agent.
@@ -26,7 +25,7 @@ export async function generateCode(
   input: GenerateCodeInput
 ): Promise<GenerateCodeOutput> {
   const {output} = await ai.generate({
-    model: 'googleai/gemini-1.5-flash',
+    model: 'googleai/gemini-1.5-pro',
     prompt: `
       You are an expert code generation AI. Your task is to generate a code snippet based on the following prompt.
       

@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileoverview A study notes generation AI agent.
@@ -43,7 +42,7 @@ export async function generateStudyNotes(
   '''
   `;
   const {output} = await ai.generate({
-    model: 'googleai/gemini-1.5-flash',
+    model: 'googleai/gemini-1.5-pro',
     prompt: prompt,
     output: {
       schema: GenerateStudyNotesOutputSchema,
