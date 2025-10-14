@@ -321,7 +321,7 @@ function AppContent() {
 
   const handleCategorySelect = (category: Category) => {
     setActiveCategory(category);
-    setActiveTool('welcome'); // Reset to a neutral state that is not 'welcome' to show category content
+    setActiveTool('welcome'); // Use 'welcome' as a placeholder for category view
     setSearchQuery('');
   };
   
@@ -341,6 +341,23 @@ function AppContent() {
       handleShowWelcome();
     }
   };
+
+  const handleBackClick = () => {
+    // If a tool is active, go back to its category
+    if (activeTool !== 'welcome' && activeTool !== 'search') {
+      const tool = toolConfig.find(t => t.id === activeTool);
+      if (tool) {
+        handleCategorySelect(tool.category);
+      } else {
+        handleShowWelcome(); // Fallback
+      }
+    } 
+    // If a category is active (or search), go back to welcome
+    else {
+      handleShowWelcome();
+    }
+  };
+
 
   const searchedTools = useMemo(() => {
     if (!searchQuery) return [];
@@ -396,8 +413,11 @@ function AppContent() {
   };
   
   const handleToolSelect = (toolId: Tool) => {
+    const tool = toolConfig.find(t => t.id === toolId);
+    if (tool) {
+        setActiveCategory(tool.category);
+    }
     setActiveTool(toolId);
-    setActiveCategory(null);
   };
 
   const categories = useMemo(() => {
@@ -449,7 +469,7 @@ function AppContent() {
                         <SidebarMenuItem key={category}>
                             <SidebarMenuButton 
                                 onClick={() => handleCategorySelect(category)} 
-                                isActive={activeCategory === category}
+                                isActive={activeCategory === category && activeTool === 'welcome'}
                                 className="justify-start gap-2"
                             >
                                 <Icon />
@@ -482,7 +502,7 @@ function AppContent() {
       </Sidebar>
       <SidebarInset>
         <div className="flex flex-col min-h-screen has-radial-background">
-          <OmniHeader isMobile={isMobile} isToolActive={isToolActive} onBackClick={handleShowWelcome}>
+          <OmniHeader isMobile={isMobile} isToolActive={isToolActive || !!activeCategory} onBackClick={handleBackClick}>
              {isMobile && <SidebarTrigger />}
           </OmniHeader>
           <ApiKeyWarning />

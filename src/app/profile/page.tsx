@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import Link from 'next/link';
 import { Loader } from '@/components/ui/loader';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,7 +30,7 @@ import {
 } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { BrainCircuit, LogOut, Save } from 'lucide-react';
+import { BrainCircuit, LogOut, Save, ArrowLeft } from 'lucide-react';
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Name is required.'),
@@ -118,14 +119,19 @@ export default function ProfilePage() {
     <div className="flex flex-col min-h-screen bg-background has-radial-background items-center p-4">
       <header className="w-full max-w-4xl mx-auto py-4 flex justify-between items-center">
         <div className="flex items-center gap-2">
-            <BrainCircuit className="w-8 h-8 text-primary" />
-            <h1 className="text-xl font-bold tracking-tight">Synapse AI</h1>
+            <Button variant="ghost" asChild>
+                <Link href="/"><ArrowLeft className="mr-2" /> Back to Home</Link>
+            </Button>
         </div>
         <Button variant="ghost" onClick={handleSignOut}><LogOut className="mr-2" /> Sign Out</Button>
       </header>
        <main className="w-full max-w-4xl mx-auto py-8">
         <Card>
-          <CardHeader>
+          <CardHeader className="text-center">
+             <div className="flex items-center gap-2 mb-2 justify-center">
+                <BrainCircuit className="w-8 h-8 text-primary" />
+                <h1 className="text-xl font-bold tracking-tight">Synapse AI</h1>
+            </div>
             <CardTitle>Your Profile</CardTitle>
             <CardDescription>
               This information helps us tailor the AI's responses to you.
