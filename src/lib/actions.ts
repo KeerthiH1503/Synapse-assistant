@@ -32,7 +32,7 @@ import {
   GenerateCodeOutput,
 } from '@/ai/flows/generate-code';
 import {
-  generalQA,
+  generalQAStream,
   GeneralQAInput,
   GeneralQAOutput,
 } from '@/ai/flows/general-qa';
@@ -74,6 +74,7 @@ import {
 import admin from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { headers } from 'next/headers';
+import { Stream } from 'genkit';
 
 type ServerActionResponse<T> = {
   success: boolean;
@@ -208,6 +209,48 @@ async function runAIAction<I, O>(
   }
 }
 
+async function runAIStreamAction<I extends Record<string, any>, O extends Record<string, any>>(
+  action: (input: I) => Stream<O>,
+  input: I,
+  toolId: string
+): Promise<ReadableStream<Uint8Array>> {
+  const encoder = new TextEncoder();
+  let finalOutput: O | undefined;
+
+  const readableStream = new ReadableStream({
+    async start(controller) {
+      try {
+        const {stream, output} = action(input);
+        
+        for await (const chunk of stream) {
+            controller.enqueue(encoder.encode(JSON.stringify(chunk)));
+        }
+
+        finalOutput = await output();
+        controller.close();
+      } catch (e: any) {
+        const errorMessage = JSON.stringify({ error: e.message || 'An unexpected error occurred.' });
+        controller.enqueue(encoder.encode(errorMessage));
+        controller.close();
+      }
+    },
+    cancel() {
+        // Handle cancellation if needed
+    }
+  });
+
+  readableStream.closed.then(async () => {
+    if (finalOutput) {
+        await saveToHistory(toolId, input, finalOutput);
+    }
+  }).catch(err => {
+    console.error("Stream closed with error:", err);
+  });
+
+  return readableStream;
+}
+
+
 export const handleMedicalSummary = async (
   input: SummarizeResearchPapersInput
 ): Promise<ServerActionResponse<SummarizeResearchPapersOutput>> =>
@@ -240,8 +283,8 @@ export const handleCodeGeneration = async (
 
 export const handleGeneralQA = async (
   input: GeneralQAInput
-): Promise<ServerActionResponse<GeneralQAOutput>> =>
-  runAIAction(generalQA, input, 'general-assistant');
+): Promise<ReadableStream<Uint8Array>> =>
+  runAIStreamAction(generalQAStream, input, 'general-assistant');
 
 export const handleEngineeringProjectIdeas = async (
   input: GenerateEngineeringProjectIdeasInput
