@@ -4,8 +4,6 @@
  * @fileoverview A general question-answering AI agent.
  *
  * - generalQA - A function that handles general questions.
- * - GeneralQAInput - The input type for the generalQA function.
- * - GeneralQAOutput - The return type for the generalQA function.
  */
 
 import {ai} from '@/ai/genkit';
