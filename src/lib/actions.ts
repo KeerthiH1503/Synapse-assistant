@@ -31,10 +31,10 @@ import {
   GenerateCodeInput,
   GenerateCodeOutput,
 } from '@/ai/flows/generate-code';
-import { 
-  generalQA, 
-  GeneralQAInput, 
-  GeneralQAOutput 
+import {
+  generalQA,
+  GeneralQAInput,
+  GeneralQAOutput,
 } from '@/ai/flows/general-qa';
 import {
   generateEngineeringProjectIdeas,
@@ -74,7 +74,6 @@ import {
 import admin from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { headers } from 'next/headers';
-
 
 type ServerActionResponse<T> = {
   success: boolean;
@@ -130,7 +129,7 @@ function getResponseFromResult(output: any): { text: string; format: 'text' | 'i
     if (typeof output.imageDataUri === 'string') {
         return { text: output.imageDataUri, format: 'image' };
     }
-
+    
     if (typeof output.answer === 'string') {
       return { text: output.answer, format: 'text' };
     }
@@ -154,25 +153,18 @@ function getResponseFromResult(output: any): { text: string; format: 'text' | 'i
         return { text: 'Structured content was generated.', format: 'json' };
     }
 
-
     return { text: 'Complex Output', format: 'json' };
 }
-
 
 async function saveToHistory<I, O>(
   toolId: string,
   input: I,
-  output: O | null
+  output: O
 ) {
   const userId = await getUserId();
   if (!userId) {
     // This is expected for users who are not logged in.
     return;
-  }
-
-  if (!output) {
-      console.warn('Could not save to history: output is null.');
-      return;
   }
 
   const promptText = getPromptFromInput(input);
@@ -201,7 +193,7 @@ async function saveToHistory<I, O>(
 async function runAIAction<I, O>(
   action: (input: I) => Promise<O>,
   input: I,
-  toolId: string,
+  toolId: string
 ): Promise<ServerActionResponse<O>> {
   try {
     const data = await action(input);
