@@ -1,11 +1,11 @@
 
 'use server';
 /**
- * @fileoverview A general question-answering AI agent that supports streaming and conversation history.
+ * @fileoverview A general question-answering AI agent.
  *
- * - generalQAStream - A function that handles general questions.
- * - GeneralQAInput - The input type for the generalQAStream function.
- * - GeneralQAOutput - The return type for the generalQAStream function.
+ * - generalQA - A function that handles general questions.
+ * - GeneralQAInput - The input type for the generalQA function.
+ * - GeneralQAOutput - The return type for the generalQA function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -13,7 +13,6 @@ import {z} from 'genkit';
 
 export const GeneralQAInputSchema = z.object({
   question: z.string().describe('The question to be answered.'),
-  history: z.array(z.any()).optional().describe('The conversation history.'),
 });
 export type GeneralQAInput = z.infer<typeof GeneralQAInputSchema>;
 
@@ -22,18 +21,13 @@ export const GeneralQAOutputSchema = z.object({
 });
 export type GeneralQAOutput = z.infer<typeof GeneralQAOutputSchema>;
 
-export const generalQAStream = ai.defineFlow(
-  {
-    name: 'generalQAStream',
-    inputSchema: GeneralQAInputSchema,
-    outputSchema: GeneralQAOutputSchema,
-    stream: true,
-  },
-  async function* (input) {
-    const prompt = `You are a world-class AI assistant. Your primary goal is to provide exceptionally clear, well-structured, and helpful answers formatted in clean, human-readable Markdown.
+export async function generalQA(
+  input: GeneralQAInput
+): Promise<GeneralQAOutput> {
+  const prompt = `You are a world-class AI assistant. Your primary goal is to provide exceptionally clear, well-structured, and helpful answers formatted in clean, human-readable Markdown.
 
     CRITICAL INSTRUCTIONS:
-    1.  **Analyze the User's Question:** Understand the core concepts being asked, using the provided conversation history for context if necessary.
+    1.  **Analyze the User's Question:** Understand the core concepts being asked.
     2.  **Structure Your Answer Logically:**
         *   Start with a concise, high-level summary in its own paragraph.
         *   Break down complex topics into logical sections using Markdown headings (e.g., \`## Key Components\`).
@@ -43,27 +37,16 @@ export const generalQAStream = ai.defineFlow(
     3.  **Maintain a Helpful, Expert Tone:** Your answer should be direct and easy to comprehend.
     4.  **Final Output MUST Be Clean Markdown:** Do not include any XML or other non-Markdown formatting.
     
-    Based on the new question, and the context from the history, provide your answer.
+    Based on the new question, provide your answer.
     
     New Question: "${input.question}"`;
 
-    const llmResponse = await ai.generate({
-      model: 'googleai/gemini-2.5-flash',
-      prompt: prompt,
-      history: input.history,
-      stream: true,
-    });
-
-    let fullAnswer = '';
-    for await (const chunk of llmResponse.stream()) {
-      const text = chunk.text();
-      if (text) {
-        fullAnswer += text;
-        yield { answer: text };
-      }
+  const {output} = await ai.generate({
+    model: 'googleai/gemini-2.5-flash',
+    prompt: prompt,
+    output: {
+        schema: GeneralQAOutputSchema,
     }
-
-    // Yield the final complete answer for history saving
-    return { answer: fullAnswer };
-  }
-);
+  });
+  return output;
+}
