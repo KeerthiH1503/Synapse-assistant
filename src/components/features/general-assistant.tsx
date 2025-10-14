@@ -29,9 +29,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { handleGeneralQA } from '@/lib/actions';
 import { Loader } from '../ui/loader';
-import { GeneralQAOutput } from '@/ai/flows/general-qa';
+import { GeneralQAOutput } from '@/lib/types';
 import { Badge } from '../ui/badge';
-import { cn } from '@/lib/utils';
 
 const MAX_FILES = 5;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -83,37 +82,8 @@ export default function GeneralAssistant() {
 
   const removeFile = (index: number) => {
     setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
-    // Reset file input value to allow re-uploading the same file
     if (fileInputRef.current) {
         fileInputRef.current.value = '';
-    }
-  };
-  
-  const onDragOver = (event: React.DragEvent<HTMLLabelElement>) => {
-    event.preventDefault();
-    event.currentTarget.classList.add('border-primary', 'bg-accent');
-  };
-
-  const onDragLeave = (event: React.DragEvent<HTMLLabelElement>) => {
-    event.preventDefault();
-    event.currentTarget.classList.remove('border-primary', 'bg-accent');
-  };
-
-  const onDrop = (event: React.DragEvent<HTMLLabelElement>) => {
-    event.preventDefault();
-    event.currentTarget.classList.remove('border-primary', 'bg-accent');
-    const files = event.dataTransfer.files;
-     if (files) {
-      const newFiles = Array.from(files);
-       if (uploadedFiles.length + newFiles.length > MAX_FILES) {
-         toast({
-            variant: 'destructive',
-            title: 'Too many files',
-            description: `You can only upload a maximum of ${MAX_FILES} files.`,
-        });
-        return;
-      }
-      setUploadedFiles((prev) => [...prev, ...newFiles]);
     }
   };
 
@@ -181,43 +151,7 @@ export default function GeneralAssistant() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardContent className="space-y-4">
-               <FormField
-                  control={form.control}
-                  name="files"
-                  render={({ field }) => (
-                     <FormItem>
-                        <FormLabel>Attachments (Optional)</FormLabel>
-                        <FormControl>
-                            <label
-                                onDragOver={onDragOver}
-                                onDragLeave={onDragLeave}
-                                onDrop={onDrop}
-                                className="relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-background hover:bg-accent transition-colors"
-                            >
-                                <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                    <Paperclip className="w-8 h-8 mb-3 text-muted-foreground" />
-                                    <p className="mb-2 text-sm text-muted-foreground">
-                                    <span className="font-semibold">Click to upload</span> or drag and drop
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">Images or Documents (up to 10MB each)</p>
-                                </div>
-                                <input
-                                    ref={fileInputRef}
-                                    id="dropzone-file"
-                                    type="file"
-                                    multiple
-                                    className="hidden"
-                                    onChange={handleFileChange}
-                                    accept="image/*, .pdf, .txt, .md, .docx"
-                                />
-                            </label>
-                        </FormControl>
-                        <FormMessage />
-                     </FormItem>
-                  )}
-                />
-
-                {uploadedFiles.length > 0 && (
+               {uploadedFiles.length > 0 && (
                     <div>
                         <h4 className="text-sm font-medium mb-2">Attached Files:</h4>
                         <div className="space-y-2">
@@ -245,8 +179,6 @@ export default function GeneralAssistant() {
                         </div>
                     </div>
                 )}
-
-
               <FormField
                 control={form.control}
                 name="question"
@@ -260,12 +192,26 @@ export default function GeneralAssistant() {
                           {...field}
                           rows={5}
                           onKeyDown={handleKeyDown}
-                          className="pr-20"
+                          className="pr-24"
                         />
-                         <Button type="submit" disabled={loading} className="absolute bottom-2 right-2">
-                           <Send className="h-4 w-4" />
-                           <span className="sr-only">Submit</span>
-                        </Button>
+                         <div className="absolute bottom-2 right-2 flex items-center gap-1">
+                            <Button type="button" size="icon" variant="ghost" onClick={() => fileInputRef.current?.click()}>
+                               <Paperclip className="h-5 w-5" />
+                               <span className="sr-only">Attach file</span>
+                            </Button>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                multiple
+                                className="hidden"
+                                onChange={handleFileChange}
+                                accept="image/*, .pdf, .txt, .md, .docx"
+                            />
+                            <Button type="submit" size="icon" disabled={loading}>
+                                <Send className="h-5 w-5" />
+                                <span className="sr-only">Submit</span>
+                            </Button>
+                         </div>
                       </div>
                     </FormControl>
                     <FormMessage />
