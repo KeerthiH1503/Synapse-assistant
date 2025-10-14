@@ -405,6 +405,8 @@ function AppContent() {
       return allCategories;
   }, []);
 
+  const isToolActive = activeTool !== 'welcome' && activeTool !== 'search';
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -480,7 +482,7 @@ function AppContent() {
       </Sidebar>
       <SidebarInset>
         <div className="flex flex-col min-h-screen has-radial-background">
-          <OmniHeader>
+          <OmniHeader isMobile={isMobile} isToolActive={isToolActive} onBackClick={handleShowWelcome}>
              {isMobile && <SidebarTrigger />}
           </OmniHeader>
           <ApiKeyWarning />
