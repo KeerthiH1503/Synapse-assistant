@@ -232,10 +232,31 @@ export const handleCodeGeneration = async (
 ): Promise<ServerActionResponse<GenerateCodeOutput>> =>
   runAIAction(generateCode, input, 'code-generator');
 
+const fileToDataURI = async (file: File) => {
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    return `data:${file.type};base64,${buffer.toString('base64')}`;
+}
+
+
 export const handleGeneralQA = async (
-  input: GeneralQAInput
-): Promise<ServerActionResponse<GeneralQAOutput>> =>
-  runAIAction(generalQA, input, 'general-assistant');
+  formData: FormData
+): Promise<ServerActionResponse<GeneralQAOutput>> => {
+    const question = formData.get('question') as string;
+    const files = formData.getAll('files') as File[];
+
+    let media: { url: string; contentType: string }[] = [];
+    if (files.length > 0) {
+        media = await Promise.all(files.map(async file => ({
+            url: await fileToDataURI(file),
+            contentType: file.type
+        })));
+    }
+
+    const input: GeneralQAInput = { question, media };
+
+    return runAIAction(generalQA, input, 'general-assistant');
+}
 
 export const handleEngineeringProjectIdeas = async (
   input: GenerateEngineeringProjectIdeasInput
