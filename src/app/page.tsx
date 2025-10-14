@@ -17,7 +17,6 @@ import {
   ClipboardList,
   HeartPulse,
   Languages,
-  FilePen,
   BookMarked,
   MessageSquareHeart,
   Search,
@@ -61,7 +60,6 @@ import ImageGenerator from '@/components/features/image-generator';
 import JobAssistant from '@/components/features/job-assistant';
 import SymptomChecker from '@/components/features/symptom-checker';
 import Translator from '@/components/features/translator';
-import ProjectReport from '@/components/features/project-report';
 import { WorkflowProvider, useWorkflow } from '@/context/workflow-context';
 import CodeDocumenter from '@/components/features/code-documenter';
 import Feedback from '@/components/features/feedback';
@@ -97,7 +95,6 @@ export type Tool =
   | 'job-assistant'
   | 'symptom-checker'
   | 'translator'
-  | 'project-report'
   | 'code-documenter'
   | 'feedback'
   | 'welcome'
@@ -168,13 +165,6 @@ const toolConfig: Array<{id: Tool, title: string, description: string, icon: Rea
         description: 'Analyze market data to find trends and opportunities.',
         icon: TrendingUp,
         category: 'Business',
-    },
-    {
-        id: 'project-report',
-        title: 'Generate Project Report',
-        description: 'Fill a report template with your project details.',
-        icon: FilePen,
-        category: 'Students',
     },
     {
         id: 'student-notes',
@@ -391,7 +381,6 @@ function AppContent() {
             case 'job-assistant': return <JobAssistant />;
             case 'symptom-checker': return <SymptomChecker />;
             case 'translator': return <Translator />;
-            case 'project-report': return <ProjectReport />;
             case 'code-documenter': return <CodeDocumenter />;
             case 'feedback': return <Feedback />;
             case 'general-assistant': return <GeneralAssistant />;

@@ -37,7 +37,6 @@ const toolDisplayName: Record<string, string> = {
     'job-assistant': 'Job Assistant',
     'symptom-checker': 'Symptom Checker',
     'translator': 'Translator',
-    'project-report': 'Project Report',
     'code-documenter': 'Code Documenter',
 };
 

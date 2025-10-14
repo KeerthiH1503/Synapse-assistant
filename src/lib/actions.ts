@@ -58,11 +58,6 @@ import {
   TranslateTextOutput,
 } from '@/ai/flows/translate-text';
 import {
-  generateProjectReport,
-  GenerateProjectReportInput,
-  GenerateProjectReportOutput,
-} from '@/ai/flows/generate-project-report';
-import {
   generateCodeDocumentation,
   GenerateCodeDocumentationInput,
   GenerateCodeDocumentationOutput,
@@ -266,11 +261,6 @@ export const handleTranslateText = async (
   input: TranslateTextInput
 ): Promise<ServerActionResponse<TranslateTextOutput>> =>
   runAIAction(translateText, input, 'translator');
-
-export const handleProjectReport = async (
-  input: GenerateProjectReportInput
-): Promise<ServerActionResponse<GenerateProjectReportOutput>> =>
-  runAIAction(generateProjectReport, input, 'project-report');
 
 export const handleCodeDocumentation = async (
   input: GenerateCodeDocumentationInput

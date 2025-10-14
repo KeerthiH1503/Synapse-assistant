@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { FileText, FileDown, Upload, Send } from 'lucide-react';
+import { FileText, FileDown, Upload } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { Document, Packer, Paragraph, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
@@ -34,7 +34,6 @@ import { useToast } from '@/hooks/use-toast';
 import { handleMedicalSummary } from '@/lib/actions';
 import { Loader } from '../ui/loader';
 import { SummarizeResearchPapersOutput } from '@/ai/flows/summarize-research-papers';
-import { useWorkflow } from '@/context/workflow-context';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_FILE_TYPES = ['application/pdf', 'text/plain', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
@@ -64,7 +63,6 @@ export default function MedicalSummary() {
   const [result, setResult] = useState<SummarizeResearchPapersOutput | null>(null);
   const { toast } = useToast();
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
-  const { stageDataForTool } = useWorkflow();
 
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -111,15 +109,6 @@ export default function MedicalSummary() {
     }
 
     setLoading(false);
-  }
-
-  const handleSendToReport = () => {
-    if (!result) return;
-    stageDataForTool(result.summaryReport, 'project-report');
-    toast({
-        title: 'Content Sent',
-        description: 'The summary has been sent to the Project Report Assistant.',
-    });
   }
 
   const exportToPdf = () => {
@@ -228,7 +217,6 @@ export default function MedicalSummary() {
           </CardContent>
           {result && (
             <CardFooter className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={handleSendToReport}><Send /> Send to Project Report</Button>
               <Button variant="outline" onClick={exportToPdf}><FileDown /> Export as PDF</Button>
               <Button variant="outline" onClick={exportToDocx}><FileDown /> Export as DOCX</Button>
             </CardFooter>

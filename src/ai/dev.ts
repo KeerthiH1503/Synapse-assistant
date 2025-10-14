@@ -7,7 +7,6 @@ import './flows/generate-code';
 import './flows/generate-engineering-project-ideas';
 import './flows/generate-image';
 import './flows/generate-patient-education-material';
-import './flows/generate-project-report';
 import './flows/generate-study-notes';
 import './flows/job-application-assistant';
 import './flows/personalized-learning-path';
