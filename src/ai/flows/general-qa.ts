@@ -9,8 +9,8 @@
  */
 
 import {ai} from '@/ai/genkit';
-import type { GeneralQAInput, GeneralQAOutput } from '@/lib/actions';
-import { GeneralQAOutputSchema } from '@/lib/actions';
+import type { GeneralQAInput, GeneralQAOutput } from '@/lib/types';
+import { GeneralQAOutputSchema } from '@/lib/types';
 
 
 export async function generalQA(
