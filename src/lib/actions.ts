@@ -31,11 +31,7 @@ import {
   GenerateCodeInput,
   GenerateCodeOutput,
 } from '@/ai/flows/generate-code';
-import {
-  generalQA,
-  GeneralQAInput,
-  GeneralQAOutput,
-} from '@/ai/flows/general-qa';
+import { generalQA } from '@/ai/flows/general-qa';
 import {
   generateEngineeringProjectIdeas,
   GenerateEngineeringProjectIdeasInput,
@@ -74,7 +70,19 @@ import {
 import admin from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { headers } from 'next/headers';
-import { Stream } from 'genkit';
+import { z } from 'genkit';
+
+// Define General QA Schemas here to avoid "use server" issues.
+export const GeneralQAInputSchema = z.object({
+  question: z.string().describe('The question to be answered.'),
+});
+export type GeneralQAInput = z.infer<typeof GeneralQAInputSchema>;
+
+export const GeneralQAOutputSchema = z.object({
+  answer: z.string().describe('The answer to the question, formatted in clear, readable markdown.'),
+});
+export type GeneralQAOutput = z.infer<typeof GeneralQAOutputSchema>;
+
 
 type ServerActionResponse<T> = {
   success: boolean;
@@ -272,7 +280,7 @@ export const handleTranslateText = async (
 
 export const handleProjectReport = async (
   input: GenerateProjectReportInput
-): Promise<ServerAction_Response<GenerateProjectReportOutput>> =>
+): Promise<ServerActionResponse<GenerateProjectReportOutput>> =>
   runAIAction(generateProjectReport, input, 'project-report');
 
 export const handleCodeDocumentation = async (
