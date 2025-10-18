@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Briefcase,
   GraduationCap,
@@ -79,6 +80,7 @@ import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useUser } from '@/firebase';
+import { Loader } from '@/components/ui/loader';
 
 
 export type Tool =
@@ -312,7 +314,14 @@ function AppContent() {
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const [searchQuery, setSearchQuery] = useState('');
   const isMobile = useIsMobile();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [isUserLoading, user, router]);
   
   useEffect(() => {
     setCurrentYear(new Date().getFullYear());
@@ -426,6 +435,14 @@ function AppContent() {
 
   const isToolActive = activeTool !== 'welcome' && activeTool !== 'search';
 
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader />
+      </div>
+    );
+  }
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -514,3 +531,5 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
+
+    
