@@ -6,9 +6,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { NotebookText, FileDown } from 'lucide-react';
-import jsPDF from 'jspdf';
-import { Document, Packer, Paragraph, HeadingLevel } from 'docx';
-import { saveAs } from 'file-saver';
 import ReactMarkdown from 'react-markdown';
 
 import { Button } from '@/components/ui/button';
@@ -76,35 +73,6 @@ export default function StudentNotes() {
     }
     setLoading(false);
   }
-
-  const exportToPdf = () => {
-    if (!result) return;
-    const doc = new jsPDF();
-    doc.setFontSize(18);
-    doc.text('Study Notes', 14, 22);
-    doc.setFontSize(11);
-    doc.text(result.studyNotes, 14, 32, { maxWidth: 180 });
-    doc.save('study-notes.pdf');
-  };
-
-  const exportToDocx = () => {
-    if (!result) return;
-    const doc = new Document({
-      sections: [{
-        children: [
-          new Paragraph({
-            text: "Study Notes",
-            heading: HeadingLevel.HEADING_1,
-          }),
-          new Paragraph(result.studyNotes),
-        ],
-      }],
-    });
-
-    Packer.toBlob(doc).then(blob => {
-      saveAs(blob, "study-notes.docx");
-    });
-  };
   
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
@@ -172,12 +140,6 @@ export default function StudentNotes() {
               )
             )}
           </CardContent>
-          {result && (
-            <CardFooter className="flex justify-end gap-2">
-              <Button variant="outline" onClick={exportToPdf}><FileDown /> Export as PDF</Button>
-              <Button variant="outline" onClick={exportToDocx}><FileDown /> Export as DOCX</Button>
-            </CardFooter>
-          )}
         </Card>
       )}
     </div>

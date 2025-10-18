@@ -6,9 +6,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { TrendingUp, FileDown } from 'lucide-react';
-import jsPDF from 'jspdf';
-import { Document, Packer, Paragraph, TextRun, HeadingLevel } from 'docx';
-import { saveAs } from 'file-saver';
 import ReactMarkdown from 'react-markdown';
 
 import { Button } from '@/components/ui/button';
@@ -80,67 +77,6 @@ export default function BusinessAnalysis() {
 
     setLoading(false);
   }
-
-  const exportToPdf = () => {
-    if (!result) return;
-    const doc = new jsPDF();
-    doc.setFontSize(18);
-    doc.text('Market Analysis Report', 14, 22);
-
-    doc.setFontSize(14);
-    doc.text('Summary', 14, 32);
-    doc.setFontSize(11);
-    doc.text(result.summary, 14, 42, { maxWidth: 180 });
-
-    const summaryHeight = doc.getTextDimensions(result.summary, { maxWidth: 180 }).h;
-
-    doc.setFontSize(14);
-    doc.text('Opportunities', 14, 52 + summaryHeight);
-    doc.setFontSize(11);
-    doc.text(result.opportunities, 14, 62 + summaryHeight, { maxWidth: 180 });
-    
-    const opportunitiesHeight = doc.getTextDimensions(result.opportunities, { maxWidth: 180 }).h;
-
-    doc.setFontSize(14);
-    doc.text('Actionable Insights', 14, 72 + summaryHeight + opportunitiesHeight);
-    doc.setFontSize(11);
-    doc.text(result.actionableInsights, 14, 82 + summaryHeight + opportunitiesHeight, { maxWidth: 180 });
-
-    doc.save('market-analysis.pdf');
-  };
-
-  const exportToDocx = () => {
-    if (!result) return;
-    const doc = new Document({
-      sections: [{
-        children: [
-          new Paragraph({
-            text: "Market Analysis Report",
-            heading: HeadingLevel.HEADING_1,
-          }),
-          new Paragraph({
-            text: "Summary",
-            heading: HeadingLevel.HEADING_2,
-          }),
-          new Paragraph(result.summary),
-          new Paragraph({
-            text: "Opportunities",
-            heading: HeadingLevel.HEADING_2,
-          }),
-          new Paragraph(result.opportunities),
-          new Paragraph({
-            text: "Actionable Insights",
-            heading: HeadingLevel.HEADING_2,
-          }),
-          new Paragraph(result.actionableInsights),
-        ],
-      }],
-    });
-
-    Packer.toBlob(doc).then(blob => {
-      saveAs(blob, "market-analysis.docx");
-    });
-  };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
@@ -242,10 +178,6 @@ export default function BusinessAnalysis() {
                     <ReactMarkdown>{result.actionableInsights}</ReactMarkdown>
                 </CardContent>
             </Card>
-             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={exportToPdf}><FileDown /> Export as PDF</Button>
-              <Button variant="outline" onClick={exportToDocx}><FileDown /> Export as DOCX</Button>
-            </div>
          </div>
       )}
     </div>

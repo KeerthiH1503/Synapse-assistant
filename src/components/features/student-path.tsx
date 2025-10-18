@@ -6,9 +6,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { GraduationCap, FileDown, Book, Link as LinkIcon, MonitorPlay, Video } from 'lucide-react';
-import jsPDF from 'jspdf';
-import { Document, Packer, Paragraph, HeadingLevel, TextRun } from 'docx';
-import { saveAs } from 'file-saver';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -98,85 +95,6 @@ export default function StudentPath() {
     }
     setLoading(false);
   }
-
-  const exportToPdf = () => {
-    if (!result) return;
-    const doc = new jsPDF();
-    let yPos = 20;
-
-    const addText = (text: string, size: number, isBold = false) => {
-        if (yPos > 280) { // Add new page if content overflows
-            doc.addPage();
-            yPos = 20;
-        }
-        doc.setFont(undefined, isBold ? 'bold' : 'normal');
-        doc.setFontSize(size);
-        const splitText = doc.splitTextToSize(text, 180);
-        doc.text(splitText, 15, yPos);
-        yPos += (splitText.length * (size / 2.5)) + 4;
-    }
-    
-    addText('Personalized Learning Path', 18, true);
-
-    result.learningPath.forEach(step => {
-        addText(`Step ${step.step}: ${step.title}`, 14, true);
-        addText(step.description, 11);
-        addText('Resources:', 12, true);
-        step.resources.forEach(resource => {
-            let resourceText = `- [${resource.type}] ${resource.title}`;
-            if(resource.author) resourceText += ` by ${resource.author}`;
-            addText(resourceText, 10);
-            doc.setTextColor(0, 0, 255);
-            addText(resource.url, 10);
-            doc.setTextColor(0, 0, 0);
-        });
-        yPos += 5; // Extra space between steps
-    });
-
-    doc.save('learning-path.pdf');
-  };
-
-  const exportToDocx = () => {
-    if (!result) return;
-    
-    const sections = result.learningPath.flatMap(step => {
-        return [
-            new Paragraph({
-                text: `Step ${step.step}: ${step.title}`,
-                heading: HeadingLevel.HEADING_2,
-            }),
-            new Paragraph(step.description),
-            new Paragraph({ text: "Resources:", style: "IntenseQuote" }),
-            ...step.resources.map(resource => 
-                new Paragraph({
-                    children: [
-                        new TextRun({ text: `[${resource.type}] ${resource.title}`, bold: true }),
-                        new TextRun(resource.author ? ` by ${resource.author}` : ''),
-                        new TextRun({ text: ` - ${resource.url}`, style: 'Hyperlink' }),
-                    ],
-                    bullet: { level: 0 }
-                })
-            ),
-             new Paragraph(""), // Spacer
-        ];
-    });
-
-    const doc = new Document({
-      sections: [{
-        children: [
-          new Paragraph({
-            text: "Personalized Learning Path",
-            heading: HeadingLevel.HEADING_1,
-          }),
-          ...sections
-        ],
-      }],
-    });
-
-    Packer.toBlob(doc).then(blob => {
-      saveAs(blob, "learning-path.docx");
-    });
-  };
 
   const getResourceIcon = (type: string) => {
     switch (type.toLowerCase()) {
@@ -361,12 +279,6 @@ export default function StudentPath() {
               )
             )}
           </CardContent>
-          {result && (
-             <CardFooter className="flex justify-end gap-2">
-              <Button variant="outline" onClick={exportToDocx}><FileDown /> Export as DOCX</Button>
-              <Button variant="outline" onClick={exportToPdf}><FileDown /> Export as PDF</Button>
-            </CardFooter>
-          )}
         </Card>
       )}
     </div>

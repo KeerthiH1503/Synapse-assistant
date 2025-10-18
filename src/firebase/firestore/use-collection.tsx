@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -63,12 +64,17 @@ export function useCollection<T = any>(
     const getPathFromRef = (ref: CollectionReference | Query): string => {
         if ('path' in ref) {
             // This works for CollectionReference
-            return (ref as CollectionReference).path;
+            return ref.path;
         }
-        // For queries, we can't reliably get the full path. 
-        // This is a limitation, but for this app, we are creating simple collection queries
-        // and can assume the context is known for error handling.
-        // A more robust solution might involve passing the path separately if complex queries are used.
+        if (ref && (ref as any)._query) {
+            // This is a workaround to get the path from a query.
+            // Note: _query is a private property and might break in future Firebase SDK versions.
+            const queryPath = (ref as any)._query.path;
+            if (queryPath && typeof queryPath.canonicalString === 'function') {
+                 return queryPath.canonicalString();
+            }
+        }
+        // Fallback for queries where path extraction fails.
         return 'unknown_query_path'; 
     }
 
@@ -84,7 +90,7 @@ export function useCollection<T = any>(
         setIsLoading(false);
       },
       (err: FirestoreError) => {
-        const path = (memoizedTargetRefOrQuery as any)._query?.path?.canonicalString() || getPathFromRef(memoizedTargetRefOrQuery);
+        const path = getPathFromRef(memoizedTargetRefOrQuery);
         const contextualError = new FirestorePermissionError({
           operation: 'list',
           path: path,
