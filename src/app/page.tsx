@@ -36,6 +36,7 @@ import {
   Inbox,
   History,
   User as UserIcon,
+  FilePen,
 } from 'lucide-react';
 
 import {
@@ -63,6 +64,7 @@ import Translator from '@/components/features/translator';
 import { WorkflowProvider, useWorkflow } from '@/context/workflow-context';
 import CodeDocumenter from '@/components/features/code-documenter';
 import Feedback from '@/components/features/feedback';
+import ProjectReport from '@/components/features/project-report';
 import Link from 'next/link';
 import { 
   SidebarProvider, 
@@ -97,6 +99,7 @@ export type Tool =
   | 'translator'
   | 'code-documenter'
   | 'feedback'
+  | 'project-report'
   | 'welcome'
   | 'search';
 
@@ -164,6 +167,13 @@ const toolConfig: Array<{id: Tool, title: string, description: string, icon: Rea
         title: 'Market Analysis',
         description: 'Analyze market data to find trends and opportunities.',
         icon: TrendingUp,
+        category: 'Business',
+    },
+    {
+        id: 'project-report',
+        title: 'Project Report Assistant',
+        description: 'Fill out a report template with project details.',
+        icon: FilePen,
         category: 'Business',
     },
     {
@@ -390,6 +400,7 @@ function AppContent() {
             case 'medical-summary': return <MedicalSummary />;
             case 'medical-education': return <MedicalEducation />;
             case 'business-analysis': return <BusinessAnalysis />;
+            case 'project-report': return <ProjectReport />;
             case 'student-notes': return <StudentNotes />;
             case 'student-path': return <StudentPath />;
             case 'code-generator': return <CodeGenerator />;
