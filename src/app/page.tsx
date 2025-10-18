@@ -321,14 +321,6 @@ function AppContent() {
     setCurrentYear(new Date().getFullYear());
   }, []);
 
-  useEffect(() => {
-    // This effect handles redirection based on auth state.
-    // It runs only after the initial loading is complete.
-    if (!isUserLoading && !user) {
-      router.push('/login');
-    }
-  }, [isUserLoading, user, router]);
-
   const handleCategorySelect = (category: Category) => {
     setActiveCategory(category);
     setActiveTool('welcome'); // Use 'welcome' as a placeholder for category view
@@ -447,8 +439,8 @@ function AppContent() {
     );
   }
 
-  // If loading is done and there's still no user, the redirect is in progress.
-  // Render nothing or a minimal loader to prevent the main UI from flashing.
+  // If loading is done and there's still no user, the middleware will handle the redirect.
+  // We can render a loader here as a fallback to prevent a UI flash.
   if (!user) {
     return (
         <div className="flex h-screen items-center justify-center">
