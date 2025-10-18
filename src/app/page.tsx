@@ -318,12 +318,6 @@ function AppContent() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
-    }
-  }, [isUserLoading, user, router]);
-  
-  useEffect(() => {
     setCurrentYear(new Date().getFullYear());
   }, []);
 
@@ -435,7 +429,7 @@ function AppContent() {
 
   const isToolActive = activeTool !== 'welcome' && activeTool !== 'search';
 
-  if (isUserLoading || !user) {
+  if (isUserLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader />
