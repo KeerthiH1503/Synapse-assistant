@@ -12,11 +12,6 @@ import {
   GeneratePatientEducationMaterialOutput,
 } from '@/ai/flows/generate-patient-education-material';
 import {
-  generateProjectReport,
-  GenerateProjectReportInput,
-  GenerateProjectReportOutput,
-} from '@/ai/flows/generate-project-report';
-import {
   generateStudyNotes,
   GenerateStudyNotesInput,
   GenerateStudyNotesOutput,
@@ -292,8 +287,3 @@ export const handleCodeDocumentation = async (
   input: GenerateCodeDocumentationInput
 ): Promise<ServerActionResponse<GenerateCodeDocumentationOutput>> =>
   runAIAction(generateCodeDocumentation, input, 'code-documenter');
-
-export const handleProjectReport = async (
-  input: GenerateProjectReportInput
-): Promise<ServerActionResponse<GenerateProjectReportOutput>> =>
-  runAIAction(generateProjectReport, input, 'project-report');
