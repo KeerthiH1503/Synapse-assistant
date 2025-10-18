@@ -488,11 +488,6 @@ function AppContent() {
                             <Link href="/profile"><UserIcon /><span>Profile</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
-                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild className="justify-start gap-2">
-                           <Link href="/history"><History /><span>History</span></Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
                 </SidebarMenu>
             )}
             <div className="text-center text-muted-foreground text-xs p-4 group-data-[collapsible=icon]:hidden">
