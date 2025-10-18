@@ -321,6 +321,14 @@ function AppContent() {
     setCurrentYear(new Date().getFullYear());
   }, []);
 
+  useEffect(() => {
+    // This effect handles redirection based on auth state.
+    // It runs only after the initial loading is complete.
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [isUserLoading, user, router]);
+
   const handleCategorySelect = (category: Category) => {
     setActiveCategory(category);
     setActiveTool('welcome'); // Use 'welcome' as a placeholder for category view
@@ -429,11 +437,23 @@ function AppContent() {
 
   const isToolActive = activeTool !== 'welcome' && activeTool !== 'search';
 
+  // While checking auth state, show a full-screen loader.
+  // This prevents the main UI from rendering before the redirect can happen.
   if (isUserLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader />
       </div>
+    );
+  }
+
+  // If loading is done and there's still no user, the redirect is in progress.
+  // Render nothing or a minimal loader to prevent the main UI from flashing.
+  if (!user) {
+    return (
+        <div className="flex h-screen items-center justify-center">
+            <Loader />
+        </div>
     );
   }
 
