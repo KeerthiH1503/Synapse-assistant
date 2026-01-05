@@ -315,7 +315,6 @@ function AppContent() {
   const [searchQuery, setSearchQuery] = useState('');
   const isMobile = useIsMobile();
   const { user, isUserLoading } = useUser();
-  const router = useRouter();
 
   useEffect(() => {
     setCurrentYear(new Date().getFullYear());
@@ -537,5 +536,3 @@ export default function HomePage() {
     </WorkflowProvider>
   )
 }
-
-    

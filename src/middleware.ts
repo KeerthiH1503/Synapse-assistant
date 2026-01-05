@@ -6,8 +6,8 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const idToken = request.cookies.get('firebaseIdToken')?.value;
 
-  const publicPaths = ['/login', '/signup'];
-  const isPublicPath = publicPaths.some(path => pathname.startsWith(path));
+  const publicPaths = ['/login', '/signup', '/copyright'];
+  const isPublicPath = publicPaths.some(path => pathname === path);
 
   // If the user is not authenticated and is trying to access a private route,
   // redirect them to the login page.
@@ -15,9 +15,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
-  // If the user is authenticated and is trying to access a public route (like login),
+  // If the user is authenticated and is trying to access a public auth route (like login/signup),
   // redirect them to the home page.
-  if (idToken && isPublicPath) {
+  if (idToken && (pathname === '/login' || pathname === '/signup')) {
     return NextResponse.redirect(new URL('/', request.url));
   }
   
@@ -50,5 +50,3 @@ export const config = {
     '/((?!_next/static|_next/image|favicon.ico).*)',
   ],
 };
-
-    
