@@ -53,7 +53,7 @@ export async function generatePatientEducationMaterial(
   4.  **Disclaimer:** Include a brief, friendly disclaimer stating this is for informational purposes and not a substitute for professional medical advice.
   `;
   const {output} = await ai.generate({
-    model: 'googleai/gemini-2.5-pro',
+    model: 'googleai/gemini-1.5-flash-latest',
     prompt: prompt,
     output: {
       schema: GeneratePatientEducationMaterialOutputSchema,

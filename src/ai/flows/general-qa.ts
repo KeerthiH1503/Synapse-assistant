@@ -43,7 +43,7 @@ export async function generalQA(
   }
 
   const {output} = await ai.generate({
-    model: 'googleai/gemini-2.5-pro',
+    model: 'googleai/gemini-1.5-flash-latest',
     prompt: promptParts,
     output: {
       schema: GeneralQAOutputSchema,
