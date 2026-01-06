@@ -36,7 +36,7 @@ export async function generateProjectReport(
   input: GenerateProjectReportInput
 ): Promise<GenerateProjectReportOutput> {
   const {output} = await ai.generate({
-    model: 'googleai/gemini-1.5-flash-latest',
+    model: 'googleai/gemini-2.5-flash',
     prompt: [
       {
         text: `You are a project manager assistant. Your task is to generate a project report.
