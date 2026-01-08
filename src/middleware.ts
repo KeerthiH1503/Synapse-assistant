@@ -6,26 +6,24 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const idToken = request.cookies.get('firebaseIdToken')?.value;
 
-  const publicPaths = ['/login', '/signup', '/copyright'];
-  const isPublicPath = publicPaths.some(path => pathname.startsWith(path));
+  const isPublicPath = pathname === '/login' || pathname === '/signup' || pathname === '/copyright';
 
-  // If the user has an auth token and tries to access login/signup, redirect to home
+  // If the user is logged in (has a token)
   if (idToken) {
-    if (pathname === '/login' || pathname === '/signup') {
+    // If they try to access a public-only path like login, redirect to home
+    if (isPublicPath) {
       return NextResponse.redirect(new URL('/', request.url));
     }
-  } 
-  // If the user has no token and is trying to access a protected page
-  else {
-    // Public paths are always allowed
-    if (isPublicPath) {
-      return NextResponse.next();
-    }
-    
-    // For non-public pages, redirect to login
+    // Otherwise, allow them to proceed to the requested page
+    return NextResponse.next();
+  }
+
+  // If the user is not logged in and not accessing a public path, redirect to login
+  if (!isPublicPath) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
+  // If the user is not logged in but is accessing a public path, allow them
   return NextResponse.next();
 }
 
@@ -36,7 +34,8 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
+     * - api (API routes)
      */
-    '/((?!_next/static|_next/image|favicon.ico|api/).*)', // Exclude all API routes from middleware
+    '/((?!_next/static|_next/image|favicon.ico|api/).*)',
   ],
 };
