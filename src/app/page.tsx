@@ -79,7 +79,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useUser } from '@/firebase';
 import { Loader } from '@/components/ui/loader';
 
 
@@ -314,10 +313,11 @@ function AppContent() {
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const [searchQuery, setSearchQuery] = useState('');
   const isMobile = useIsMobile();
-  const { user, isUserLoading } = useUser();
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setCurrentYear(new Date().getFullYear());
+    setIsClient(true);
   }, []);
 
   const handleCategorySelect = (category: Category) => {
@@ -428,19 +428,8 @@ function AppContent() {
 
   const isToolActive = activeTool !== 'welcome' && activeTool !== 'search';
 
-  // While checking auth state, show a full-screen loader.
-  // This prevents the main UI from rendering before the redirect can happen.
-  if (isUserLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader />
-      </div>
-    );
-  }
-
-  // If loading is done and there's still no user, the middleware will handle the redirect.
-  // We can render a loader here as a fallback to prevent a UI flash.
-  if (!user) {
+  // Only render on the client after hydration to avoid issues with middleware and auth state.
+  if (!isClient) {
     return (
         <div className="flex h-screen items-center justify-center">
             <Loader />
@@ -502,7 +491,7 @@ function AppContent() {
             </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-            {user && (
+            
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton asChild className="justify-start gap-2">
@@ -510,7 +499,7 @@ function AppContent() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
-            )}
+            
             <div className="text-center text-muted-foreground text-xs p-4 group-data-[collapsible=icon]:hidden">
                 © {currentYear} Synapse AI. All Rights Reserved. <br/> <Link href="/copyright" className="underline">Copyright & Terms</Link>
             </div>

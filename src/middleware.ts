@@ -1,44 +1,48 @@
 
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { jwtVerify } from 'jose';
 
-export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const idToken = request.cookies.get('firebaseIdToken')?.value;
+const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'your-super-secret-key-change-this');
 
-  const publicPaths = ['/login', '/signup', '/copyright'];
-  const isPublicPath = publicPaths.some(path => pathname === path);
-
-  // If the user is not authenticated and is trying to access a private route,
-  // redirect them to the login page.
-  if (!idToken && !isPublicPath) {
-    return NextResponse.redirect(new URL('/login', request.url));
+async function verifyToken(token) {
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, JWT_SECRET);
+    return payload;
+  } catch (error) {
+    console.error('JWT Verification Error:', error.message);
+    return null;
   }
-
-  // If the user is authenticated and is trying to access a public auth route (like login/signup),
-  // redirect them to the home page.
-  if (idToken && (pathname === '/login' || pathname === '/signup')) {
-    return NextResponse.redirect(new URL('/', request.url));
-  }
-  
-  // Clone the request headers so we can modify them.
-  const requestHeaders = new Headers(request.headers);
-
-  // If a token exists, add it to the 'Authorization' header.
-  // The server-side action will then be able to read this header.
-  if (idToken) {
-     requestHeaders.set('Authorization', `Bearer ${idToken}`);
-  }
-
-  // Allow the request to proceed with the potentially modified headers.
-  return NextResponse.next({
-    request: {
-        headers: requestHeaders,
-    },
-  });
 }
 
-// The middleware is configured to run on all paths except for static assets.
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const sessionToken = request.cookies.get('session')?.value;
+
+  const publicPaths = ['/login', '/signup', '/copyright'];
+  const isPublicPath = publicPaths.some(path => pathname.startsWith(path));
+
+  const userPayload = await verifyToken(sessionToken);
+
+  if (userPayload) {
+    // If user is logged in and tries to access login/signup, redirect to home
+    if (pathname === '/login' || pathname === '/signup') {
+      return NextResponse.redirect(new URL('/', request.url));
+    }
+  } else {
+    // If user is not logged in and tries to access a private path, redirect to login
+    if (!isPublicPath && !pathname.startsWith('/api/')) {
+       return NextResponse.redirect(new URL('/login', request.url));
+    }
+  }
+
+  // Allow the request to proceed
+  return NextResponse.next();
+}
+
+// The middleware is configured to run on all paths except for static assets
+// and the internal API routes that should be public (login, register).
 export const config = {
   matcher: [
     /*
@@ -46,7 +50,8 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
+     * - API routes for authentication and public feedback
      */
-    '/((?!_next/static|_next/image|favicon.ico).*)',
+    '/((?!_next/static|_next/image|favicon.ico|api/auth/login|api/register|api/feedback).*)',
   ],
 };

@@ -2,6 +2,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from 'next/server';
 import bcrypt from "bcryptjs";
+import { SignJWT } from 'jose';
+import { cookies } from 'next/headers';
+
+// This should be a secret key stored in your environment variables
+const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'your-super-secret-key-change-this');
 
 export async function POST(req) {
   try {
@@ -25,8 +30,21 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Invalid credentials.' }, { status: 401 });
     }
 
-    // IMPORTANT: Session management (e.g., creating a JWT or session cookie)
-    // is required here to actually log the user in. This is not yet implemented.
+    // Create the JWT token
+    const token = await new SignJWT({ userId: user.id, email: user.email, name: user.name })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuedAt()
+      .setExpirationTime('1h') // Token expires in 1 hour
+      .sign(JWT_SECRET);
+
+    // Set the token in a secure, HTTP-only cookie
+    cookies().set('session', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60, // 1 hour
+      path: '/',
+    });
+
     return NextResponse.json({ message: 'Login successful' });
     
   } catch (error) {

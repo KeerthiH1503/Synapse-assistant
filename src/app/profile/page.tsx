@@ -1,8 +1,6 @@
 
 'use client';
 
-import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -43,55 +41,65 @@ const profileSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
 export default function ProfilePage() {
-  const { user, isUserLoading } = useUser();
-  const auth = useAuth();
-  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-
-  const userDocRef = useMemoFirebase(
-    () => (user ? doc(firestore, 'users', user.uid) : null),
-    [firestore, user]
-  );
-  const { data: userProfile, isLoading: isProfileLoading } = useDoc<ProfileFormValues>(userDocRef);
+  const [isProfileLoading, setProfileLoading] = useState(true);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
-    values: {
-      name: userProfile?.name ?? '',
-      email: userProfile?.email ?? '',
-      role: userProfile?.role ?? '',
-      learningLevel: userProfile?.learningLevel ?? '',
-      goals: userProfile?.goals ?? '',
+    defaultValues: {
+      name: '',
+      email: '',
+      role: '',
+      learningLevel: '',
+      goals: '',
     },
-    resetOptions: {
-      keepValues: false,
-    }
   });
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
+    async function fetchProfile() {
+      setProfileLoading(true);
+      try {
+        const response = await fetch('/api/auth/profile');
+        if (!response.ok) {
+          throw new Error('Failed to fetch profile. Please log in.');
+        }
+        const profileData = await response.json();
+        form.reset(profileData);
+      } catch (error: any) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: error.message,
+        });
+        router.push('/login');
+      } finally {
+        setProfileLoading(false);
+      }
     }
-  }, [isUserLoading, user, router]);
-  
-  useEffect(() => {
-    if (userProfile) {
-      form.reset(userProfile);
-    }
-  }, [userProfile, form]);
+    fetchProfile();
+  }, [form, router, toast]);
 
   const handleSignOut = async () => {
-    await auth.signOut();
+    await fetch('/api/auth/logout');
     router.push('/login');
   };
 
   const onSubmit = async (data: ProfileFormValues) => {
-    if (!userDocRef) return;
     setLoading(true);
     try {
-      await setDoc(userDocRef, data, { merge: true });
+      const response = await fetch('/api/auth/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.error || 'Failed to update profile.');
+      }
+
       toast({
         title: 'Profile Updated',
         description: 'Your profile has been saved successfully.',
@@ -107,7 +115,7 @@ export default function ProfilePage() {
     }
   };
 
-  if (isUserLoading || isProfileLoading) {
+  if (isProfileLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader />
@@ -222,4 +230,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-

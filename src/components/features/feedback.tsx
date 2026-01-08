@@ -27,7 +27,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react';
 import { Loader } from '../ui/loader';
-import { useUser } from '@/firebase'; // Keeping this to pre-fill if possible, will be removed later
 
 const formSchema = z.object({
   name: z.string().min(2, 'Please enter your name.'),
@@ -39,7 +38,6 @@ export default function Feedback() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const { toast } = useToast();
-  const { user } = useUser(); // This will not work post-migration, but leaving for now.
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,13 +45,22 @@ export default function Feedback() {
   });
   
   useEffect(() => {
-    // This pre-fills the form if the user was logged into Firebase.
-    // In a full MySQL setup, you'd get this info from your own session.
-    if (user) {
-        form.setValue('name', user.displayName || '');
-        form.setValue('email', user.email || '');
+    // Attempt to pre-fill form from user data if they are logged in
+    async function fetchProfile() {
+      try {
+        const response = await fetch('/api/auth/profile');
+        if (response.ok) {
+            const profileData = await response.json();
+            form.setValue('name', profileData.name || '');
+            form.setValue('email', profileData.email || '');
+        }
+      } catch (error) {
+        // It's okay if this fails, just means user isn't logged in
+        console.log("Not logged in, can't pre-fill feedback form.");
+      }
     }
-  }, [user, form]);
+    fetchProfile();
+  }, [form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);

@@ -62,9 +62,6 @@ import {
   GenerateCodeDocumentationInput,
   GenerateCodeDocumentationOutput,
 } from '@/ai/flows/generate-code-documentation';
-import admin from '@/lib/firebase-admin';
-import { FieldValue } from 'firebase-admin/firestore';
-import { headers } from 'next/headers';
 import type { GeneralQAInput, GeneralQAOutput } from '@/lib/types';
 
 
@@ -74,115 +71,6 @@ type ServerActionResponse<T> = {
   error?: string;
 };
 
-async function getUserId(): Promise<string | null> {
-    const authorization = headers().get('Authorization');
-    if (authorization?.startsWith('Bearer ')) {
-        const idToken = authorization.split('Bearer ')[1];
-        try {
-            const decodedToken = await admin.auth().verifyIdToken(idToken);
-            return decodedToken.uid;
-        } catch (error) {
-            console.error('Error verifying ID token:', error);
-            return null;
-        }
-    }
-    return null;
-}
-
-// function getPromptFromInput(input: any): string {
-//     if (typeof input !== 'object' || input === null) return 'N/A';
-
-//     const potentialPromptFields = [
-//         'prompt', 'question', 'symptoms', 'textToTranslate', 'marketData',
-//         'lectureContent', 'learningGoals', 'code', 'projectDetails', 'resume', 'condition'
-//     ];
-
-//     for (const field of potentialPromptFields) {
-//         if (typeof input[field] === 'string') {
-//             return input[field];
-//         }
-//     }
-    
-//     if (input.interests && input.discipline) {
-//         return `Ideas for ${input.discipline} based on ${input.interests}`;
-//     }
-
-//     if (Array.isArray(input.papers) && input.papers.length > 0) {
-//         return `Summary for ${input.papers.length} document(s)`;
-//     }
-
-//     return 'Complex Input';
-// }
-
-// function getResponseFromResult(output: any): { text: string; format: 'text' | 'image' | 'json' } {
-//     if (typeof output !== 'object' || output === null) {
-//         return { text: 'N/A', format: 'text' };
-//     }
-
-//     if (typeof output.imageDataUri === 'string') {
-//         return { text: output.imageDataUri, format: 'image' };
-//     }
-    
-//     if (typeof output.answer === 'string') {
-//       return { text: output.answer, format: 'text' };
-//     }
-
-//     const potentialResponseFields = [
-//         'summaryReport', 'educationalMaterial', 'studyNotes', 'result',
-//         'documentation', 'translatedText', 'code'
-//     ];
-//     for (const field of potentialResponseFields) {
-//         if (typeof output[field] === 'string') {
-//             return { text: output[field], format: 'text' };
-//         }
-//     }
-
-//     if (output.summary) {
-//         return { text: output.summary, format: 'text'};
-//     }
-    
-//     // For structured JSON outputs
-//     if (output.projectIdeas || output.learningPath || output.potentialConditions || output.sections) {
-//         return { text: 'Structured content was generated.', format: 'json' };
-//     }
-
-//     return { text: 'Complex Output', format: 'json' };
-// }
-
-// async function saveToHistory<I, O>(
-//   toolId: string,
-//   input: I,
-//   output: O
-// ) {
-//   const userId = await getUserId();
-//   if (!userId) {
-//     // This is expected for users who are not logged in.
-//     return;
-//   }
-
-//   const promptText = getPromptFromInput(input);
-//   const { text: responseText, format: responseFormat } = getResponseFromResult(output);
-
-//   try {
-//     const historyRef = admin
-//       .firestore()
-//       .collection('users')
-//       .doc(userId)
-//       .collection('aiResponses');
-    
-//     await historyRef.add({
-//       toolId,
-//       prompt: promptText,
-//       responseText,
-//       responseFormat,
-//       timestamp: FieldValue.serverTimestamp(),
-//     });
-
-//   } catch (error) {
-//     console.error('Failed to save to history:', error);
-//   }
-// }
-
 async function runAIAction<I, O>(
   action: (input: I) => Promise<O>,
   input: I,
@@ -190,7 +78,6 @@ async function runAIAction<I, O>(
 ): Promise<ServerActionResponse<O>> {
   try {
     const data = await action(input);
-    // await saveToHistory(toolId, input, data);
     return { success: true, data };
   } catch (e: any) {
     const errorMessage = e.message && typeof e.message === 'string' 
