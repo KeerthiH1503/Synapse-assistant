@@ -1,47 +1,50 @@
 
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { jwtVerify } from 'jose';
+import admin from '@/lib/firebase-admin';
 
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'your-super-secret-key-change-this');
-
-async function verifyToken(token) {
+async function verifyToken(token: string) {
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
-    return payload;
-  } catch (error) {
-    console.error('JWT Verification Error:', error.message);
+    const decodedToken = await admin.auth().verifyIdToken(token);
+    return decodedToken;
+  } catch (error: any) {
+    if (error.code === 'auth/id-token-expired') {
+      console.log('Firebase ID token has expired.');
+    } else {
+      console.error('Firebase token verification error:', error.message);
+    }
     return null;
   }
 }
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const sessionToken = request.cookies.get('session')?.value;
+  const idToken = request.cookies.get('firebaseIdToken')?.value;
 
   const publicPaths = ['/login', '/signup', '/copyright'];
   const isPublicPath = publicPaths.some(path => pathname.startsWith(path));
 
-  const userPayload = await verifyToken(sessionToken);
+  const userPayload = await verifyToken(idToken || '');
 
   if (userPayload) {
     if (pathname === '/login' || pathname === '/signup') {
       return NextResponse.redirect(new URL('/', request.url));
     }
   } else {
-    // Exclude API routes intended to be public from redirection
-    const isPublicApiRoute = pathname.startsWith('/api/auth/login') || pathname.startsWith('/api/register') || pathname.startsWith('/api/feedback');
-    if (!isPublicPath && !isPublicApiRoute && pathname.startsWith('/api/')) {
-        // For other API routes, you might want to return a JSON error
-        if (pathname.startsWith('/api/')) {
-             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-        }
+    // Exclude public API routes from redirection
+    const isPublicApiRoute = pathname.startsWith('/api/feedback'); // Feedback is public
+    if (isPublicPath || isPublicApiRoute) {
+      return NextResponse.next();
     }
-
-    if (!isPublicPath && !pathname.startsWith('/api/')) {
-       return NextResponse.redirect(new URL('/login', request.url));
+    
+    // For non-public API routes, return a JSON error
+    if (pathname.startsWith('/api/')) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    
+    // For all other non-public pages, redirect to login
+    return NextResponse.redirect(new URL('/login', request.url));
   }
 
   return NextResponse.next();

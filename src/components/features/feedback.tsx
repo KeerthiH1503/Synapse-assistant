@@ -27,6 +27,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react';
 import { Loader } from '../ui/loader';
+import { useFirestore, addDocumentNonBlocking, useUser } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
+
 
 const formSchema = z.object({
   name: z.string().min(2, 'Please enter your name.'),
@@ -38,6 +41,8 @@ export default function Feedback() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const { toast } = useToast();
+  const firestore = useFirestore();
+  const { user } = useUser();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -45,37 +50,22 @@ export default function Feedback() {
   });
   
   useEffect(() => {
-    // Attempt to pre-fill form from user data if they are logged in
-    async function fetchProfile() {
-      try {
-        const response = await fetch('/api/auth/profile');
-        if (response.ok) {
-            const profileData = await response.json();
-            form.setValue('name', profileData.name || '');
-            form.setValue('email', profileData.email || '');
-        }
-      } catch (error) {
-        // It's okay if this fails, just means user isn't logged in
-        console.log("Not logged in, can't pre-fill feedback form.");
-      }
+    // Pre-fill form from user data if they are logged in
+    if (user) {
+        form.setValue('name', user.displayName || '');
+        form.setValue('email', user.email || '');
     }
-    fetchProfile();
-  }, [form]);
+  }, [user, form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     try {
-      const response = await fetch('/api/feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
+      const feedbackCollection = collection(firestore, 'feedback');
+      // Use non-blocking write for better UX
+      addDocumentNonBlocking(feedbackCollection, {
+        ...values,
+        submittedAt: serverTimestamp(),
       });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || 'An unexpected error occurred.');
-      }
       
       setSubmitted(true);
       toast({

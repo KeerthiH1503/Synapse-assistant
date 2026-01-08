@@ -29,6 +29,9 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { BrainCircuit, LogOut, Save, ArrowLeft } from 'lucide-react';
+import { useAuth, useDoc, useFirestore, setDocumentNonBlocking } from '@/firebase';
+import { useUser } from '@/firebase/auth/use-user';
+import { doc } from 'firebase/firestore';
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Name is required.'),
@@ -44,7 +47,12 @@ export default function ProfilePage() {
   const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [isProfileLoading, setProfileLoading] = useState(true);
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
+
+  const userDocRef = user ? doc(firestore, `users/${user.uid}`) : null;
+  const { data: profileData, isLoading: isProfileLoading } = useDoc<ProfileFormValues>(userDocRef);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -58,48 +66,40 @@ export default function ProfilePage() {
   });
 
   useEffect(() => {
-    async function fetchProfile() {
-      setProfileLoading(true);
-      try {
-        const response = await fetch('/api/auth/profile');
-        if (!response.ok) {
-          throw new Error('Failed to fetch profile. Please log in.');
-        }
-        const profileData = await response.json();
-        form.reset(profileData);
-      } catch (error: any) {
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: error.message,
-        });
+    if (!isUserLoading && !user) {
         router.push('/login');
-      } finally {
-        setProfileLoading(false);
-      }
     }
-    fetchProfile();
-  }, [form, router, toast]);
+    if (profileData) {
+      form.reset({
+        name: profileData.name || user?.displayName || '',
+        email: profileData.email || user?.email || '',
+        role: profileData.role || '',
+        learningLevel: profileData.learningLevel || '',
+        goals: profileData.goals || '',
+      });
+    } else if (user) {
+        form.reset({
+            name: user.displayName || '',
+            email: user.email || '',
+        });
+    }
+  }, [user, isUserLoading, profileData, form, router]);
 
   const handleSignOut = async () => {
-    await fetch('/api/auth/logout');
+    await auth.signOut();
     router.push('/login');
   };
 
   const onSubmit = async (data: ProfileFormValues) => {
+    if (!userDocRef) {
+        toast({ variant: 'destructive', title: 'Error', description: 'User not found.' });
+        return;
+    }
     setLoading(true);
     try {
-      const response = await fetch('/api/auth/profile', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        const result = await response.json();
-        throw new Error(result.error || 'Failed to update profile.');
-      }
-
+      // Use non-blocking write for better UX
+      setDocumentNonBlocking(userDocRef, data, { merge: true });
+      
       toast({
         title: 'Profile Updated',
         description: 'Your profile has been saved successfully.',
@@ -115,7 +115,7 @@ export default function ProfilePage() {
     }
   };
 
-  if (isProfileLoading) {
+  if (isUserLoading || isProfileLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader />

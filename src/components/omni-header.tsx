@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { User, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useUser } from '@/firebase';
 
 export function OmniHeader({ 
   children,
@@ -18,13 +19,14 @@ export function OmniHeader({
   isToolActive: boolean,
   onBackClick: () => void,
 }) {
+  const { user, isUserLoading } = useUser();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    // Check if the session cookie exists to determine login state.
-    const hasSession = document.cookie.includes('session=');
-    setIsLoggedIn(hasSession);
-  }, []);
+    if (!isUserLoading) {
+        setIsLoggedIn(!!user);
+    }
+  }, [user, isUserLoading]);
 
   return (
     <header className="sticky top-0 z-10 flex items-center h-14 gap-4 border-b bg-background/95 backdrop-blur-sm px-4">
