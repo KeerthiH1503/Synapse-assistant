@@ -1,21 +1,20 @@
 
 import mysql from 'mysql2/promise';
 
-export async function query(sql, params) {
-  // Use environment variables for database connection
-  // Ensure you have these in your .env file
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
-  });
+// Create a connection pool. This is more efficient than creating a new connection
+// for every query, especially in a serverless environment.
+const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
+});
 
-  try {
-    const [results] = await connection.execute(sql, params);
-    return results;
-  } finally {
-    // Ensure the connection is closed after the query.
-    await connection.end();
-  }
+// Export a query function that uses the pool
+export async function query(sql, params) {
+  const [results] = await pool.execute(sql, params);
+  return results;
 }

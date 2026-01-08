@@ -5,7 +5,6 @@ import bcrypt from "bcryptjs";
 import { SignJWT } from 'jose';
 import { cookies } from 'next/headers';
 
-// This should be a secret key stored in your environment variables
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'your-super-secret-key-change-this');
 
 export async function POST(req) {
@@ -30,14 +29,12 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Invalid credentials.' }, { status: 401 });
     }
 
-    // Create the JWT token
     const token = await new SignJWT({ userId: user.id, email: user.email, name: user.name })
       .setProtectedHeader({ alg: 'HS256' })
       .setIssuedAt()
-      .setExpirationTime('1h') // Token expires in 1 hour
+      .setExpirationTime('1h') 
       .sign(JWT_SECRET);
 
-    // Set the token in a secure, HTTP-only cookie
     cookies().set('session', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',

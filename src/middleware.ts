@@ -26,23 +26,27 @@ export async function middleware(request: NextRequest) {
   const userPayload = await verifyToken(sessionToken);
 
   if (userPayload) {
-    // If user is logged in and tries to access login/signup, redirect to home
     if (pathname === '/login' || pathname === '/signup') {
       return NextResponse.redirect(new URL('/', request.url));
     }
   } else {
-    // If user is not logged in and tries to access a private path, redirect to login
+    // Exclude API routes intended to be public from redirection
+    const isPublicApiRoute = pathname.startsWith('/api/auth/login') || pathname.startsWith('/api/register') || pathname.startsWith('/api/feedback');
+    if (!isPublicPath && !isPublicApiRoute && pathname.startsWith('/api/')) {
+        // For other API routes, you might want to return a JSON error
+        if (pathname.startsWith('/api/')) {
+             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+    }
+
     if (!isPublicPath && !pathname.startsWith('/api/')) {
        return NextResponse.redirect(new URL('/login', request.url));
     }
   }
 
-  // Allow the request to proceed
   return NextResponse.next();
 }
 
-// The middleware is configured to run on all paths except for static assets
-// and the internal API routes that should be public (login, register).
 export const config = {
   matcher: [
     /*
@@ -50,8 +54,7 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
-     * - API routes for authentication and public feedback
      */
-    '/((?!_next/static|_next/image|favicon.ico|api/auth/login|api/register|api/feedback).*)',
+    '/((?!_next/static|_next/image|favicon.ico).*)',
   ],
 };

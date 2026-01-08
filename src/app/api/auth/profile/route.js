@@ -16,7 +16,6 @@ async function verifyToken(token) {
   }
 }
 
-// GET handler to fetch profile
 export async function GET(req) {
   const sessionToken = cookies().get('session')?.value;
   const userPayload = await verifyToken(sessionToken);
@@ -37,7 +36,6 @@ export async function GET(req) {
   }
 }
 
-// POST handler to update profile
 export async function POST(req) {
   const sessionToken = cookies().get('session')?.value;
   const userPayload = await verifyToken(sessionToken);
@@ -49,7 +47,6 @@ export async function POST(req) {
   try {
     const { name, role, learningLevel, goals } = await req.json();
 
-    // Basic validation
     if (!name) {
       return NextResponse.json({ error: 'Name is required.' }, { status: 400 });
     }

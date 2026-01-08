@@ -6,7 +6,6 @@ export async function POST(req) {
   try {
     const { name, email, feedback } = await req.json();
 
-    // Basic validation
     if (!name || !email || !feedback) {
       return NextResponse.json({ error: 'Missing required fields.' }, { status: 400 });
     }

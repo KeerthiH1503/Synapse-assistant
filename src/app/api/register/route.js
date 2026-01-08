@@ -7,7 +7,10 @@ export async function POST(req) {
   try {
     const { name, email, password } = await req.json();
 
-    // Check if user already exists
+    if (!name || !email || !password) {
+        return NextResponse.json({ error: 'Name, email, and password are required.' }, { status: 400 });
+    }
+
     const existingUsers = await query('SELECT * FROM users WHERE email = ?', [email]);
     if (existingUsers.length > 0) {
       return NextResponse.json({ error: 'User with this email already exists.' }, { status: 409 });
