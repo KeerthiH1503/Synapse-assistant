@@ -1,22 +1,6 @@
 
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import admin from '@/lib/firebase-admin';
-
-async function verifyToken(token: string) {
-  if (!token) return null;
-  try {
-    const decodedToken = await admin.auth().verifyIdToken(token);
-    return decodedToken;
-  } catch (error: any) {
-    if (error.code === 'auth/id-token-expired') {
-      console.log('Firebase ID token has expired.');
-    } else {
-      console.error('Firebase token verification error:', error.message);
-    }
-    return null;
-  }
-}
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -25,25 +9,20 @@ export async function middleware(request: NextRequest) {
   const publicPaths = ['/login', '/signup', '/copyright'];
   const isPublicPath = publicPaths.some(path => pathname.startsWith(path));
 
-  const userPayload = await verifyToken(idToken || '');
-
-  if (userPayload) {
+  // If the user has an auth token and tries to access login/signup, redirect to home
+  if (idToken) {
     if (pathname === '/login' || pathname === '/signup') {
       return NextResponse.redirect(new URL('/', request.url));
     }
-  } else {
-    // Exclude public API routes from redirection
-    const isPublicApiRoute = pathname.startsWith('/api/feedback'); // Feedback is public
-    if (isPublicPath || isPublicApiRoute) {
+  } 
+  // If the user has no token and is trying to access a protected page
+  else {
+    // Public paths are always allowed
+    if (isPublicPath) {
       return NextResponse.next();
     }
     
-    // For non-public API routes, return a JSON error
-    if (pathname.startsWith('/api/')) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    
-    // For all other non-public pages, redirect to login
+    // For non-public pages, redirect to login
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
@@ -58,6 +37,6 @@ export const config = {
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      */
-    '/((?!_next/static|_next/image|favicon.ico).*)',
+    '/((?!_next/static|_next/image|favicon.ico|api/).*)', // Exclude all API routes from middleware
   ],
 };
