@@ -8,7 +8,6 @@ import { z } from 'zod';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BrainCircuit, UserPlus } from 'lucide-react';
-import { doc, setDoc } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -29,8 +28,6 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth, useFirestore } from '@/firebase';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { Loader } from '@/components/ui/loader';
 
 const formSchema = z.object({
@@ -42,8 +39,6 @@ const formSchema = z.object({
 export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
-  const auth = useAuth();
-  const firestore = useFirestore();
   const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -54,28 +49,25 @@ export default function SignupPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     try {
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        values.email,
-        values.password
-      );
-      const user = userCredential.user;
-      
-      // Create a user profile document in Firestore
-      await setDoc(doc(firestore, "users", user.uid), {
-        id: user.uid,
-        name: values.name,
-        email: values.email,
-        role: "user",
-        learningLevel: "beginner",
-        goals: "",
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(values),
       });
 
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Something went wrong');
+      }
+      
       toast({
         title: 'Account Created',
-        description: 'Your account has been created successfully.',
+        description: 'Your account has been created successfully. Please log in.',
       });
-      router.push('/');
+      router.push('/login');
     } catch (error: any) {
       toast({
         variant: 'destructive',

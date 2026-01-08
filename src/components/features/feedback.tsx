@@ -27,8 +27,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react';
 import { Loader } from '../ui/loader';
-import { useFirestore, useUser } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useUser } from '@/firebase'; // Keeping this to pre-fill if possible, will be removed later
 
 const formSchema = z.object({
   name: z.string().min(2, 'Please enter your name.'),
@@ -40,8 +39,7 @@ export default function Feedback() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const { toast } = useToast();
-  const firestore = useFirestore();
-  const { user } = useUser();
+  const { user } = useUser(); // This will not work post-migration, but leaving for now.
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -49,6 +47,8 @@ export default function Feedback() {
   });
   
   useEffect(() => {
+    // This pre-fills the form if the user was logged into Firebase.
+    // In a full MySQL setup, you'd get this info from your own session.
     if (user) {
         form.setValue('name', user.displayName || '');
         form.setValue('email', user.email || '');
@@ -58,11 +58,18 @@ export default function Feedback() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     try {
-      const feedbackCollection = collection(firestore, 'feedback');
-      await addDoc(feedbackCollection, {
-        ...values,
-        submittedAt: serverTimestamp(),
+      const response = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
       });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'An unexpected error occurred.');
+      }
+      
       setSubmitted(true);
       toast({
         title: 'Feedback Submitted',
@@ -89,7 +96,7 @@ export default function Feedback() {
                     <p>Your feedback has been sent successfully. We appreciate you taking the time to help us improve.</p>
                 </CardContent>
                  <CardFooter>
-                    <Button onClick={() => setSubmitted(false)}>Submit another</Button>
+                    <Button onClick={() => { setSubmitted(false); form.reset(); }}>Submit another</Button>
                 </CardFooter>
             </Card>
         </div>
