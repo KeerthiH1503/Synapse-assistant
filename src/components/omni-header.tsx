@@ -2,10 +2,10 @@
 'use client';
 
 import Link from 'next/link';
-import { BrainCircuit, User, ArrowLeft } from 'lucide-react';
+import { User, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
-import { useUser } from '@/firebase';
+import { useEffect, useState } from 'react';
 
 export function OmniHeader({ 
   children,
@@ -18,7 +18,13 @@ export function OmniHeader({
   isToolActive: boolean,
   onBackClick: () => void,
 }) {
-  const { user, isUserLoading } = useUser();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    // Check if the session cookie exists to determine login state.
+    const hasSession = document.cookie.includes('session=');
+    setIsLoggedIn(hasSession);
+  }, []);
 
   return (
     <header className="sticky top-0 z-10 flex items-center h-14 gap-4 border-b bg-background/95 backdrop-blur-sm px-4">
@@ -32,16 +38,14 @@ export function OmniHeader({
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
-        {!isUserLoading && (
-          user ? (
-            <Button asChild variant="ghost" size="icon">
-              <Link href="/profile"><User /></Link>
-            </Button>
-          ) : (
-            <Button asChild>
-              <Link href="/login">Login</Link>
-            </Button>
-          )
+        {isLoggedIn ? (
+          <Button asChild variant="ghost" size="icon">
+            <Link href="/profile"><User /></Link>
+          </Button>
+        ) : (
+          <Button asChild>
+            <Link href="/login">Login</Link>
+          </Button>
         )}
       </div>
     </header>
