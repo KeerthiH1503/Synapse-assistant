@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -29,7 +29,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Loader } from '@/components/ui/loader';
-import { useAuth } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const formSchema = z.object({
@@ -42,11 +42,20 @@ export default function LoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const auth = useAuth();
+  const { user, isUserLoading } = useUser();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { email: '', password: '' },
   });
+
+  useEffect(() => {
+    // If the user is loaded and exists, redirect them to the home page.
+    if (!isUserLoading && user) {
+      router.push('/');
+    }
+  }, [user, isUserLoading, router]);
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
@@ -58,7 +67,7 @@ export default function LoginPage() {
         description: "You've been successfully logged in.",
       });
 
-      router.push('/');
+      // The redirection is now handled by the useEffect hook.
 
     } catch (error: any) {
       toast({
@@ -69,6 +78,15 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  // Prevent rendering the form if we are about to redirect
+  if (isUserLoading || (!isUserLoading && user)) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader />
+      </div>
+    );
   }
 
   return (
