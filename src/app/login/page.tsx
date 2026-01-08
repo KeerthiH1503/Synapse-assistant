@@ -28,8 +28,6 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
 import { Loader } from '@/components/ui/loader';
 
 const formSchema = z.object({
@@ -40,7 +38,6 @@ const formSchema = z.object({
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
-  const auth = useAuth();
   const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -51,12 +48,27 @@ export default function LoginPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Login failed.');
+      }
+      
       toast({
         title: 'Login Successful',
         description: "You've been successfully logged in.",
       });
+
+      // Note: We are not handling sessions yet. This redirect
+      // will not keep the user logged in on the next page.
       router.push('/');
+
     } catch (error: any) {
       toast({
         variant: 'destructive',
