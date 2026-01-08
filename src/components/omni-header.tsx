@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { User, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useUser } from '@/firebase';
 
 export function OmniHeader({ 
