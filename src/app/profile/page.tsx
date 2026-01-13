@@ -29,9 +29,11 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { BrainCircuit, LogOut, Save, ArrowLeft } from 'lucide-react';
-import { useAuth, useDoc, useFirestore, setDocumentNonBlocking } from '@/firebase';
+import { useAuth, useDoc, useFirestore } from '@/firebase';
 import { useUser } from '@/firebase/auth/use-user';
-import { doc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Name is required.'),
@@ -96,23 +98,25 @@ export default function ProfilePage() {
         return;
     }
     setLoading(true);
-    try {
-      // Use non-blocking write for better UX
-      setDocumentNonBlocking(userDocRef, data, { merge: true });
-      
-      toast({
-        title: 'Profile Updated',
-        description: 'Your profile has been saved successfully.',
-      });
-    } catch (error: any) {
-       toast({
-        variant: 'destructive',
-        title: 'Error updating profile',
-        description: error.message,
-      });
-    } finally {
-        setLoading(false);
-    }
+    
+    setDoc(userDocRef, data, { merge: true })
+        .then(() => {
+            toast({
+                title: 'Profile Updated',
+                description: 'Your profile has been saved successfully.',
+            });
+        })
+        .catch((serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: userDocRef.path,
+                operation: 'update',
+                requestResourceData: data,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        })
+        .finally(() => {
+            setLoading(false);
+        });
   };
 
   if (isUserLoading || isProfileLoading) {
@@ -230,3 +234,5 @@ export default function ProfilePage() {
     </div>
   );
 }
+
+    
