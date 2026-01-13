@@ -479,7 +479,7 @@ function AppContent() {
                         <SidebarMenuItem key={category}>
                             <SidebarMenuButton 
                                 onClick={() => handleCategorySelect(category)} 
-                                isActive={activeCategory === category && activeTool === 'welcome'}
+                                isActive={activeCategory === category && (activeTool === 'welcome' || activeTool === 'search')}
                                 className="justify-start gap-2"
                             >
                                 <Icon />

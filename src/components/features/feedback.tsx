@@ -59,26 +59,30 @@ export default function Feedback() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
-    try {
-      const feedbackCollection = collection(firestore, 'feedback');
-      // Use non-blocking write for better UX
-      addDocumentNonBlocking(feedbackCollection, {
+    
+    if (!firestore) {
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Could not connect to the database.',
+        });
+        setLoading(false);
+        return;
+    }
+
+    const feedbackCollection = collection(firestore, 'feedback');
+    // Use non-blocking write for better UX
+    addDocumentNonBlocking(feedbackCollection, {
         ...values,
         submittedAt: serverTimestamp(),
-      });
-      
-      setSubmitted(true);
-      toast({
+    });
+    
+    setSubmitted(true);
+    toast({
         title: 'Feedback Submitted',
         description: "Thank you for your feedback!",
-      });
-    } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Error Submitting Feedback',
-        description: error.message || 'An unexpected error occurred.',
-      });
-    }
+    });
+
     setLoading(false);
   }
   
@@ -93,7 +97,7 @@ export default function Feedback() {
                     <p>Your feedback has been sent successfully. We appreciate you taking the time to help us improve.</p>
                 </CardContent>
                  <CardFooter>
-                    <Button onClick={() => { setSubmitted(false); form.reset(); }}>Submit another</Button>
+                    <Button onClick={() => { setSubmitted(false); form.reset({ name: user?.displayName || '', email: user?.email || '', feedback: '' }); }}>Submit another</Button>
                 </CardFooter>
             </Card>
         </div>
@@ -178,3 +182,5 @@ export default function Feedback() {
     </div>
   );
 }
+
+    

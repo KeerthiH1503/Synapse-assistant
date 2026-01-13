@@ -20,18 +20,19 @@ export function OmniHeader({
   onBackClick: () => void,
 }) {
   const { user, isUserLoading } = useUser();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    if (!isUserLoading) {
-        setIsLoggedIn(!!user);
-    }
-  }, [user, isUserLoading]);
+    setIsClient(true);
+  }, []);
+
+  const showLogin = isClient && !isUserLoading && !user;
+  const showProfile = isClient && !isUserLoading && user;
 
   return (
     <header className="sticky top-0 z-10 flex items-center h-14 gap-4 border-b bg-background/95 backdrop-blur-sm px-4">
       <div className="flex-1 flex items-center">
-         {isMobile && isToolActive ? (
+         {(isMobile && isToolActive) ? (
             <Button variant="ghost" size="icon" onClick={onBackClick} className="mr-2">
                 <ArrowLeft />
                 <span className="sr-only">Back</span>
@@ -40,11 +41,12 @@ export function OmniHeader({
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
-        {isLoggedIn ? (
+        {showProfile && (
           <Button asChild variant="ghost" size="icon">
             <Link href="/profile"><User /></Link>
           </Button>
-        ) : (
+        )}
+        {showLogin && (
           <Button asChild>
             <Link href="/login">Login</Link>
           </Button>
@@ -53,3 +55,5 @@ export function OmniHeader({
     </header>
   );
 }
+
+    

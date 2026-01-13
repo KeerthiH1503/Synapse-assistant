@@ -2,7 +2,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -29,11 +29,9 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { BrainCircuit, LogOut, Save, ArrowLeft } from 'lucide-react';
-import { useAuth, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { useAuth, useDoc, useFirestore, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { useUser } from '@/firebase/auth/use-user';
-import { doc, setDoc } from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
+import { doc } from 'firebase/firestore';
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Name is required.'),
@@ -54,7 +52,7 @@ export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
 
   const userDocRef = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user || !firestore) return null;
     return doc(firestore, `users/${user.uid}`);
   }, [user, firestore]);
 
@@ -103,24 +101,13 @@ export default function ProfilePage() {
     }
     setLoading(true);
     
-    setDoc(userDocRef, data, { merge: true })
-        .then(() => {
-            toast({
-                title: 'Profile Updated',
-                description: 'Your profile has been saved successfully.',
-            });
-        })
-        .catch((serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: userDocRef.path,
-                operation: 'update',
-                requestResourceData: data,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        })
-        .finally(() => {
-            setLoading(false);
-        });
+    setDocumentNonBlocking(userDocRef, data, { merge: true });
+
+    toast({
+        title: 'Profile Updated',
+        description: 'Your profile has been saved successfully.',
+    });
+    setLoading(false);
   };
 
   if (isUserLoading || isProfileLoading) {
@@ -238,3 +225,5 @@ export default function ProfilePage() {
     </div>
   );
 }
+
+    
