@@ -2,7 +2,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -29,7 +29,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { BrainCircuit, LogOut, Save, ArrowLeft } from 'lucide-react';
-import { useAuth, useDoc, useFirestore } from '@/firebase';
+import { useAuth, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { useUser } from '@/firebase/auth/use-user';
 import { doc, setDoc } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -53,7 +53,11 @@ export default function ProfilePage() {
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
 
-  const userDocRef = user ? doc(firestore, `users/${user.uid}`) : null;
+  const userDocRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, `users/${user.uid}`);
+  }, [user, firestore]);
+
   const { data: profileData, isLoading: isProfileLoading } = useDoc<ProfileFormValues>(userDocRef);
 
   const form = useForm<ProfileFormValues>({
@@ -234,5 +238,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-    
