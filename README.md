@@ -112,7 +112,7 @@ npm run dev
 ## 👨‍💻 Developer
 
 **Keerthi H**
-- 🌐 Portfolio: [effortless-frangollo-707424.netlify.app](https://effortless-frangollo-707424.netlify.app)
+- 🌐 Portfolio: https://keerthih.netlify.app/
 - 💻 GitHub: [github.com/KeerthiH1503](https://github.com/KeerthiH1503)
 - 🎓 CMR University, Bangalore, Karnataka
 
