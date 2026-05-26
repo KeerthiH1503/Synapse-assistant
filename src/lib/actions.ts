@@ -62,14 +62,17 @@ import {
   GenerateCodeDocumentationInput,
   GenerateCodeDocumentationOutput,
 } from '@/ai/flows/generate-code-documentation';
+import {
+  generateProjectReport,
+  GenerateProjectReportInput,
+  GenerateProjectReportOutput,
+} from '@/ai/flows/generate-project-report';
 import type { GeneralQAInput, GeneralQAOutput } from '@/lib/types';
 
 
-type ServerActionResponse<T> = {
-  success: boolean;
-  data?: T;
-  error?: string;
-};
+type ServerActionResponse<T> =
+  | { success: true; data: T; error?: never }
+  | { success: false; data?: never; error: string };
 
 async function runAIAction<I, O>(
   action: (input: I) => Promise<O>,
@@ -174,3 +177,8 @@ export const handleCodeDocumentation = async (
   input: GenerateCodeDocumentationInput
 ): Promise<ServerActionResponse<GenerateCodeDocumentationOutput>> =>
   runAIAction(generateCodeDocumentation, input, 'code-documenter');
+
+export const handleProjectReport = async (
+  input: GenerateProjectReportInput
+): Promise<ServerActionResponse<GenerateProjectReportOutput>> =>
+  runAIAction(generateProjectReport, input, 'project-report');

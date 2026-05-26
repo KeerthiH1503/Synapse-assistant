@@ -29,6 +29,10 @@ export async function generateImage(
     prompt: `Generate an image of: ${input.prompt}`,
   });
 
+  if (!media) {
+    throw new Error('Image generation did not return media.');
+  }
+
   return {
     imageDataUri: media.url,
   };

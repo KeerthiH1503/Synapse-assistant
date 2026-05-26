@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {requireOutput} from '@/ai/require-output';
 import {z} from 'genkit';
 
 const PersonalizedLearningPathInputSchema = z.object({
@@ -63,5 +64,5 @@ export async function createPersonalizedLearningPath(
       schema: PersonalizedLearningPathOutputSchema,
     },
   });
-  return output;
+  return requireOutput(output);
 }

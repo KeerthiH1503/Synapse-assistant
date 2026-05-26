@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {requireOutput} from '@/ai/require-output';
 import {z} from 'genkit';
 
 const GenerateCodeInputSchema = z.object({
@@ -41,5 +42,5 @@ export async function generateCode(
       schema: GenerateCodeOutputSchema,
     },
   });
-  return output;
+  return requireOutput(output);
 }

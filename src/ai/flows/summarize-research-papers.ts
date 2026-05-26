@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {requireOutput} from '@/ai/require-output';
 import {z} from 'genkit';
 
 const SummarizeResearchPapersInputSchema = z.object({
@@ -45,5 +46,5 @@ export async function summarizeResearchPapers(
       schema: SummarizeResearchPapersOutputSchema,
     },
   });
-  return output;
+  return requireOutput(output);
 }

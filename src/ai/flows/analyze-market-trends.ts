@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {requireOutput} from '@/ai/require-output';
 import {z} from 'genkit';
 
 const AnalyzeMarketTrendsInputSchema = z.object({
@@ -68,5 +69,5 @@ export async function analyzeMarketTrends(
       schema: AnalyzeMarketTrendsOutputSchema,
     },
   });
-  return output;
+  return requireOutput(output);
 }

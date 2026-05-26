@@ -19,8 +19,6 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       bodySizeLimit: '10mb',
-      // Allow more time for long-running actions like video generation.
-      maxDuration: 120,
     },
   },
   turbopack: {

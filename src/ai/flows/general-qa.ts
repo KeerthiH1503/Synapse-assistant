@@ -7,6 +7,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {requireOutput} from '@/ai/require-output';
 import type {GeneralQAInput, GeneralQAOutput} from '@/lib/types';
 import {GeneralQAOutputSchema} from '@/lib/types';
 import {Part} from 'genkit';
@@ -49,5 +50,5 @@ export async function generalQA(
       schema: GeneralQAOutputSchema,
     },
   });
-  return output;
+  return requireOutput(output);
 }

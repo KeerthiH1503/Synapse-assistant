@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {requireOutput} from '@/ai/require-output';
 import {z} from 'genkit';
 
 const TranslateTextInputSchema = z.object({
@@ -58,5 +59,5 @@ export async function translateText(
       schema: TranslateTextOutputSchema,
     },
   });
-  return output;
+  return requireOutput(output);
 }

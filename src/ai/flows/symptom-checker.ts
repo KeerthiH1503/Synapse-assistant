@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {requireOutput} from '@/ai/require-output';
 import {z} from 'genkit';
 
 const SymptomCheckerInputSchema = z.object({
@@ -49,5 +50,5 @@ export async function symptomChecker(
       schema: SymptomCheckerOutputSchema,
     },
   });
-  return output;
+  return requireOutput(output);
 }

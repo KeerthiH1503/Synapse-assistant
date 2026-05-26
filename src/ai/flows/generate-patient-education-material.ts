@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {requireOutput} from '@/ai/require-output';
 import {z} from 'genkit';
 
 const GeneratePatientEducationMaterialInputSchema = z.object({
@@ -59,5 +60,5 @@ export async function generatePatientEducationMaterial(
       schema: GeneratePatientEducationMaterialOutputSchema,
     },
   });
-  return output;
+  return requireOutput(output);
 }
