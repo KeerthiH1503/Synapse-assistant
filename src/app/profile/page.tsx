@@ -85,6 +85,9 @@ export default function ProfilePage() {
         form.reset({
             name: user.displayName || '',
             email: user.email || '',
+            role: '',
+            learningLevel: '',
+            goals: '',
         });
     }
   }, [user, isUserLoading, profileData, form, router]);
@@ -225,5 +228,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-    
